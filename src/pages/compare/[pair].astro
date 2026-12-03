@@ -1,0 +1,183 @@
+---
+import '../styles.css';
+import { models, modelsById } from '../../data/models';
+import type { Metric, Model } from '../../data/schema';
+
+export const prerender = false;
+const [aId, bId] = Astro.params.pair?.split('-vs-') ?? [];
+const deviceA = aId ? modelsById.get(aId) : undefined;
+const deviceB = bId ? modelsById.get(bId) : undefined;
+if (!deviceA || !deviceB) return Astro.redirect('/', 302);
+
+const label = (metric: Metric) => metric.status === 'measured'
+  ? `${metric.value.toLocaleString('ko-KR')} ${metric.unit}`
+  : metric.status === 'not_applicable' ? '해당 없음' : '미측정';
+const rows: { label: string; key: keyof Model['specs'] }[] = [
+  { label: 'CPU 코어 수', key: 'cpuCores' }, { label: 'GPU 코어 수', key: 'gpuCores' },
+  { label: '통합 메모리', key: 'memoryGb' }, { label: '메모리 대역폭', key: 'memoryBandwidth' },
+  { label: '기본 저장 공간', key: 'baseStorageGb' }, { label: 'Geekbench 멀티코어', key: 'geekbenchMulti' },
+  { label: '지속 부하 유지율', key: 'sustainedRetention' }, { label: '공식 출시가 (KR)', key: 'basePriceKrw' },
+];
+const bandwidthA = deviceA.specs.memoryBandwidth;
+const bandwidthB = deviceB.specs.memoryBandwidth;
+const validBandwidth = bandwidthA.status === 'measured' && bandwidthB.status === 'measured' && bandwidthA.unit === bandwidthB.unit;
+const maxBandwidth = validBandwidth ? Math.max(bandwidthA.value, bandwidthB.value) : 0;
+const deltaPercent = validBandwidth && bandwidthB.value !== 0 ? Math.round((bandwidthA.value / bandwidthB.value - 1) * 100) : undefined;
+const cardMetrics = [
+  ['CPU 코어 수', deviceA.specs.cpuCores, deviceB.specs.cpuCores],
+  ['GPU 코어 수', deviceA.specs.gpuCores, deviceB.specs.gpuCores],
+  ['메모리 대역폭', deviceA.specs.memoryBandwidth, deviceB.specs.memoryBandwidth],
+  ['지속 부하 유지율', deviceA.specs.sustainedRetention, deviceB.specs.sustainedRetention],
+].map(([labelText, valueA, valueB]) => ({
+  label: labelText,
+  a: valueA as Metric,
+  b: valueB as Metric,
+}));
+const sources = [...cardMetrics.flatMap((row) => [row.a, row.b])]
+  .filter((value) => value.status === 'measured')
+  .map((value) => value.status === 'measured' ? `${value.sourceName} · ${value.sourceCheckedAt}` : '');
+const shareData = JSON.stringify({ a: deviceA.name, b: deviceB.name, metrics: cardMetrics, sources: [...new Set(sources)] });
+const pageTitle = `${deviceA.name} vs ${deviceB.name} | HonestFruit`;
+---
+
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="description" content="공식 사양과 출처가 확인된 실측값으로 Apple Silicon Mac을 비교합니다." />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content="확인된 사양과 미측정 항목을 구분해 비교합니다." />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <header class="topbar wrap">
+      <a class="brand" href="/" aria-label="HonestFruit 홈"><span class="brand-mark">H</span> HonestFruit <small>정직한 사과</small></a>
+      <span class="top-note">출처가 보이는 하드웨어 비교</span>
+    </header>
+    <main class="wrap page">
+      <section class="intro">
+        <p class="eyebrow">APPLE SILICON · FACT CHECK</p>
+        <h1>스펙은 숫자로,<br /><em>근거는 그대로.</em></h1>
+        <p class="lede">공식 사양과 공개된 측정값을 구분해서 비교합니다. 확인하지 않은 값은 비워 둡니다.</p>
+      </section>
+      <section class="compare-shell" aria-label="기기 비교" data-share={shareData}>
+        <div class="pickers">
+          <label>기기 A <select id="device-a" aria-label="기기 A 선택">
+            {models.map((model) => <option value={model.id} selected={model.id === deviceA.id}>{model.name}</option>)}
+          </select></label>
+          <span class="versus">VS</span>
+          <label>기기 B <select id="device-b" aria-label="기기 B 선택">
+            {models.map((model) => <option value={model.id} selected={model.id === deviceB.id}>{model.name}</option>)}
+          </select></label>
+          <button class="share-button" id="share" type="button">링크 복사</button>
+          <button class="image-button" id="download-card" type="button">PNG 저장</button>
+        </div>
+        <div class="verdict">
+          <span class="verdict-label">확인된 차이</span>
+          <p>{deltaPercent === undefined ? '비교 가능한 측정 지표가 아직 없습니다.' : `메모리 대역폭 ${deltaPercent > 0 ? '+' : ''}${deltaPercent}% · ${label(bandwidthA)} vs ${label(bandwidthB)}`}</p>
+          <span class="verdict-note">공식 사양 기준 · 독립 실측 성능은 아직 수집 중</span>
+        </div>
+        <div class="section-heading">
+          <div><p class="eyebrow">01 / CONFIRMED SPECS</p><h2>주요 스펙 비교</h2></div>
+          <span class="badge">0 기준선</span>
+        </div>
+        <div class="metric-grid">
+          {validBandwidth && [
+            { name: deviceA.name, value: bandwidthA.value, source: bandwidthA.sourceName },
+            { name: deviceB.name, value: bandwidthB.value, source: bandwidthB.sourceName },
+          ].map((device) => <div class="metric-card">
+            <div class="metric-card-head"><span>메모리 대역폭</span><strong>{device.value} GB/s</strong></div>
+            <div class="track" role="img" aria-label={`${device.name} ${device.value} GB/s, 0 기준선`}>
+              <div class="bar" style={`--bar-width:${(device.value / maxBandwidth) * 100}%`}></div>
+            </div>
+            <div class="metric-card-foot"><span>{device.name}</span><span>{device.source}</span></div>
+          </div>)}
+        </div>
+        <div class="section-heading table-heading">
+          <div><p class="eyebrow">02 / DATA WITH SOURCES</p><h2>세부 항목</h2></div>
+          <span class="subtle">모델별 출처를 열어 확인하세요</span>
+        </div>
+        <div class="spec-table" role="table" aria-label="세부 사양">
+          <div class="spec-row spec-head" role="row"><span>항목</span><span>{deviceA.name}</span><span>{deviceB.name}</span></div>
+          {rows.map(({ label: rowLabel, key }) => {
+            const valueA = deviceA.specs[key];
+            const valueB = deviceB.specs[key];
+            return <div class="spec-row" role="row">
+              <strong>{rowLabel}</strong>
+              <div><span class:list={["value", valueA.status !== 'measured' && 'unknown']}>{label(valueA)}</span>
+                {valueA.status === 'measured' && <a class="source" href={valueA.sourceUrl} target="_blank" rel="noreferrer">{valueA.sourceName} · 확인 {valueA.sourceCheckedAt} ↗</a>}
+                {valueA.status !== 'measured' && <small class="reason">{valueA.reason}</small>}
+              </div>
+              <div><span class:list={["value", valueB.status !== 'measured' && 'unknown']}>{label(valueB)}</span>
+                {valueB.status === 'measured' && <a class="source" href={valueB.sourceUrl} target="_blank" rel="noreferrer">{valueB.sourceName} · 확인 {valueB.sourceCheckedAt} ↗</a>}
+                {valueB.status !== 'measured' && <small class="reason">{valueB.reason}</small>}
+              </div>
+            </div>;
+          })}
+        </div>
+      </section>
+      <footer class="footer">
+        <p>이 페이지는 공식 사양의 출처를 표시합니다. 벤치마크 및 지속 성능 데이터는 동일 조건 검증 후 추가합니다.</p>
+        <p>HonestFruit(정직한 사과)는 Apple Inc.와 무관한 독립 하드웨어 스펙 비교 프로젝트입니다.</p>
+      </footer>
+    </main>
+    <script>
+      const selectA = document.querySelector<HTMLSelectElement>('#device-a');
+      const selectB = document.querySelector<HTMLSelectElement>('#device-b');
+      const goToPair = () => {
+        if (selectA?.value && selectB?.value) window.location.assign(`/compare/${selectA.value}-vs-${selectB.value}`);
+      };
+      selectA?.addEventListener('change', goToPair);
+      selectB?.addEventListener('change', goToPair);
+      document.querySelector<HTMLButtonElement>('#share')?.addEventListener('click', async (event) => {
+        const button = event.currentTarget as HTMLButtonElement;
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          button.textContent = '복사 완료';
+          window.setTimeout(() => { button.textContent = '링크 복사'; }, 1800);
+        } catch { button.textContent = '주소창에서 복사'; }
+      });
+      document.querySelector<HTMLButtonElement>('#download-card')?.addEventListener('click', () => {
+        const shell = document.querySelector<HTMLElement>('.compare-shell');
+        if (!shell?.dataset.share) return;
+        const data = JSON.parse(shell.dataset.share) as {
+          a: string; b: string; sources: string[]; metrics: { label: string; a: { status: string; value?: number; unit?: string }; b: { status: string; value?: number; unit?: string } }[]
+        };
+        const canvas = document.createElement('canvas');
+        canvas.width = 1200;
+        canvas.height = 675;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.fillStyle = '#101310'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#c9e39d'; ctx.font = '700 22px sans-serif'; ctx.fillText('HONESTFRUIT  ·  정직한 사과', 72, 68);
+        ctx.fillStyle = '#f2f2e9'; ctx.font = '700 38px sans-serif';
+        ctx.fillText(data.a, 72, 142, 500); ctx.fillText(data.b, 628, 142, 500);
+        ctx.fillStyle = '#b4bcae'; ctx.font = '700 20px sans-serif'; ctx.fillText('VS', 578, 142);
+        ctx.strokeStyle = '#394137'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(72, 174); ctx.lineTo(1128, 174); ctx.stroke();
+        let y = 226;
+        for (const row of data.metrics) {
+          ctx.fillStyle = '#c9e39d'; ctx.font = '700 17px sans-serif'; ctx.fillText(row.label, 72, y);
+          const items = [row.a, row.b];
+          for (let i = 0; i < items.length; i++) {
+            const item = items[i];
+            const x = i === 0 ? 72 : 628;
+            const text = item.status === 'measured' ? `${item.value} ${item.unit}` : item.status === 'not_applicable' ? '해당 없음' : '미측정';
+            ctx.fillStyle = item.status === 'measured' ? '#f2f2e9' : '#c3a873';
+            ctx.font = '600 19px sans-serif'; ctx.fillText(text, x, y + 31);
+            ctx.fillStyle = '#2b3328'; ctx.fillRect(x, y + 46, 500, 9);
+            if (item.status === 'measured' && item.value !== undefined) {
+              const maximum = Math.max(...items.filter((v) => v.status === 'measured').map((v) => v.value ?? 0), 1);
+              ctx.fillStyle = '#acd17f'; ctx.fillRect(x, y + 46, Math.max(1, (item.value / maximum) * 500), 9);
+            }
+          }
+          y += 94;
+        }
+        ctx.fillStyle = '#9aa391'; ctx.font = '14px sans-serif';
+        ctx.fillText(`출처: ${data.sources.join(' / ') || '출처 확인 중'} · 미측정 값은 0으로 표시하지 않습니다.`, 72, 610, 1056);
+        ctx.fillText(window.location.href, 72, 640, 1056);
+        const link = document.createElement('a'); link.download = 'honestfruit-fact-check.png'; link.href = canvas.toDataURL('image/png'); link.click();
+      });
+    </script>
+  </body>
+</html>

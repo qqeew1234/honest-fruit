@@ -1,0 +1,12 @@
+---
+import { matchPredecessor, models } from '../data/models';
+
+const latest = models[0];
+const predecessor = latest ? matchPredecessor(latest) : undefined;
+if (latest && predecessor) return Astro.redirect(`/compare/${latest.id}-vs-${predecessor.id}`, 302);
+---
+
+<html lang="ko">
+  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><title>HonestFruit</title></head>
+  <body><p>비교할 모델 데이터가 준비되지 않았습니다.</p></body>
+</html>

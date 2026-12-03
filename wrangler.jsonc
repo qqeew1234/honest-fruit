@@ -1,0 +1,15 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"compatibility_date": "2026-11-30",
+	"compatibility_flags": ["global_fetch_strictly_public"],
+	"name": "honest-fruit",
+	"main": "@astrojs/cloudflare/entrypoints/server",
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS"
+	},
+	"observability": {
+		"enabled": true,
+		"traces": { "enabled": true, "head_sampling_rate": 0.1 }
+	}
+}
