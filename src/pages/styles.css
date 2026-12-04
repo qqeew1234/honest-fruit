@@ -129,6 +129,7 @@ html::-webkit-scrollbar { width: 0; height: 0; }
 .summary-value { color: #e6efda; font-size: 13px; line-height: 1.5; }
 .summary-diff { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #3a4136; display: flex; gap: 10px; flex-wrap: wrap; color: #aeb5a5; font-size: 12px; line-height: 1.6; }
 .summary-diff strong { color: #c9e39d; }
+.summary .key-grid { padding: 0 0 14px; }
 @media (max-width: 700px) {
   .summary { margin: 0 12px 16px; padding: 14px; }
   .summary-row { grid-template-columns: 1fr; gap: 4px; }

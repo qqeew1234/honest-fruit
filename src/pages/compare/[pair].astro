@@ -304,6 +304,10 @@ const debunks = [
   ...deviceB.marketing_debunks.map((item) => ({ ...item, model: deviceB.name })),
 ];
 
+// 상단 요약과 핵심 스펙 시트의 중복 항목을 하나로 합친다.
+const summaryLabelSet = new Set(summaryRows.map((row) => row.label));
+const mergedRows: Row[] = [...summaryRows, ...keyRows.filter((row) => !summaryLabelSet.has(row.label))];
+
 const groupTabs = COMPARISON_GROUPS.map((group) => {
   const pair = defaultPairForGroup(group);
   return { group, label: GROUP_LABEL[group], href: pair ? `/compare/${pair[0].id}-vs-${pair[1].id}` : null };
@@ -366,14 +370,25 @@ const pageTitle = `${deviceA.name} vs ${deviceB.name} | HonestFruit`;
           <button class="image-button" id="download-card" type="button">PNG 저장</button>
         </div>
 
-        {summaryRows.length > 0 && (
-          <section class="summary" aria-label="핵심 요약">
+        {mergedRows.length > 0 && (
+          <section class="summary" aria-label="핵심 비교">
             <div class="summary-head">
-              <h2>핵심 요약</h2>
+              <h2>핵심 비교</h2>
               <span>가장 많이 보는 스펙</span>
             </div>
+            <div class="key-grid">
+              <div class="key-device">
+                <img src={`/images/${deviceA.id}.jpg`} alt={deviceA.name} loading="lazy" onerror="this.style.display='none'" />
+                <span>{deviceA.name}</span>
+              </div>
+              <div class="key-vs">VS</div>
+              <div class="key-device">
+                <img src={`/images/${deviceB.id}.jpg`} alt={deviceB.name} loading="lazy" onerror="this.style.display='none'" />
+                <span>{deviceB.name}</span>
+              </div>
+            </div>
             <div class="summary-grid">
-              {summaryRows.map((row) => (
+              {mergedRows.map((row) => (
                 <div class:list={['summary-row', row.a !== row.b && 'diff']}>
                   <span class="summary-label">{row.label}</span>
                   <span class="summary-value">{row.a}</span>
@@ -389,35 +404,6 @@ const pageTitle = `${deviceA.name} vs ${deviceB.name} | HonestFruit`;
             )}
           </section>
         )}
-
-        <section class="key-sheet" aria-label="핵심 스펙 비교">
-          <div class="key-grid">
-            <div class="key-device">
-              <img src={`/images/${deviceA.id}.jpg`} alt={deviceA.name} loading="lazy" onerror="this.style.display='none'" />
-              <span>{deviceA.name}</span>
-            </div>
-            <div class="key-vs">VS</div>
-            <div class="key-device">
-              <img src={`/images/${deviceB.id}.jpg`} alt={deviceB.name} loading="lazy" onerror="this.style.display='none'" />
-              <span>{deviceB.name}</span>
-            </div>
-          </div>
-          <div class="key-rows">
-            {keyRows.map((row) => (
-              <div class="key-row">
-                <span class="key-label">{row.label}</span>
-                <span class="key-value">{row.a}</span>
-                <span class="key-value">{row.b}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <div class="verdict">
-          <span class="verdict-label">확인된 차이</span>
-          <p>{verdictText}</p>
-          <span class="verdict-note">공식 사양 기준 · 독립 실측 성능 수치는 아래에서 미측정으로 구분됩니다.</span>
-        </div>
 
         {specGroups.map((group) => (
           <>
