@@ -71,7 +71,6 @@ const summaryRows = summaryLabels.map((label) => ({
   a: summaryA.find((s) => s.label === label)?.value ?? '—',
   b: summaryB.find((s) => s.label === label)?.value ?? '—',
 }));
-const diffRows = summaryRows.filter((row) => row.a !== row.b);
 
 if (isMacDevice(deviceA) && isMacDevice(deviceB)) {
   const A: MacDevice = deviceA;
@@ -396,12 +395,6 @@ const pageTitle = `${deviceA.name} vs ${deviceB.name} | HonestFruit`;
                 </div>
               ))}
             </div>
-            {diffRows.length > 0 && (
-              <div class="summary-diff">
-                <strong>A / B 차이</strong>
-                <span>{diffRows.map((row) => `${row.label}: ${row.a} ↔ ${row.b}`).join(' · ')}</span>
-              </div>
-            )}
           </section>
         )}
 
