@@ -32,6 +32,17 @@
     "mac-mini-m1": { "identifiers": ["Macmini9,1"], "config": "Mac mini (M1, 2020)", "source_url": "https://support.apple.com/en-us/102852" },
     "imac-24-m1": { "identifiers": ["iMac21,1", "iMac21,2"], "config": "iMac (24-inch, M1, 2021, Two/Four ports)", "source_url": "https://support.apple.com/en-us/108054" },
     "mac-studio-m1-max": { "identifiers": ["Mac13,1"], "config": "Mac Studio (M1 Max)", "source_url": "https://support.apple.com/en-us/102231" },
-    "mac-studio-m1-ultra": { "identifiers": ["Mac13,2"], "config": "Mac Studio (M1 Ultra)", "source_url": "https://support.apple.com/en-us/102231" }
+    "mac-studio-m1-ultra": { "identifiers": ["Mac13,2"], "config": "Mac Studio (M1 Ultra)", "source_url": "https://support.apple.com/en-us/102231" },
+    "mba-13-m2": { "identifiers": ["Mac14,2"], "config": "13-inch, M2, 2022", "source_url": "https://support.apple.com/en-us/102869" },
+    "mba-15-m2": { "identifiers": ["Mac14,15"], "config": "15-inch, M2, 2023", "source_url": "https://support.apple.com/en-us/102869" },
+    "mbp-13-m2": { "identifiers": ["Mac14,7"], "config": "13-inch, M2, 2022", "source_url": "https://support.apple.com/en-us/HT201300" },
+    "mbp-14-m2-pro": { "identifiers": ["Mac14,9", "Mac14,5"], "config": "14-inch, 2023, M2 Pro/Max", "source_url": "https://support.apple.com/en-us/HT201300" },
+    "mbp-14-m2-max": { "identifiers": ["Mac14,5", "Mac14,9"], "config": "14-inch, 2023, M2 Max/Pro", "source_url": "https://support.apple.com/en-us/HT201300" },
+    "mbp-16-m2-pro": { "identifiers": ["Mac14,10", "Mac14,6"], "config": "16-inch, 2023, M2 Pro/Max", "source_url": "https://support.apple.com/en-us/HT201300" },
+    "mbp-16-m2-max": { "identifiers": ["Mac14,6", "Mac14,10"], "config": "16-inch, 2023, M2 Max/Pro", "source_url": "https://support.apple.com/en-us/HT201300" },
+    "mac-mini-m2": { "identifiers": ["Mac14,3"], "config": "Mac mini (M2, 2023)", "source_url": "https://support.apple.com/en-us/102852" },
+    "mac-mini-m2-pro": { "identifiers": ["Mac14,12"], "config": "Mac mini (M2 Pro, 2023)", "source_url": "https://support.apple.com/en-us/102852" },
+    "mac-studio-m2-max": { "identifiers": ["Mac14,13"], "config": "Mac Studio (M2 Max)", "source_url": "https://support.apple.com/en-us/102231" },
+    "mac-studio-m2-ultra": { "identifiers": ["Mac14,14"], "config": "Mac Studio (M2 Ultra)", "source_url": "https://support.apple.com/en-us/102231" }
   }
 }
