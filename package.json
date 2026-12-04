@@ -10,6 +10,7 @@
     "build": "astro build",
     "check": "astro check",
     "validate:data": "tsx scripts/validate-data.ts",
+    "update:identifiers": "tsx scripts/update-identifier-snapshot.ts",
     "preview": "astro preview",
     "astro": "astro",
     "generate-types": "wrangler types",

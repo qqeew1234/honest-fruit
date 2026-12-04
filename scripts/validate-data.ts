@@ -2,18 +2,42 @@
  * HonestFruit 데이터 검증.
  *
  * - 모든 레코드가 DeviceSchema(Zod discriminated union)를 통과하는지 확인한다.
- *   (models.ts 로드 시 1차 파싱되지만, 스크립트에서 한 번 더 검증한다.)
  * - id 중복 없음.
  * - predecessor_id 가 존재하고, 같은 comparison_group 을 참조하는지 확인한다.
- * - 그룹 간 비교를 유발하는 참조가 없는지 확인한다.
+ * - (Mac) 모델 식별자 검증:
+ *   1) 형식 ^Mac\d+,\d+$ 유효성
+ *   2) primary 식별자 충돌(동일 식별자를 대표값으로 쓰는 모델이 2개 이상) 여부
+ *   3) Apple 공식 스냅샷(src/data/apple-model-identifiers.json)과의 불일치·미검증 탐지
  *
  * 실패 시 0이 아닌 종료 코드를 반환한다.
  */
+import { readFileSync } from 'node:fs';
 import { models, modelsById, COMPARISON_GROUPS } from '../src/data/models';
-import { DeviceSchema } from '../src/schemas/device';
+import { DeviceSchema, isMacDevice } from '../src/schemas/device';
+
+type Snapshot = {
+  verified_at: string;
+  models: Record<string, { identifiers: string[]; config: string; source_url: string }>;
+};
+
+const snapshot = JSON.parse(
+  readFileSync(new URL('../src/data/apple-model-identifiers.json', import.meta.url), 'utf8'),
+) as Snapshot;
+
+const ID_FORMAT = /^Mac\d+,\d+$/;
 
 const problems: string[] = [];
+interface IdIssue {
+  model: string;
+  current: string;
+  expected: string;
+  source: string;
+  reason: string;
+}
+const idIssues: IdIssue[] = [];
 const ids = new Set<string>();
+const primaryOwner = new Map<string, string>();
+let macIdCount = 0;
 
 for (const model of models) {
   // 스키마 재검증
@@ -38,6 +62,59 @@ for (const model of models) {
       problems.push(`${model.id}: predecessor ${pred.id} 가 다른 comparison_group(${pred.comparison_group})을 참조합니다.`);
     }
   }
+
+  // ── Mac 모델 식별자 검증 ──────────────────────────────────────────────
+  if (!isMacDevice(model)) continue;
+  macIdCount += 1;
+
+  const mid = model.model_identifier;
+  const base = snapshot.models[model.id];
+
+  if (!ID_FORMAT.test(mid)) {
+    idIssues.push({ model: model.id, current: mid, expected: '(Mac<숫자>,<숫자>)', source: '-', reason: '형식 오류' });
+  }
+
+  const entries = model.model_identifiers;
+  if (!entries.length) {
+    idIssues.push({ model: model.id, current: mid, expected: '(1개 이상)', source: '-', reason: 'model_identifiers 비어 있음' });
+  }
+
+  const primaries = entries.filter((e) => e.primary);
+  if (primaries.length !== 1) {
+    idIssues.push({ model: model.id, current: mid, expected: '(primary 1개)', source: '-', reason: `primary 식별자가 ${primaries.length}개` });
+  } else if (primaries[0].identifier !== mid) {
+    idIssues.push({ model: model.id, current: mid, expected: primaries[0].identifier, source: '-', reason: 'primary 항목과 model_identifier(대표값) 불일치' });
+  }
+
+  for (const e of entries) {
+    if (!ID_FORMAT.test(e.identifier)) {
+      idIssues.push({ model: model.id, current: e.identifier, expected: '(Mac<숫자>,<숫자>)', source: e.source_url, reason: '형식 오류' });
+    }
+  }
+
+  // primary 충돌(동일 식별자를 대표값으로 쓰는 모델이 2개 이상)
+  if (ID_FORMAT.test(mid)) {
+    const owner = primaryOwner.get(mid);
+    if (owner) {
+      idIssues.push({ model: model.id, current: mid, expected: '(고유 primary)', source: '-', reason: `${owner} 와 primary 식별자 충돌` });
+    } else {
+      primaryOwner.set(mid, model.id);
+    }
+  }
+
+  // 공식 스냅샷 대조
+  if (!base) {
+    idIssues.push({ model: model.id, current: mid, expected: '(스냅샷 없음)', source: '-', reason: '미검증(스냅샷에 모델 없음)' });
+    continue;
+  }
+  if (!base.identifiers.includes(mid)) {
+    idIssues.push({ model: model.id, current: mid, expected: `[${base.identifiers.join(', ')}]`, source: base.source_url, reason: '스냅샷 불일치' });
+  }
+  for (const e of entries) {
+    if (!base.identifiers.includes(e.identifier)) {
+      idIssues.push({ model: model.id, current: e.identifier, expected: `[${base.identifiers.join(', ')}]`, source: base.source_url, reason: '스냅샷에 없는 식별자' });
+    }
+  }
 }
 
 // 그룹별 기본 비교쌍이 생성되는지 확인(데이터가 있는 그룹).
@@ -55,11 +132,22 @@ const summary = COMPARISON_GROUPS.map((group) => {
   return `  ${group.padEnd(12)} ${count}종`;
 }).join('\n');
 
+if (idIssues.length > 0) {
+  console.error('✗ 모델 식별자 검증 실패:');
+  console.error('  모델'.padEnd(20) + ' | ' + '현재값'.padEnd(12) + ' | ' + '기대값(스냅샷)'.padEnd(26) + ' | 사유');
+  for (const i of idIssues) {
+    console.error(`  ${i.model.padEnd(18)} | ${i.current.padEnd(10)} | ${i.expected.padEnd(24)} | ${i.reason}${i.source !== '-' ? ` (${i.source})` : ''}`);
+  }
+}
+
 if (problems.length > 0) {
   console.error('✗ 데이터 검증 실패:');
   for (const p of problems) console.error(`  - ${p}`);
+}
+
+if (problems.length > 0 || idIssues.length > 0) {
   process.exit(1);
 }
 
-console.log(`✓ 데이터 검증 통과: ${models.length}종`);
+console.log(`✓ 데이터 검증 통과: ${models.length}종 (Mac 식별자 ${macIdCount}건, 스냅샷 ${snapshot.verified_at})`);
 console.log(summary);

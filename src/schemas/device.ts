@@ -47,6 +47,21 @@ export const SourceRefSchema = z.object({
   checked_at: z.iso.date(),
 });
 
+/**
+ * Mac 모델 식별자(포트/구성별) 1건.
+ * - primary 가 true 인 항목의 identifier 는 DeviceBase.model_identifier(대표값)와 일치해야 한다.
+ * - source_url / verified_at 으로 Apple 공식 식별 페이지 기준 검증 출처·일시를 남긴다.
+ */
+export const ModelIdentifierEntrySchema = z.object({
+  identifier: z.string().regex(/^Mac\d+,\d+$/, 'Mac 모델 식별자는 Mac<숫자>,<숫자> 형식이어야 합니다.'),
+  /** Apple 표기 기준 구성. 예: "Two ports", "Four ports", "14-inch, M5". */
+  config: z.string().min(1),
+  /** 대표(primary) 식별자 여부. true 는 1개만 존재해야 한다. */
+  primary: z.boolean(),
+  source_url: z.url(),
+  verified_at: z.iso.date(),
+});
+
 /** 모든 카테고리 공통 벤치마크. MeasuredMetric 래퍼를 사용한다. */
 const BenchmarksSchema = z.object({
   geekbench6_single: MeasurementSchema,
@@ -226,6 +241,8 @@ const BatterySchema = z.object({
 
 const MacSpecSchema = z.object({
   screen_size_inch: z.number().positive().nullable(),
+  /** 포트/구성별 식별자 목록. primary 항목은 model_identifier(대표값)와 일치해야 한다. */
+  model_identifiers: z.array(ModelIdentifierEntrySchema).min(1),
   soc: SocSchema,
   memory: MemorySchema,
   storage: StorageSchema,

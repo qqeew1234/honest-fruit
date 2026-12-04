@@ -1,0 +1,31 @@
+{
+  "verified_at": "2026-12-04",
+  "note": "Apple 공식 'Identify your ...' 지원 문서에서 추출한 Mac 모델 식별자 기준 스냅샷. validate:data 가 이 파일과 src/data/models.ts 를 대조한다. 갱신은 scripts/update-identifier-snapshot.ts 로 보조하며, 이 파일은 사람이 검토 후 커밋한다.",
+  "source_pages": {
+    "macbook-pro": "https://support.apple.com/en-us/108052",
+    "macbook-air": "https://support.apple.com/en-us/102869",
+    "mac-mini": "https://support.apple.com/en-us/102852",
+    "imac": "https://support.apple.com/en-us/108054",
+    "mac-studio": "https://support.apple.com/en-us/102231"
+  },
+  "models": {
+    "mbp-14-m5": { "identifiers": ["Mac17,2"], "config": "14-inch, M5", "source_url": "https://support.apple.com/en-us/108052" },
+    "mbp-14-m5-pro": { "identifiers": ["Mac17,7", "Mac17,9"], "config": "14-inch, M5 Pro or M5 Max", "source_url": "https://support.apple.com/en-us/108052" },
+    "mbp-14-m5-max": { "identifiers": ["Mac17,7", "Mac17,9"], "config": "14-inch, M5 Pro or M5 Max", "source_url": "https://support.apple.com/en-us/108052" },
+    "mbp-14-m4": { "identifiers": ["Mac16,1"], "config": "14-inch, 2024 (M4)", "source_url": "https://support.apple.com/en-us/108052" },
+    "mbp-14-m4-pro": { "identifiers": ["Mac16,6", "Mac16,8"], "config": "14-inch, 2024 (M4 Pro or M4 Max)", "source_url": "https://support.apple.com/en-us/108052" },
+    "mbp-14-m4-max": { "identifiers": ["Mac16,6", "Mac16,8"], "config": "14-inch, 2024 (M4 Pro or M4 Max)", "source_url": "https://support.apple.com/en-us/108052" },
+    "mba-13-m5": { "identifiers": ["Mac17,3"], "config": "13-inch, M5", "source_url": "https://support.apple.com/en-us/102869" },
+    "mba-13-m4": { "identifiers": ["Mac16,12"], "config": "13-inch, M4, 2025", "source_url": "https://support.apple.com/en-us/102869" },
+    "mba-15-m5": { "identifiers": ["Mac17,4"], "config": "15-inch, M5", "source_url": "https://support.apple.com/en-us/102869" },
+    "mba-15-m4": { "identifiers": ["Mac16,13"], "config": "15-inch, M4, 2025", "source_url": "https://support.apple.com/en-us/102869" },
+    "mac-mini-m6": { "identifiers": ["Mac18,5"], "config": "Mac mini (M6)", "source_url": "https://support.apple.com/en-us/102852" },
+    "mac-mini-m5-pro": { "identifiers": ["Mac17,16"], "config": "Mac mini (M5 Pro)", "source_url": "https://support.apple.com/en-us/102852" },
+    "mac-mini-m4": { "identifiers": ["Mac16,10", "Mac16,11"], "config": "Mac mini (2024)", "source_url": "https://support.apple.com/en-us/102852" },
+    "mac-mini-m4-pro": { "identifiers": ["Mac16,10", "Mac16,11"], "config": "Mac mini (2024)", "source_url": "https://support.apple.com/en-us/102852" },
+    "mac-studio-m5-max": { "identifiers": ["Mac17,14"], "config": "Mac Studio (M5 Max)", "source_url": "https://support.apple.com/en-us/102231" },
+    "mac-studio-m4-max": { "identifiers": ["Mac16,9"], "config": "Mac Studio (2025, M4 Max)", "source_url": "https://support.apple.com/en-us/102231" },
+    "imac-24-m6": { "identifiers": ["Mac18,3", "Mac18,4"], "config": "iMac (24-inch, M6, Two/Four ports)", "source_url": "https://support.apple.com/en-us/108054" },
+    "imac-24-m4": { "identifiers": ["Mac16,2", "Mac16,3"], "config": "iMac (24-inch, 2024, Two/Four ports)", "source_url": "https://support.apple.com/en-us/108054" }
+  }
+}
