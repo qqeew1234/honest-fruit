@@ -175,7 +175,7 @@ if (isMacDevice(deviceA) && isMacDevice(deviceB)) {
     ] },
     { title: '메모리 & 연결', eyebrow: '03 / MEMORY & PORTS', rows: [
       { label: 'RAM', a: num(A.ram_gb, 'GB'), b: num(B.ram_gb, 'GB') },
-      { label: 'USB-C 속도', a: A.usb_c_speed, b: B.usb_c_speed },
+      { label: 'USB-C 속도', a: text(A.usb_c_speed), b: text(B.usb_c_speed) },
       { label: '모뎀', a: A.modem, b: B.modem },
     ] },
   );
@@ -198,7 +198,7 @@ if (isMacDevice(deviceA) && isMacDevice(deviceB)) {
     { label: 'RAM', a: num(A.ram_gb, 'GB'), b: num(B.ram_gb, 'GB') },
     { label: '주사율', a: num(A.refresh_rate_hz, 'Hz'), b: num(B.refresh_rate_hz, 'Hz') },
     { label: '망원 카메라', a: A.telephoto.available ? `${num(A.telephoto.optical_zoom_x, 'x')} 광학 줌` : '미탑재', b: B.telephoto.available ? `${num(B.telephoto.optical_zoom_x, 'x')} 광학 줌` : '미탑재' },
-    { label: 'USB-C 속도', a: A.usb_c_speed, b: B.usb_c_speed },
+    { label: 'USB-C 속도', a: text(A.usb_c_speed), b: text(B.usb_c_speed) },
     { label: '모뎀', a: A.modem, b: B.modem },
     { label: '배터리 용량', a: formatMetric(A.battery_capacity_mah), b: formatMetric(B.battery_capacity_mah) },
     { label: '실측 배터리 시간', a: formatMetric(A.real_battery_hours), b: formatMetric(B.real_battery_hours) },

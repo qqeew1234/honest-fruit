@@ -9,48 +9,462 @@
     "mac-studio": "https://support.apple.com/en-us/102231"
   },
   "models": {
-    "mbp-14-m5": { "identifiers": ["Mac17,2"], "config": "14-inch, M5", "source_url": "https://support.apple.com/en-us/108052" },
-    "mbp-14-m5-pro": { "identifiers": ["Mac17,7", "Mac17,9"], "config": "14-inch, M5 Pro or M5 Max", "source_url": "https://support.apple.com/en-us/108052" },
-    "mbp-14-m5-max": { "identifiers": ["Mac17,7", "Mac17,9"], "config": "14-inch, M5 Pro or M5 Max", "source_url": "https://support.apple.com/en-us/108052" },
-    "mbp-14-m4": { "identifiers": ["Mac16,1"], "config": "14-inch, 2024 (M4)", "source_url": "https://support.apple.com/en-us/108052" },
-    "mbp-14-m4-pro": { "identifiers": ["Mac16,6", "Mac16,8"], "config": "14-inch, 2024 (M4 Pro or M4 Max)", "source_url": "https://support.apple.com/en-us/108052" },
-    "mbp-14-m4-max": { "identifiers": ["Mac16,6", "Mac16,8"], "config": "14-inch, 2024 (M4 Pro or M4 Max)", "source_url": "https://support.apple.com/en-us/108052" },
-    "mba-13-m5": { "identifiers": ["Mac17,3"], "config": "13-inch, M5", "source_url": "https://support.apple.com/en-us/102869" },
-    "mba-13-m4": { "identifiers": ["Mac16,12"], "config": "13-inch, M4, 2025", "source_url": "https://support.apple.com/en-us/102869" },
-    "mba-15-m5": { "identifiers": ["Mac17,4"], "config": "15-inch, M5", "source_url": "https://support.apple.com/en-us/102869" },
-    "mba-15-m4": { "identifiers": ["Mac16,13"], "config": "15-inch, M4, 2025", "source_url": "https://support.apple.com/en-us/102869" },
-    "mac-mini-m6": { "identifiers": ["Mac18,5"], "config": "Mac mini (M6)", "source_url": "https://support.apple.com/en-us/102852" },
-    "mac-mini-m5-pro": { "identifiers": ["Mac17,16"], "config": "Mac mini (M5 Pro)", "source_url": "https://support.apple.com/en-us/102852" },
-    "mac-mini-m4": { "identifiers": ["Mac16,10", "Mac16,11"], "config": "Mac mini (2024)", "source_url": "https://support.apple.com/en-us/102852" },
-    "mac-mini-m4-pro": { "identifiers": ["Mac16,10", "Mac16,11"], "config": "Mac mini (2024)", "source_url": "https://support.apple.com/en-us/102852" },
-    "mac-studio-m5-max": { "identifiers": ["Mac17,14"], "config": "Mac Studio (M5 Max)", "source_url": "https://support.apple.com/en-us/102231" },
-    "mac-studio-m4-max": { "identifiers": ["Mac16,9"], "config": "Mac Studio (2025, M4 Max)", "source_url": "https://support.apple.com/en-us/102231" },
-    "imac-24-m6": { "identifiers": ["Mac18,3", "Mac18,4"], "config": "iMac (24-inch, M6, Two/Four ports)", "source_url": "https://support.apple.com/en-us/108054" },
-    "imac-24-m4": { "identifiers": ["Mac16,2", "Mac16,3"], "config": "iMac (24-inch, 2024, Two/Four ports)", "source_url": "https://support.apple.com/en-us/108054" },
-    "mba-13-m1": { "identifiers": ["MacBookAir10,1"], "config": "13-inch, M1, 2020", "source_url": "https://support.apple.com/en-us/102869" },
-    "mbp-13-m1": { "identifiers": ["MacBookPro17,1"], "config": "13-inch, M1, 2020", "source_url": "https://support.apple.com/en-us/108052" },
-    "mac-mini-m1": { "identifiers": ["Macmini9,1"], "config": "Mac mini (M1, 2020)", "source_url": "https://support.apple.com/en-us/102852" },
-    "imac-24-m1": { "identifiers": ["iMac21,1", "iMac21,2"], "config": "iMac (24-inch, M1, 2021, Two/Four ports)", "source_url": "https://support.apple.com/en-us/108054" },
-    "mac-studio-m1-max": { "identifiers": ["Mac13,1"], "config": "Mac Studio (M1 Max)", "source_url": "https://support.apple.com/en-us/102231" },
-    "mac-studio-m1-ultra": { "identifiers": ["Mac13,2"], "config": "Mac Studio (M1 Ultra)", "source_url": "https://support.apple.com/en-us/102231" },
-    "mba-13-m2": { "identifiers": ["Mac14,2"], "config": "13-inch, M2, 2022", "source_url": "https://support.apple.com/en-us/102869" },
-    "mba-15-m2": { "identifiers": ["Mac14,15"], "config": "15-inch, M2, 2023", "source_url": "https://support.apple.com/en-us/102869" },
-    "mbp-13-m2": { "identifiers": ["Mac14,7"], "config": "13-inch, M2, 2022", "source_url": "https://support.apple.com/en-us/HT201300" },
-    "mbp-14-m2-pro": { "identifiers": ["Mac14,9", "Mac14,5"], "config": "14-inch, 2023, M2 Pro/Max", "source_url": "https://support.apple.com/en-us/HT201300" },
-    "mbp-14-m2-max": { "identifiers": ["Mac14,5", "Mac14,9"], "config": "14-inch, 2023, M2 Max/Pro", "source_url": "https://support.apple.com/en-us/HT201300" },
-    "mbp-16-m2-pro": { "identifiers": ["Mac14,10", "Mac14,6"], "config": "16-inch, 2023, M2 Pro/Max", "source_url": "https://support.apple.com/en-us/HT201300" },
-    "mbp-16-m2-max": { "identifiers": ["Mac14,6", "Mac14,10"], "config": "16-inch, 2023, M2 Max/Pro", "source_url": "https://support.apple.com/en-us/HT201300" },
-    "mac-mini-m2": { "identifiers": ["Mac14,3"], "config": "Mac mini (M2, 2023)", "source_url": "https://support.apple.com/en-us/102852" },
-    "mac-mini-m2-pro": { "identifiers": ["Mac14,12"], "config": "Mac mini (M2 Pro, 2023)", "source_url": "https://support.apple.com/en-us/102852" },
-    "mac-studio-m2-max": { "identifiers": ["Mac14,13"], "config": "Mac Studio (M2 Max)", "source_url": "https://support.apple.com/en-us/102231" },
-    "mac-studio-m2-ultra": { "identifiers": ["Mac14,14"], "config": "Mac Studio (M2 Ultra)", "source_url": "https://support.apple.com/en-us/102231" },
-    "mbp-14-m3": { "identifiers": ["Mac15,3"], "config": "MacBook Pro 14 (M3, 2023)", "source_url": "https://support.apple.com/en-us/108052" },
-    "mbp-14-m3-pro": { "identifiers": ["Mac15,6"], "config": "MacBook Pro 14 (M3 Pro, 2023)", "source_url": "https://support.apple.com/en-us/108052" },
-    "mbp-14-m3-max": { "identifiers": ["Mac15,10", "Mac15,8"], "config": "MacBook Pro 14 (M3 Max, 2023)", "source_url": "https://support.apple.com/en-us/108052" },
-    "mbp-16-m3-pro": { "identifiers": ["Mac15,7"], "config": "MacBook Pro 16 (M3 Pro, 2023)", "source_url": "https://support.apple.com/en-us/108052" },
-    "mbp-16-m3-max": { "identifiers": ["Mac15,11", "Mac15,9"], "config": "MacBook Pro 16 (M3 Max, 2023)", "source_url": "https://support.apple.com/en-us/108052" },
-    "imac-24-m3": { "identifiers": ["Mac15,4", "Mac15,5"], "config": "iMac 24 (M3, 2023)", "source_url": "https://support.apple.com/en-us/108054" },
-    "mba-13-m3": { "identifiers": ["Mac15,12"], "config": "MacBook Air 13 (M3, 2024)", "source_url": "https://support.apple.com/en-us/102869" },
-    "mba-15-m3": { "identifiers": ["Mac15,13"], "config": "MacBook Air 15 (M3, 2024)", "source_url": "https://support.apple.com/en-us/102869" }
+    "mbp-14-m5": {
+      "identifiers": [
+        "Mac17,2"
+      ],
+      "config": "14-inch, M5",
+      "source_url": "https://support.apple.com/en-us/108052"
+    },
+    "mbp-14-m5-pro": {
+      "identifiers": [
+        "Mac17,7",
+        "Mac17,9"
+      ],
+      "config": "14-inch, M5 Pro or M5 Max",
+      "source_url": "https://support.apple.com/en-us/108052"
+    },
+    "mbp-14-m5-max": {
+      "identifiers": [
+        "Mac17,7",
+        "Mac17,9"
+      ],
+      "config": "14-inch, M5 Pro or M5 Max",
+      "source_url": "https://support.apple.com/en-us/108052"
+    },
+    "mbp-14-m4": {
+      "identifiers": [
+        "Mac16,1"
+      ],
+      "config": "14-inch, 2024 (M4)",
+      "source_url": "https://support.apple.com/en-us/108052"
+    },
+    "mbp-14-m4-pro": {
+      "identifiers": [
+        "Mac16,6",
+        "Mac16,8"
+      ],
+      "config": "14-inch, 2024 (M4 Pro or M4 Max)",
+      "source_url": "https://support.apple.com/en-us/108052"
+    },
+    "mbp-14-m4-max": {
+      "identifiers": [
+        "Mac16,6",
+        "Mac16,8"
+      ],
+      "config": "14-inch, 2024 (M4 Pro or M4 Max)",
+      "source_url": "https://support.apple.com/en-us/108052"
+    },
+    "mba-13-m5": {
+      "identifiers": [
+        "Mac17,3"
+      ],
+      "config": "13-inch, M5",
+      "source_url": "https://support.apple.com/en-us/102869"
+    },
+    "mba-13-m4": {
+      "identifiers": [
+        "Mac16,12"
+      ],
+      "config": "13-inch, M4, 2025",
+      "source_url": "https://support.apple.com/en-us/102869"
+    },
+    "mba-15-m5": {
+      "identifiers": [
+        "Mac17,4"
+      ],
+      "config": "15-inch, M5",
+      "source_url": "https://support.apple.com/en-us/102869"
+    },
+    "mba-15-m4": {
+      "identifiers": [
+        "Mac16,13"
+      ],
+      "config": "15-inch, M4, 2025",
+      "source_url": "https://support.apple.com/en-us/102869"
+    },
+    "mac-mini-m6": {
+      "identifiers": [
+        "Mac18,5"
+      ],
+      "config": "Mac mini (M6)",
+      "source_url": "https://support.apple.com/en-us/102852"
+    },
+    "mac-mini-m5-pro": {
+      "identifiers": [
+        "Mac17,16"
+      ],
+      "config": "Mac mini (M5 Pro)",
+      "source_url": "https://support.apple.com/en-us/102852"
+    },
+    "mac-mini-m4": {
+      "identifiers": [
+        "Mac16,10",
+        "Mac16,11"
+      ],
+      "config": "Mac mini (2024)",
+      "source_url": "https://support.apple.com/en-us/102852"
+    },
+    "mac-mini-m4-pro": {
+      "identifiers": [
+        "Mac16,10",
+        "Mac16,11"
+      ],
+      "config": "Mac mini (2024)",
+      "source_url": "https://support.apple.com/en-us/102852"
+    },
+    "mac-studio-m5-max": {
+      "identifiers": [
+        "Mac17,14"
+      ],
+      "config": "Mac Studio (M5 Max)",
+      "source_url": "https://support.apple.com/en-us/102231"
+    },
+    "mac-studio-m4-max": {
+      "identifiers": [
+        "Mac16,9"
+      ],
+      "config": "Mac Studio (2025, M4 Max)",
+      "source_url": "https://support.apple.com/en-us/102231"
+    },
+    "imac-24-m6": {
+      "identifiers": [
+        "Mac18,3",
+        "Mac18,4"
+      ],
+      "config": "iMac (24-inch, M6, Two/Four ports)",
+      "source_url": "https://support.apple.com/en-us/108054"
+    },
+    "imac-24-m4": {
+      "identifiers": [
+        "Mac16,2",
+        "Mac16,3"
+      ],
+      "config": "iMac (24-inch, 2024, Two/Four ports)",
+      "source_url": "https://support.apple.com/en-us/108054"
+    },
+    "mba-13-m1": {
+      "identifiers": [
+        "MacBookAir10,1"
+      ],
+      "config": "13-inch, M1, 2020",
+      "source_url": "https://support.apple.com/en-us/102869"
+    },
+    "mbp-13-m1": {
+      "identifiers": [
+        "MacBookPro17,1"
+      ],
+      "config": "13-inch, M1, 2020",
+      "source_url": "https://support.apple.com/en-us/108052"
+    },
+    "mac-mini-m1": {
+      "identifiers": [
+        "Macmini9,1"
+      ],
+      "config": "Mac mini (M1, 2020)",
+      "source_url": "https://support.apple.com/en-us/102852"
+    },
+    "imac-24-m1": {
+      "identifiers": [
+        "iMac21,1",
+        "iMac21,2"
+      ],
+      "config": "iMac (24-inch, M1, 2021, Two/Four ports)",
+      "source_url": "https://support.apple.com/en-us/108054"
+    },
+    "mac-studio-m1-max": {
+      "identifiers": [
+        "Mac13,1"
+      ],
+      "config": "Mac Studio (M1 Max)",
+      "source_url": "https://support.apple.com/en-us/102231"
+    },
+    "mac-studio-m1-ultra": {
+      "identifiers": [
+        "Mac13,2"
+      ],
+      "config": "Mac Studio (M1 Ultra)",
+      "source_url": "https://support.apple.com/en-us/102231"
+    },
+    "mba-13-m2": {
+      "identifiers": [
+        "Mac14,2"
+      ],
+      "config": "13-inch, M2, 2022",
+      "source_url": "https://support.apple.com/en-us/102869"
+    },
+    "mba-15-m2": {
+      "identifiers": [
+        "Mac14,15"
+      ],
+      "config": "15-inch, M2, 2023",
+      "source_url": "https://support.apple.com/en-us/102869"
+    },
+    "mbp-13-m2": {
+      "identifiers": [
+        "Mac14,7"
+      ],
+      "config": "13-inch, M2, 2022",
+      "source_url": "https://support.apple.com/en-us/HT201300"
+    },
+    "mbp-14-m2-pro": {
+      "identifiers": [
+        "Mac14,9",
+        "Mac14,5"
+      ],
+      "config": "14-inch, 2023, M2 Pro/Max",
+      "source_url": "https://support.apple.com/en-us/HT201300"
+    },
+    "mbp-14-m2-max": {
+      "identifiers": [
+        "Mac14,5",
+        "Mac14,9"
+      ],
+      "config": "14-inch, 2023, M2 Max/Pro",
+      "source_url": "https://support.apple.com/en-us/HT201300"
+    },
+    "mbp-16-m2-pro": {
+      "identifiers": [
+        "Mac14,10",
+        "Mac14,6"
+      ],
+      "config": "16-inch, 2023, M2 Pro/Max",
+      "source_url": "https://support.apple.com/en-us/HT201300"
+    },
+    "mbp-16-m2-max": {
+      "identifiers": [
+        "Mac14,6",
+        "Mac14,10"
+      ],
+      "config": "16-inch, 2023, M2 Max/Pro",
+      "source_url": "https://support.apple.com/en-us/HT201300"
+    },
+    "mac-mini-m2": {
+      "identifiers": [
+        "Mac14,3"
+      ],
+      "config": "Mac mini (M2, 2023)",
+      "source_url": "https://support.apple.com/en-us/102852"
+    },
+    "mac-mini-m2-pro": {
+      "identifiers": [
+        "Mac14,12"
+      ],
+      "config": "Mac mini (M2 Pro, 2023)",
+      "source_url": "https://support.apple.com/en-us/102852"
+    },
+    "mac-studio-m2-max": {
+      "identifiers": [
+        "Mac14,13"
+      ],
+      "config": "Mac Studio (M2 Max)",
+      "source_url": "https://support.apple.com/en-us/102231"
+    },
+    "mac-studio-m2-ultra": {
+      "identifiers": [
+        "Mac14,14"
+      ],
+      "config": "Mac Studio (M2 Ultra)",
+      "source_url": "https://support.apple.com/en-us/102231"
+    },
+    "mbp-14-m3": {
+      "identifiers": [
+        "Mac15,3"
+      ],
+      "config": "MacBook Pro 14 (M3, 2023)",
+      "source_url": "https://support.apple.com/en-us/108052"
+    },
+    "mbp-14-m3-pro": {
+      "identifiers": [
+        "Mac15,6"
+      ],
+      "config": "MacBook Pro 14 (M3 Pro, 2023)",
+      "source_url": "https://support.apple.com/en-us/108052"
+    },
+    "mbp-14-m3-max": {
+      "identifiers": [
+        "Mac15,10",
+        "Mac15,8"
+      ],
+      "config": "MacBook Pro 14 (M3 Max, 2023)",
+      "source_url": "https://support.apple.com/en-us/108052"
+    },
+    "mbp-16-m3-pro": {
+      "identifiers": [
+        "Mac15,7"
+      ],
+      "config": "MacBook Pro 16 (M3 Pro, 2023)",
+      "source_url": "https://support.apple.com/en-us/108052"
+    },
+    "mbp-16-m3-max": {
+      "identifiers": [
+        "Mac15,11",
+        "Mac15,9"
+      ],
+      "config": "MacBook Pro 16 (M3 Max, 2023)",
+      "source_url": "https://support.apple.com/en-us/108052"
+    },
+    "imac-24-m3": {
+      "identifiers": [
+        "Mac15,4",
+        "Mac15,5"
+      ],
+      "config": "iMac 24 (M3, 2023)",
+      "source_url": "https://support.apple.com/en-us/108054"
+    },
+    "mba-13-m3": {
+      "identifiers": [
+        "Mac15,12"
+      ],
+      "config": "MacBook Air 13 (M3, 2024)",
+      "source_url": "https://support.apple.com/en-us/102869"
+    },
+    "mba-15-m3": {
+      "identifiers": [
+        "Mac15,13"
+      ],
+      "config": "MacBook Air 15 (M3, 2024)",
+      "source_url": "https://support.apple.com/en-us/102869"
+    },
+    "iphone-12": {
+      "identifiers": [
+        "A2172",
+        "A2402",
+        "A2404",
+        "A2403"
+      ],
+      "config": "United States",
+      "source_url": "https://support.apple.com/en-us/108044"
+    },
+    "iphone-12-mini": {
+      "identifiers": [
+        "A2176",
+        "A2398",
+        "A2400",
+        "A2399"
+      ],
+      "config": "United States",
+      "source_url": "https://support.apple.com/en-us/108044"
+    },
+    "iphone-12-pro": {
+      "identifiers": [
+        "A2341",
+        "A2406",
+        "A2408",
+        "A2407"
+      ],
+      "config": "United States",
+      "source_url": "https://support.apple.com/en-us/108044"
+    },
+    "iphone-12-pro-max": {
+      "identifiers": [
+        "A2342",
+        "A2410",
+        "A2412",
+        "A2411"
+      ],
+      "config": "United States",
+      "source_url": "https://support.apple.com/en-us/108044"
+    },
+    "iphone-13": {
+      "identifiers": [
+        "A2482",
+        "A2631",
+        "A2634",
+        "A2635",
+        "A2633"
+      ],
+      "config": "United States",
+      "source_url": "https://support.apple.com/en-us/108044"
+    },
+    "iphone-13-mini": {
+      "identifiers": [
+        "A2481",
+        "A2626",
+        "A2629",
+        "A2630",
+        "A2628"
+      ],
+      "config": "United States",
+      "source_url": "https://support.apple.com/en-us/108044"
+    },
+    "iphone-13-pro": {
+      "identifiers": [
+        "A2483",
+        "A2636",
+        "A2639",
+        "A2640",
+        "A2638"
+      ],
+      "config": "United States",
+      "source_url": "https://support.apple.com/en-us/108044"
+    },
+    "iphone-13-pro-max": {
+      "identifiers": [
+        "A2484",
+        "A2641",
+        "A2644",
+        "A2645",
+        "A2643"
+      ],
+      "config": "United States",
+      "source_url": "https://support.apple.com/en-us/108044"
+    },
+    "iphone-14": {
+      "identifiers": [
+        "iPhone14,7"
+      ],
+      "config": "iPhone 14 (Global/A2882 and other A-numbers)",
+      "source_url": "https://everymac.com/systems/apple/iphone/specs/apple-iphone-14-global-a2882-specs.html"
+    },
+    "iphone-14-plus": {
+      "identifiers": [
+        "iPhone14,8"
+      ],
+      "config": "iPhone 14 Plus (Global/A2886 and other A-numbers)",
+      "source_url": "https://support.apple.com/en-us/111854"
+    },
+    "iphone-14-pro": {
+      "identifiers": [
+        "iPhone15,2"
+      ],
+      "config": "iPhone 14 Pro (Global/A2890 and other A-numbers)",
+      "source_url": "https://everymac.com/systems/apple/iphone/specs/apple-iphone-14-pro-global-a2890-specs.html"
+    },
+    "iphone-14-pro-max": {
+      "identifiers": [
+        "iPhone15,3"
+      ],
+      "config": "iPhone 14 Pro Max (Global/A2894 and other A-numbers)",
+      "source_url": "https://support.apple.com/en-us/111846"
+    },
+    "iphone-15": {
+      "identifiers": [
+        "iPhone15,4"
+      ],
+      "config": "iPhone 15 (Global/A3090 and other A-numbers)",
+      "source_url": "https://support.apple.com/en-us/111831"
+    },
+    "iphone-15-plus": {
+      "identifiers": [
+        "iPhone15,5"
+      ],
+      "config": "iPhone 15 Plus (Global/A3094 and other A-numbers)",
+      "source_url": "https://support.apple.com/en-us/111830"
+    },
+    "iphone-15-pro": {
+      "identifiers": [
+        "iPhone16,1"
+      ],
+      "config": "iPhone 15 Pro (Global/A3102 and other A-numbers)",
+      "source_url": "https://support.apple.com/en-us/111829"
+    },
+    "iphone-15-pro-max": {
+      "identifiers": [
+        "iPhone16,2"
+      ],
+      "config": "iPhone 15 Pro Max (Global/A3106 and other A-numbers)",
+      "source_url": "https://everymac.com/systems/apple/iphone/specs/apple-iphone-15-pro-max-global-a3106-specs.html"
+    }
   }
 }

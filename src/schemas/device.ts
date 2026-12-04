@@ -257,8 +257,8 @@ const MacSpecSchema = z.object({
 const IphoneSpecSchema = z.object({
   screen_size_inch: z.number().positive(),
   ram_gb: z.number().int().positive(),
-  /** USB-C 전송 속도 급나누기. */
-  usb_c_speed: z.enum(['USB 2.0 (480Mbps)', 'USB 3 (10Gbps)']),
+  /** USB-C 전송 속도 급나누기. Lightning 모델은 null. */
+  usb_c_speed: z.enum(['USB 2.0 (480Mbps)', 'USB 3 (10Gbps)']).nullable(),
   refresh_rate_hz: z.number().int().positive(),
   /** 망원 카메라 유무 및 광학 줌 배율. */
   telephoto: z.object({
