@@ -468,6 +468,43 @@ const pageTitle = `${deviceA.name} vs ${deviceB.name} | HonestFruit`;
       });
     </script>
 
+    <script>
+      const versionUrl = '/version.json';
+      let buildVersion: string | null = null;
+      let notified = false;
+      const showUpdateToast = () => {
+        if (notified) return;
+        notified = true;
+        const toast = document.createElement('div');
+        toast.className = 'update-toast';
+        toast.setAttribute('role', 'status');
+        const message = document.createElement('span');
+        message.textContent = '새로운 데이터가 배포되었습니다.';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = '새로고침';
+        button.addEventListener('click', () => window.location.reload());
+        toast.append(message, button);
+        document.body.appendChild(toast);
+        requestAnimationFrame(() => toast.classList.add('show'));
+      };
+      const checkVersion = () =>
+        fetch(versionUrl, { cache: 'no-store' })
+          .then((res) => res.json())
+          .then((data) => {
+            if (buildVersion && data.version !== buildVersion) showUpdateToast();
+          })
+          .catch(() => {});
+      fetch(versionUrl, { cache: 'no-store' })
+        .then((res) => res.json())
+        .then((data) => { buildVersion = data.version; })
+        .catch(() => {});
+      window.setInterval(checkVersion, 60000);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') checkVersion();
+      });
+    </script>
+
     <script src="https://yunyun.page/nav.js" data-position="bottom-right" defer></script>
   </body>
 </html>
