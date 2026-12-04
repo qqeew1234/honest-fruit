@@ -266,14 +266,11 @@ const pageTitle = `${deviceA.name} vs ${deviceB.name} | HonestFruit`;
   <body>
     <div class="scroll-progress" aria-hidden="true"><span></span></div>
     <header class="topbar wrap">
-      <a class="brand" href="/" aria-label="HonestFruit 홈"><img class="brand-logo" src="/favicon.svg" alt="" /> <span>HonestFruit <small>정직한 사과</small></span></a>
-      <span class="top-note">출처가 보이는 하드웨어 비교</span>
+      <a class="brand" href="/" aria-label="HonestFruit 홈"><img class="brand-logo" src="/favicon.svg" alt="" /> <span>HonestFruit</span></a>
     </header>
     <main class="wrap page">
       <section class="intro">
-        <p class="eyebrow">APPLE SILICON · FACT CHECK</p>
-        <h1>스펙은 숫자로,<br /><em>근거는 그대로.</em></h1>
-        <p class="lede">공식 사양과 공개된 측정값을 구분해 비교합니다. 확인하지 않은 값은 비워 두고, 0으로 채우지 않습니다.</p>
+        <h1>Apple 기기 스펙 비교</h1>
       </section>
 
       <nav class="group-tabs" aria-label="비교 그룹">
@@ -411,7 +408,7 @@ const pageTitle = `${deviceA.name} vs ${deviceB.name} | HonestFruit`;
 
       <footer class="footer">
         <p>모든 실측 항목은 동일한 도구·구성·반복 조건이 확인된 1차 출처만 measured로 표시합니다. 확인되지 않은 값은 unmeasured로 남깁니다.</p>
-        <p>HonestFruit(정직한 사과)는 Apple Inc.와 무관한 독립 하드웨어 스펙 비교 프로젝트입니다.</p>
+        <p>HonestFruit는 Apple Inc.와 무관한 독립 하드웨어 스펙 비교 프로젝트입니다.</p>
       </footer>
     </main>
 
@@ -449,7 +446,7 @@ const pageTitle = `${deviceA.name} vs ${deviceB.name} | HonestFruit`;
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
         ctx.fillStyle = '#101310'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = '#c9e39d'; ctx.font = '700 22px sans-serif'; ctx.fillText('HONESTFRUIT  ·  정직한 사과', 72, 68);
+        ctx.fillStyle = '#c9e39d'; ctx.font = '700 22px sans-serif'; ctx.fillText('HONESTFRUIT', 72, 68);
         ctx.fillStyle = '#f2f2e9'; ctx.font = '700 34px sans-serif';
         ctx.fillText(data.a, 72, 138, 500); ctx.fillText(data.b, 628, 138, 500);
         ctx.fillStyle = '#b4bcae'; ctx.font = '700 20px sans-serif'; ctx.fillText('VS', 578, 138);
