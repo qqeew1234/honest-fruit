@@ -26,6 +26,12 @@
     "mac-studio-m5-max": { "identifiers": ["Mac17,14"], "config": "Mac Studio (M5 Max)", "source_url": "https://support.apple.com/en-us/102231" },
     "mac-studio-m4-max": { "identifiers": ["Mac16,9"], "config": "Mac Studio (2025, M4 Max)", "source_url": "https://support.apple.com/en-us/102231" },
     "imac-24-m6": { "identifiers": ["Mac18,3", "Mac18,4"], "config": "iMac (24-inch, M6, Two/Four ports)", "source_url": "https://support.apple.com/en-us/108054" },
-    "imac-24-m4": { "identifiers": ["Mac16,2", "Mac16,3"], "config": "iMac (24-inch, 2024, Two/Four ports)", "source_url": "https://support.apple.com/en-us/108054" }
+    "imac-24-m4": { "identifiers": ["Mac16,2", "Mac16,3"], "config": "iMac (24-inch, 2024, Two/Four ports)", "source_url": "https://support.apple.com/en-us/108054" },
+    "mba-13-m1": { "identifiers": ["MacBookAir10,1"], "config": "13-inch, M1, 2020", "source_url": "https://support.apple.com/en-us/102869" },
+    "mbp-13-m1": { "identifiers": ["MacBookPro17,1"], "config": "13-inch, M1, 2020", "source_url": "https://support.apple.com/en-us/108052" },
+    "mac-mini-m1": { "identifiers": ["Macmini9,1"], "config": "Mac mini (M1, 2020)", "source_url": "https://support.apple.com/en-us/102852" },
+    "imac-24-m1": { "identifiers": ["iMac21,1", "iMac21,2"], "config": "iMac (24-inch, M1, 2021, Two/Four ports)", "source_url": "https://support.apple.com/en-us/108054" },
+    "mac-studio-m1-max": { "identifiers": ["Mac13,1"], "config": "Mac Studio (M1 Max)", "source_url": "https://support.apple.com/en-us/102231" },
+    "mac-studio-m1-ultra": { "identifiers": ["Mac13,2"], "config": "Mac Studio (M1 Ultra)", "source_url": "https://support.apple.com/en-us/102231" }
   }
 }

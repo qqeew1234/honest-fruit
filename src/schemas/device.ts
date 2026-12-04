@@ -53,7 +53,7 @@ export const SourceRefSchema = z.object({
  * - source_url / verified_at 으로 Apple 공식 식별 페이지 기준 검증 출처·일시를 남긴다.
  */
 export const ModelIdentifierEntrySchema = z.object({
-  identifier: z.string().regex(/^Mac\d+,\d+$/, 'Mac 모델 식별자는 Mac<숫자>,<숫자> 형식이어야 합니다.'),
+  identifier: z.string().regex(/^(Mac|MacBookAir|MacBookPro|Macmini|iMac|MacStudio)\d+,\d+$/, 'Mac 모델 식별자는 Apple 표기(예: Mac17,2 / MacBookAir10,1 / iMac21,1) 형식이어야 합니다.'),
   /** Apple 표기 기준 구성. 예: "Two ports", "Four ports", "14-inch, M5". */
   config: z.string().min(1),
   /** 대표(primary) 식별자 여부. true 는 1개만 존재해야 한다. */

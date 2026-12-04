@@ -5,7 +5,7 @@
  * - id 중복 없음.
  * - predecessor_id 가 존재하고, 같은 comparison_group 을 참조하는지 확인한다.
  * - (Mac) 모델 식별자 검증:
- *   1) 형식 ^Mac\d+,\d+$ 유효성
+ *   1) 형식 ^(Mac|MacBookAir|MacBookPro|Macmini|iMac|MacStudio)<숫자>,<숫자>$ 유효성
  *   2) primary 식별자 충돌(동일 식별자를 대표값으로 쓰는 모델이 2개 이상) 여부
  *   3) Apple 공식 스냅샷(src/data/apple-model-identifiers.json)과의 불일치·미검증 탐지
  *
@@ -24,7 +24,7 @@ const snapshot = JSON.parse(
   readFileSync(new URL('../src/data/apple-model-identifiers.json', import.meta.url), 'utf8'),
 ) as Snapshot;
 
-const ID_FORMAT = /^Mac\d+,\d+$/;
+const ID_FORMAT = /^(Mac|MacBookAir|MacBookPro|Macmini|iMac|MacStudio)\d+,\d+$/;
 
 const problems: string[] = [];
 interface IdIssue {
@@ -71,7 +71,7 @@ for (const model of models) {
   const base = snapshot.models[model.id];
 
   if (!ID_FORMAT.test(mid)) {
-    idIssues.push({ model: model.id, current: mid, expected: '(Mac<숫자>,<숫자>)', source: '-', reason: '형식 오류' });
+    idIssues.push({ model: model.id, current: mid, expected: '(예: Mac17,2 / MacBookAir10,1)', source: '-', reason: '형식 오류' });
   }
 
   const entries = model.model_identifiers;
@@ -88,7 +88,7 @@ for (const model of models) {
 
   for (const e of entries) {
     if (!ID_FORMAT.test(e.identifier)) {
-      idIssues.push({ model: model.id, current: e.identifier, expected: '(Mac<숫자>,<숫자>)', source: e.source_url, reason: '형식 오류' });
+      idIssues.push({ model: model.id, current: e.identifier, expected: '(예: Mac17,2 / MacBookAir10,1)', source: e.source_url, reason: '형식 오류' });
     }
   }
 
