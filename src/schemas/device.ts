@@ -283,8 +283,8 @@ const IpadSpecSchema = z.object({
   panel_type: z.enum(['IPS LCD', 'Mini-LED', 'OLED']),
   refresh_rate_hz: z.number().int().positive(),
   sdr_max_nits: z.number().positive(),
-  /** Thunderbolt vs 일반 USB-C 급나누기. */
-  connector: z.enum(['Thunderbolt / USB4', 'USB-C (USB 3)', 'USB-C (USB 2.0)']),
+  /** Thunderbolt vs 일반 USB-C vs Lightning 급나누기. */
+  connector: z.enum(['Thunderbolt / USB4', 'USB-C (USB 3)', 'USB-C (USB 2.0)', 'Lightning']),
   biometric: z.enum(['Face ID', 'Touch ID']),
   apple_pencil: z.string().min(1),
 });
