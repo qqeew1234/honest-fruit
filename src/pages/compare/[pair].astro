@@ -2,6 +2,7 @@
 import '../styles.css';
 import { models, modelsById, modelsInGroup, defaultPairForGroup, COMPARISON_GROUPS, GROUP_LABEL, SUB_LINEUP_LABEL } from '../../data/models';
 import { formatMetric, isMacDevice, type Device, type MacDevice, type Measurement } from '../../schemas/device';
+import { summaries } from '../../data/summaries';
 
 export const prerender = false;
 
@@ -61,6 +62,16 @@ const priceLabel = (m: Device) => {
 const chipLabel = (m: Device) => `${m.chip_name} (${TIER_LABEL[m.chip_tier] ?? m.chip_tier})`;
 const displaySummary = (m: MacDevice) =>
   m.screen_size_inch == null ? '데스크톱' : `${m.screen_size_inch}" · ${text(m.display.resolution_px)} · ${num(m.display.refresh_rate_hz, 'Hz')}`;
+
+const summaryA = summaries[deviceA.id] ?? [];
+const summaryB = summaries[deviceB.id] ?? [];
+const summaryLabels = [...new Set([...summaryA.map((s) => s.label), ...summaryB.map((s) => s.label)])];
+const summaryRows = summaryLabels.map((label) => ({
+  label,
+  a: summaryA.find((s) => s.label === label)?.value ?? '—',
+  b: summaryB.find((s) => s.label === label)?.value ?? '—',
+}));
+const diffRows = summaryRows.filter((row) => row.a !== row.b);
 
 if (isMacDevice(deviceA) && isMacDevice(deviceB)) {
   const A: MacDevice = deviceA;
@@ -354,6 +365,30 @@ const pageTitle = `${deviceA.name} vs ${deviceB.name} | HonestFruit`;
           <button class="share-button" id="share" type="button">링크 복사</button>
           <button class="image-button" id="download-card" type="button">PNG 저장</button>
         </div>
+
+        {summaryRows.length > 0 && (
+          <section class="summary" aria-label="핵심 요약">
+            <div class="summary-head">
+              <h2>핵심 요약</h2>
+              <span>가장 많이 보는 스펙</span>
+            </div>
+            <div class="summary-grid">
+              {summaryRows.map((row) => (
+                <div class:list={['summary-row', row.a !== row.b && 'diff']}>
+                  <span class="summary-label">{row.label}</span>
+                  <span class="summary-value">{row.a}</span>
+                  <span class="summary-value">{row.b}</span>
+                </div>
+              ))}
+            </div>
+            {diffRows.length > 0 && (
+              <div class="summary-diff">
+                <strong>A / B 차이</strong>
+                <span>{diffRows.map((row) => `${row.label}: ${row.a} ↔ ${row.b}`).join(' · ')}</span>
+              </div>
+            )}
+          </section>
+        )}
 
         <section class="key-sheet" aria-label="핵심 스펙 비교">
           <div class="key-grid">

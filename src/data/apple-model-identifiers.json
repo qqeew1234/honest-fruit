@@ -465,6 +465,24 @@
       ],
       "config": "iPhone 15 Pro Max (Global/A3106 and other A-numbers)",
       "source_url": "https://everymac.com/systems/apple/iphone/specs/apple-iphone-15-pro-max-global-a3106-specs.html"
+    },
+    "iphone-18-pro": {
+      "identifiers": [
+        "A3472",
+        "A3473"
+      ],
+      "config": "iPhone 18 Pro (US/A3472, non-US/A3473)",
+      "source_url": "https://support.apple.com/en-us/148590"
+    },
+    "iphone-18-pro-max": {
+      "identifiers": [
+        "A3473",
+        "A3716",
+        "A3717",
+        "A3718"
+      ],
+      "config": "iPhone 18 Pro Max (US/A3473, CA/MX/JP/SA/A3716, Global/A3717, China/A3718)",
+      "source_url": "https://support.apple.com/en-us/148591"
     }
   }
 }

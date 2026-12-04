@@ -1,4 +1,5 @@
 import { DeviceSchema, type ComparisonGroup, type Device, type Measurement } from '../schemas/device';
+import { summaries } from './summaries';
 
 const CHECKED_AT = '2026-12-04';
 const APPLE = 'Apple 기술 사양';
@@ -66,6 +67,9 @@ const URL = {
   iphone16ProSpecs: 'https://support.apple.com/en-us/121031',
   iphone16Specs: 'https://www.apple.com/iphone-16/specs',
   iphone16eSpecs: 'https://www.apple.com/iphone-16e/specs',
+  iphone18ProSpecs: 'https://support.apple.com/en-us/148590',
+  iphone18ProMaxSpecs: 'https://support.apple.com/en-us/148591',
+  newsIphone18: 'https://www.apple.com/newsroom/2026/09/apple-debuts-iphone-18-pro-and-iphone-18-pro-max/',
   // iPad
   newsIpadProM5: 'https://www.apple.com/newsroom/2025/10/apple-introduces-the-powerful-new-ipad-pro-with-the-m5-chip',
   ipadProSpecs: 'https://www.apple.com/ipad-pro/specs/',
@@ -2328,6 +2332,74 @@ const sourceModels: Device[] = [
     red_flags: [],
     marketing_debunks: [],
   },
+  // ── iPhone 18 Pro ────────────────────────────────────────────────────────
+  {
+    id: "iphone-18-pro",
+    name: "iPhone 18 Pro",
+    comparison_group: 'iphone',
+    sub_lineup: 'pro',
+    chip_name: "A20 Pro",
+    chip_generation: "A20",
+    chip_tier: 'pro',
+    model_identifier: "iPhone 18 Pro",
+    is_binned: false,
+    release_date: "2026-09",
+    discontinued_date: null,
+    predecessor_id: "iphone-17-pro",
+    sources: [
+      source("Apple iPhone 18 Pro Tech Specs", "https://support.apple.com/en-us/148590"),
+      source("Apple Newsroom - Apple debuts iPhone 18 Pro and iPhone 18 Pro Max", "https://www.apple.com/newsroom/2026/09/apple-debuts-iphone-18-pro-and-iphone-18-pro-max/"),
+      source("EveryMac iPhone 18 Pro (US/A3472) Specs", "https://everymac.com/systems/apple/iphone/specs/apple-iphone-18-pro-united-states-a3472-specs.html"),
+    ],
+    benchmarks: bench(),
+    screen_size_inch: 6.3,
+    ram_gb: 12,
+    usb_c_speed: "USB 3 (10Gbps)",
+    refresh_rate_hz: 120,
+    telephoto: { available: true, optical_zoom_x: 4 },
+    prores_recording: "ProRes RAW / Apple Log 2 / Genlock 지원",
+    battery_capacity_mah: pending('mAh', REASON_MAH),
+    real_battery_hours: pending('hours', REASON_BATTERY),
+    modem: "Apple C2",
+    pricing: { prices: [usLaunch(1199, URL.newsIphone18)] },
+    red_flags: [],
+    marketing_debunks: [],
+  },
+
+  // ── iPhone 18 Pro Max ────────────────────────────────────────────────────────
+  {
+    id: "iphone-18-pro-max",
+    name: "iPhone 18 Pro Max",
+    comparison_group: 'iphone',
+    sub_lineup: 'pro',
+    chip_name: "A20 Pro",
+    chip_generation: "A20",
+    chip_tier: 'pro',
+    model_identifier: "iPhone 18 Pro Max",
+    is_binned: false,
+    release_date: "2026-09",
+    discontinued_date: null,
+    predecessor_id: "iphone-17-pro-max",
+    sources: [
+      source("Apple iPhone 18 Pro Max Tech Specs", "https://support.apple.com/en-us/148591"),
+      source("Apple Newsroom - Apple debuts iPhone 18 Pro and iPhone 18 Pro Max", "https://www.apple.com/newsroom/2026/09/apple-debuts-iphone-18-pro-and-iphone-18-pro-max/"),
+      source("EveryMac iPhone 18 Pro Max (US/A3473) Specs", "https://everymac.com/systems/apple/iphone/specs/apple-iphone-18-pro-max-united-states-a3473-specs.html"),
+    ],
+    benchmarks: bench(),
+    screen_size_inch: 6.9,
+    ram_gb: 12,
+    usb_c_speed: "USB 3 (10Gbps)",
+    refresh_rate_hz: 120,
+    telephoto: { available: true, optical_zoom_x: 4 },
+    prores_recording: "ProRes RAW / Apple Log 2 / Genlock 지원",
+    battery_capacity_mah: pending('mAh', REASON_MAH),
+    real_battery_hours: pending('hours', REASON_BATTERY),
+    modem: "Apple C2",
+    pricing: { prices: [usLaunch(1299, URL.newsIphone18)] },
+    red_flags: [],
+    marketing_debunks: [],
+  },
+
   // ══ iPad ═════════════════════════════════════════════════════════════
   // ── iPad Pro 11 · M5 ──────────────────────────────────────────────────
   {
@@ -4449,7 +4521,7 @@ const sourceModels: Device[] = [
   },
 ];
 
-export const models = sourceModels.map((model) => DeviceSchema.parse(model));
+export const models = sourceModels.map((model) => DeviceSchema.parse({ ...model, summary: summaries[model.id] ?? [] }));
 export const modelsById = new Map(models.map((model) => [model.id, model]));
 
 export const COMPARISON_GROUPS = ['macbook', 'mac-mini', 'mac-studio', 'imac', 'iphone', 'ipad', 'watch'] as const;

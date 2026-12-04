@@ -306,6 +306,13 @@ const WatchSpecSchema = z.object({
 
 /* ── 공통 베이스 ────────────────────────────────────────────────────────── */
 
+/** 모델별 "핵심 요약" 항목. label+value 는 공식 사양 사실만. */
+export const SummaryItemSchema = z.object({
+  label: z.string().min(1),
+  value: z.string().min(1),
+});
+export type SummaryItem = z.infer<typeof SummaryItemSchema>;
+
 const DeviceBaseSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   name: z.string().min(1),
@@ -326,6 +333,8 @@ const DeviceBaseSchema = z.object({
   pricing: PricingSchema,
   red_flags: z.array(RedFlagSchema),
   marketing_debunks: z.array(MarketingDebunkSchema),
+  /** 사용자 관심 스펙 요약(모델별 큐레이션, 5~8개). */
+  summary: z.array(SummaryItemSchema).max(8).optional(),
 });
 
 /* ── Discriminated Union: comparison_group 별 전용 스펙 ─────────────────── */

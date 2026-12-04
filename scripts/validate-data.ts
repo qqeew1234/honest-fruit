@@ -127,6 +127,16 @@ for (const group of COMPARISON_GROUPS) {
   }
 }
 
+// 모델별 핵심 요약(summary) 검사: 5~8개, 빈 값 없음.
+for (const model of models) {
+  const sumItems = (model as { summary?: { label: string; value: string }[] }).summary ?? [];
+  if (sumItems.length < 5) problems.push(`${model.id}: summary 5개 미만(${sumItems.length})`);
+  if (sumItems.length > 8) problems.push(`${model.id}: summary 8개 초과(${sumItems.length})`);
+  for (const it of sumItems) {
+    if (!it.label.trim() || !it.value.trim()) problems.push(`${model.id}: summary 빈 항목`);
+  }
+}
+
 const summary = COMPARISON_GROUPS.map((group) => {
   const count = models.filter((m) => m.comparison_group === group).length;
   return `  ${group.padEnd(12)} ${count}종`;

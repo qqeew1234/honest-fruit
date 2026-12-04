@@ -116,6 +116,23 @@ html::-webkit-scrollbar { width: 0; height: 0; }
 .scroll-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 70; background: rgba(255,255,255,.06); pointer-events: none; }
 .scroll-progress > span { display: block; height: 100%; background: #c9e39d; transform: scaleX(0); transform-origin: 0 50%; transition: transform .08s linear; }
 
+/* 핵심 요약(최상단) */
+.summary { margin: 0 28px 20px; border: 1px solid #3a4136; background: #1b201b; border-radius: 14px; padding: 18px; }
+.summary-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; gap: 10px; }
+.summary-head h2 { margin: 0; font-size: 16px; }
+.summary-head span { color: #899582; font-size: 11px; }
+.summary-grid { display: grid; gap: 8px; }
+.summary-row { display: grid; grid-template-columns: 130px minmax(0,1fr) minmax(0,1fr); gap: 10px; align-items: start; padding: 8px 10px; border-radius: 8px; background: #161a16; }
+.summary-row.diff { background: #20281a; box-shadow: inset 2px 0 0 #c9e39d; }
+.summary-label { color: #b3d78a; font-weight: 700; font-size: 12px; }
+.summary-value { color: #e6efda; font-size: 12px; line-height: 1.5; }
+.summary-diff { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #3a4136; display: flex; gap: 10px; flex-wrap: wrap; color: #aeb5a5; font-size: 11px; line-height: 1.6; }
+.summary-diff strong { color: #c9e39d; }
+@media (max-width: 700px) {
+  .summary { margin: 0 12px 16px; padding: 14px; }
+  .summary-row { grid-template-columns: 1fr; gap: 4px; }
+}
+
 /* 핵심 스펙 시트 */
 .key-sheet { margin: 0 28px 26px; border: 1px solid #3a4136; border-radius: 16px; background: #161a16; overflow: hidden; }
 .key-grid { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 18px 20px; border-bottom: 1px solid #2a3128; }
