@@ -426,12 +426,12 @@ const pageTitle = `${deviceA.name} vs ${deviceB.name} | HonestFruit`;
               <span class="subtle">공식 출처 확인 {CHECKED_LABEL}</span>
             </div>
             <div class="spec-table" role="table" aria-label={group.title}>
-              <div class="spec-row spec-head" role="row"><span>항목</span><span>{deviceA.name}</span><span>{deviceB.name}</span></div>
+              <div class="spec-row spec-head" role="row"><span role="columnheader">항목</span><span role="columnheader">{deviceA.name}</span><span role="columnheader">{deviceB.name}</span></div>
               {group.rows.map((row) => (
                 <div class="spec-row" role="row">
-                  <strong>{row.label}</strong>
-                  <div><span class="value">{row.a}</span></div>
-                  <div><span class="value">{row.b}</span></div>
+                  <strong role="cell">{row.label}</strong>
+                  <div role="cell"><span class="value">{row.a}</span></div>
+                  <div role="cell"><span class="value">{row.b}</span></div>
                 </div>
               ))}
             </div>
@@ -445,12 +445,12 @@ const pageTitle = `${deviceA.name} vs ${deviceB.name} | HonestFruit`;
               <span class="subtle">실측 · 미측정 구분</span>
             </div>
             <div class="spec-table" role="table" aria-label={group.title}>
-              <div class="spec-row spec-head" role="row"><span>항목</span><span>{deviceA.name}</span><span>{deviceB.name}</span></div>
+              <div class="spec-row spec-head" role="row"><span role="columnheader">항목</span><span role="columnheader">{deviceA.name}</span><span role="columnheader">{deviceB.name}</span></div>
               {group.rows.map((row) => (
                 <div class="spec-row" role="row">
-                  <strong>{row.label}</strong>
+                  <strong role="cell">{row.label}</strong>
                   {[row.a, row.b].map((metric) => (
-                    <div>
+                    <div role="cell">
                       <span class:list={['value', metric.status !== 'measured' && 'unknown']}>{formatMetric(metric)}</span>
                       {metric.status === 'measured'
                         ? <a class="source" href={metric.source_url} target="_blank" rel="noreferrer">{metric.source_name}{metric.tool_version ? ` · ${metric.tool_version}` : ''} ↗</a>
@@ -468,18 +468,18 @@ const pageTitle = `${deviceA.name} vs ${deviceB.name} | HonestFruit`;
           <span class="badge">공식 출고가</span>
         </div>
         <div class="spec-table" role="table" aria-label="가격">
-          <div class="spec-row spec-head" role="row"><span>항목</span><span>{deviceA.name}</span><span>{deviceB.name}</span></div>
-          <div class="spec-row" role="row"><strong>출시가</strong>
-            <div><span class="value">{priceLabel(deviceA)}</span><a class="source" href={deviceA.pricing.prices[0]?.source_url} target="_blank" rel="noreferrer">가격 출처 ↗</a></div>
-            <div><span class="value">{priceLabel(deviceB)}</span><a class="source" href={deviceB.pricing.prices[0]?.source_url} target="_blank" rel="noreferrer">가격 출처 ↗</a></div>
+          <div class="spec-row spec-head" role="row"><span role="columnheader">항목</span><span role="columnheader">{deviceA.name}</span><span role="columnheader">{deviceB.name}</span></div>
+          <div class="spec-row" role="row"><strong role="cell">출시가</strong>
+            <div role="cell"><span class="value">{priceLabel(deviceA)}</span><a class="source" href={deviceA.pricing.prices[0]?.source_url} target="_blank" rel="noreferrer">가격 출처 ↗</a></div>
+            <div role="cell"><span class="value">{priceLabel(deviceB)}</span><a class="source" href={deviceB.pricing.prices[0]?.source_url} target="_blank" rel="noreferrer">가격 출처 ↗</a></div>
           </div>
-          <div class="spec-row" role="row"><strong>CTO 옵션</strong>
-            <div><small class="reason">{deviceA.pricing.prices[0]?.cto_note ?? '미확인'}</small></div>
-            <div><small class="reason">{deviceB.pricing.prices[0]?.cto_note ?? '미확인'}</small></div>
+          <div class="spec-row" role="row"><strong role="cell">CTO 옵션</strong>
+            <div role="cell"><small class="reason">{deviceA.pricing.prices[0]?.cto_note ?? '미확인'}</small></div>
+            <div role="cell"><small class="reason">{deviceB.pricing.prices[0]?.cto_note ?? '미확인'}</small></div>
           </div>
-          <div class="spec-row" role="row"><strong>가격 메모</strong>
-            <div><small class="reason">{deviceA.pricing.prices[0]?.price_note ?? '—'}</small></div>
-            <div><small class="reason">{deviceB.pricing.prices[0]?.price_note ?? '—'}</small></div>
+          <div class="spec-row" role="row"><strong role="cell">가격 메모</strong>
+            <div role="cell"><small class="reason">{deviceA.pricing.prices[0]?.price_note ?? '—'}</small></div>
+            <div role="cell"><small class="reason">{deviceB.pricing.prices[0]?.price_note ?? '—'}</small></div>
           </div>
         </div>
 
