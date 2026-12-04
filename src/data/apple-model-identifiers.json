@@ -43,6 +43,14 @@
     "mac-mini-m2": { "identifiers": ["Mac14,3"], "config": "Mac mini (M2, 2023)", "source_url": "https://support.apple.com/en-us/102852" },
     "mac-mini-m2-pro": { "identifiers": ["Mac14,12"], "config": "Mac mini (M2 Pro, 2023)", "source_url": "https://support.apple.com/en-us/102852" },
     "mac-studio-m2-max": { "identifiers": ["Mac14,13"], "config": "Mac Studio (M2 Max)", "source_url": "https://support.apple.com/en-us/102231" },
-    "mac-studio-m2-ultra": { "identifiers": ["Mac14,14"], "config": "Mac Studio (M2 Ultra)", "source_url": "https://support.apple.com/en-us/102231" }
+    "mac-studio-m2-ultra": { "identifiers": ["Mac14,14"], "config": "Mac Studio (M2 Ultra)", "source_url": "https://support.apple.com/en-us/102231" },
+    "mbp-14-m3": { "identifiers": ["Mac15,3"], "config": "MacBook Pro 14 (M3, 2023)", "source_url": "https://support.apple.com/en-us/108052" },
+    "mbp-14-m3-pro": { "identifiers": ["Mac15,6"], "config": "MacBook Pro 14 (M3 Pro, 2023)", "source_url": "https://support.apple.com/en-us/108052" },
+    "mbp-14-m3-max": { "identifiers": ["Mac15,10", "Mac15,8"], "config": "MacBook Pro 14 (M3 Max, 2023)", "source_url": "https://support.apple.com/en-us/108052" },
+    "mbp-16-m3-pro": { "identifiers": ["Mac15,7"], "config": "MacBook Pro 16 (M3 Pro, 2023)", "source_url": "https://support.apple.com/en-us/108052" },
+    "mbp-16-m3-max": { "identifiers": ["Mac15,11", "Mac15,9"], "config": "MacBook Pro 16 (M3 Max, 2023)", "source_url": "https://support.apple.com/en-us/108052" },
+    "imac-24-m3": { "identifiers": ["Mac15,4", "Mac15,5"], "config": "iMac 24 (M3, 2023)", "source_url": "https://support.apple.com/en-us/108054" },
+    "mba-13-m3": { "identifiers": ["Mac15,12"], "config": "MacBook Air 13 (M3, 2024)", "source_url": "https://support.apple.com/en-us/102869" },
+    "mba-15-m3": { "identifiers": ["Mac15,13"], "config": "MacBook Air 15 (M3, 2024)", "source_url": "https://support.apple.com/en-us/102869" }
   }
 }
