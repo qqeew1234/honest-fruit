@@ -54,6 +54,23 @@ select { width: 100%; min-height: 44px; padding: 0 13px; border-radius: 9px; col
 .reason { color: #858b7f; }
 .footer { display: flex; justify-content: space-between; gap: 28px; padding: 24px 2px 45px; color: #81897d; font-size: 10px; line-height: 1.7; }
 .footer p { margin: 0; max-width: 530px; }
+.flag-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin: 0 28px 30px; }
+.flag-card { border: 1px solid #3a4136; background: #1b201b; border-radius: 12px; padding: 16px; }
+.flag-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.flag-code { font-size: 9px; letter-spacing: .08em; font-weight: 800; padding: 4px 7px; border-radius: 5px; background: #3a2a1a; color: #e2b777; }
+.flag-code.high { background: #462020; color: #f0a3a3; }
+.flag-severity { color: #8e9787; font-size: 10px; text-transform: uppercase; }
+.flag-card h3 { margin: 10px 0 6px; font-size: 14px; }
+.flag-card p { margin: 0; color: #aeb5a5; font-size: 12px; line-height: 1.6; }
+.flag-foot { display: flex; justify-content: space-between; margin-top: 12px; color: #899582; font-size: 10px; }
+.flag-foot a, .debunk-card a { color: #c9e39d; text-decoration: none; }
+.debunk-list { display: grid; gap: 12px; margin: 0 28px 30px; }
+.debunk-card { border: 1px solid #3a4136; background: #1b201b; border-radius: 12px; padding: 18px; }
+.debunk-card h3 { margin: 6px 0 10px; font-size: 15px; line-height: 1.45; }
+.debunk-card p { margin: 6px 0; color: #aeb5a5; font-size: 12px; line-height: 1.65; }
+.debunk-card p strong { color: #d9e4ca; margin-right: 4px; }
+.debunk-model { color: #b3d78a !important; font-size: 10px !important; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.empty-note { margin: 0 28px 30px; color: #899582; font-size: 12px; }
 @media (max-width: 700px) {
   .wrap { width: min(100% - 24px,1120px); }
   .topbar { height: 62px; }
@@ -74,4 +91,7 @@ select { width: 100%; min-height: 44px; padding: 0 13px; border-radius: 9px; col
   .reason, .source { font-size: 9px; }
   .footer { display: block; padding-top: 20px; }
   .footer p + p { margin-top: 10px; }
+  .flag-grid { grid-template-columns: 1fr; margin: 0 12px 20px; }
+  .debunk-list { margin: 0 12px 20px; }
+  .empty-note { margin: 0 12px 20px; }
 }
