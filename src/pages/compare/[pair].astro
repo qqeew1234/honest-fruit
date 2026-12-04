@@ -28,6 +28,7 @@ type MetricGroup = { title: string; eyebrow: string; rows: { label: string; a: M
 
 const specGroups: SpecGroup[] = [];
 const metricGroups: MetricGroup[] = [];
+let keyRows: Row[] = [];
 let shareRows: { label: string; a: number | null; b: number | null; unit: string }[] = [];
 let verdictText = '비교 가능한 공식 수치가 아직 없습니다.';
 
@@ -56,6 +57,10 @@ const priceLabel = (m: Device) => {
   const type = price.price_type === 'launch_msrp' ? '출시가' : '현재가';
   return `${symbol}${price.base_price.toLocaleString('ko-KR')} · ${type} (${price.region})`;
 };
+
+const chipLabel = (m: Device) => `${m.chip_name} (${TIER_LABEL[m.chip_tier] ?? m.chip_tier})`;
+const displaySummary = (m: MacDevice) =>
+  m.screen_size_inch == null ? '데스크톱' : `${m.screen_size_inch}" · ${text(m.display.resolution_px)} · ${num(m.display.refresh_rate_hz, 'Hz')}`;
 
 if (isMacDevice(deviceA) && isMacDevice(deviceB)) {
   const A: MacDevice = deviceA;
@@ -142,6 +147,20 @@ if (isMacDevice(deviceA) && isMacDevice(deviceB)) {
     { label: '기본 SSD', a: A.storage.base_ssd_gb, b: B.storage.base_ssd_gb, unit: 'GB' },
     { label: '출시가', a: A.pricing.prices[0]?.base_price ?? null, b: B.pricing.prices[0]?.base_price ?? null, unit: 'USD' },
   ];
+  keyRows = [
+    { label: '출시가', a: priceLabel(A), b: priceLabel(B) },
+    { label: '칩', a: chipLabel(A), b: chipLabel(B) },
+    { label: 'CPU', a: `${A.soc.cpu_cores_label} · ${A.soc.cpu_cores_total}코어`, b: `${B.soc.cpu_cores_label} · ${B.soc.cpu_cores_total}코어` },
+    { label: 'GPU', a: num(A.soc.gpu_cores, '코어'), b: num(B.soc.gpu_cores, '코어') },
+    { label: '메모리 대역폭', a: num(A.memory.memory_bandwidth_gbps, 'GB/s'), b: num(B.memory.memory_bandwidth_gbps, 'GB/s') },
+    { label: 'RAM', a: `${num(A.memory.base_ram_gb, 'GB')} / 최대 ${num(A.memory.max_ram_gb, 'GB')}`, b: `${num(B.memory.base_ram_gb, 'GB')} / 최대 ${num(B.memory.max_ram_gb, 'GB')}` },
+    { label: 'SSD', a: `${num(A.storage.base_ssd_gb, 'GB')} / 최대 ${num(A.storage.max_ssd_gb, 'GB')}`, b: `${num(B.storage.base_ssd_gb, 'GB')} / 최대 ${num(B.storage.max_ssd_gb, 'GB')}` },
+    { label: '디스플레이', a: displaySummary(A), b: displaySummary(B) },
+    { label: '배터리', a: formatMetric(A.battery.battery_capacity_wh), b: formatMetric(B.battery.battery_capacity_wh) },
+    { label: '최대 외장 디스플레이', a: num(A.ports.max_external_displays, '대'), b: num(B.ports.max_external_displays, '대') },
+    { label: 'Thunderbolt', a: A.ports.thunderbolt_version ? `${A.ports.thunderbolt_version} · ${A.ports.thunderbolt_port_count}포트` : '미확인', b: B.ports.thunderbolt_version ? `${B.ports.thunderbolt_version} · ${B.ports.thunderbolt_port_count}포트` : '미확인' },
+    { label: '지속 성능 유지율', a: formatMetric(A.thermals.sustained_throttle_retention_pct), b: formatMetric(B.thermals.sustained_throttle_retention_pct) },
+  ];
 } else if (deviceA.comparison_group === 'iphone' && deviceB.comparison_group === 'iphone') {
   const A = deviceA, B = deviceB;
   specGroups.push(
@@ -173,6 +192,17 @@ if (isMacDevice(deviceA) && isMacDevice(deviceB)) {
     { label: '망원 줌', a: A.telephoto.optical_zoom_x, b: B.telephoto.optical_zoom_x, unit: 'x' },
     { label: '출시가', a: A.pricing.prices[0]?.base_price ?? null, b: B.pricing.prices[0]?.base_price ?? null, unit: 'USD' },
   ];
+  keyRows = [
+    { label: '출시가', a: priceLabel(A), b: priceLabel(B) },
+    { label: '칩', a: chipLabel(A), b: chipLabel(B) },
+    { label: 'RAM', a: num(A.ram_gb, 'GB'), b: num(B.ram_gb, 'GB') },
+    { label: '주사율', a: num(A.refresh_rate_hz, 'Hz'), b: num(B.refresh_rate_hz, 'Hz') },
+    { label: '망원 카메라', a: A.telephoto.available ? `${num(A.telephoto.optical_zoom_x, 'x')} 광학 줌` : '미탑재', b: B.telephoto.available ? `${num(B.telephoto.optical_zoom_x, 'x')} 광학 줌` : '미탑재' },
+    { label: 'USB-C 속도', a: A.usb_c_speed, b: B.usb_c_speed },
+    { label: '모뎀', a: A.modem, b: B.modem },
+    { label: '배터리 용량', a: formatMetric(A.battery_capacity_mah), b: formatMetric(B.battery_capacity_mah) },
+    { label: '실측 배터리 시간', a: formatMetric(A.real_battery_hours), b: formatMetric(B.real_battery_hours) },
+  ];
 } else if (deviceA.comparison_group === 'ipad' && deviceB.comparison_group === 'ipad') {
   const A = deviceA, B = deviceB;
   specGroups.push(
@@ -200,6 +230,18 @@ if (isMacDevice(deviceA) && isMacDevice(deviceB)) {
     { label: 'SDR 밝기', a: A.sdr_max_nits, b: B.sdr_max_nits, unit: 'nits' },
     { label: '출시가', a: A.pricing.prices[0]?.base_price ?? null, b: B.pricing.prices[0]?.base_price ?? null, unit: 'USD' },
   ];
+  keyRows = [
+    { label: '출시가', a: priceLabel(A), b: priceLabel(B) },
+    { label: '칩', a: chipLabel(A), b: chipLabel(B) },
+    { label: 'RAM', a: num(A.ram_gb, 'GB'), b: num(B.ram_gb, 'GB') },
+    { label: '패널', a: A.panel_type, b: B.panel_type },
+    { label: '주사율', a: num(A.refresh_rate_hz, 'Hz'), b: num(B.refresh_rate_hz, 'Hz') },
+    { label: 'SDR 최대 밝기', a: num(A.sdr_max_nits, 'nits'), b: num(B.sdr_max_nits, 'nits') },
+    { label: 'CPU 컷칩(용량별)', a: A.cpu_binning, b: B.cpu_binning },
+    { label: '커넥터', a: A.connector, b: B.connector },
+    { label: '생체 인증', a: A.biometric, b: B.biometric },
+    { label: 'Apple Pencil', a: A.apple_pencil, b: B.apple_pencil },
+  ];
 } else if (deviceA.comparison_group === 'watch' && deviceB.comparison_group === 'watch') {
   const A = deviceA, B = deviceB;
   specGroups.push(
@@ -222,6 +264,17 @@ if (isMacDevice(deviceA) && isMacDevice(deviceB)) {
     { label: '최대 밝기', a: A.max_brightness_nits, b: B.max_brightness_nits, unit: 'nits' },
     { label: '주사율', a: A.ltpO_refresh_hz, b: B.ltpO_refresh_hz, unit: 'Hz' },
     { label: '출시가', a: A.pricing.prices[0]?.base_price ?? null, b: B.pricing.prices[0]?.base_price ?? null, unit: 'USD' },
+  ];
+  keyRows = [
+    { label: '출시가', a: priceLabel(A), b: priceLabel(B) },
+    { label: 'SiP', a: A.sip_chip, b: B.sip_chip },
+    { label: '케이스 소재', a: A.case_materials.join(' / '), b: B.case_materials.join(' / ') },
+    { label: '케이스 크기', a: A.case_sizes_mm.map((s) => `${s}mm`).join(' / '), b: B.case_sizes_mm.map((s) => `${s}mm`).join(' / ') },
+    { label: 'LTPO 주사율', a: num(A.ltpO_refresh_hz, 'Hz'), b: num(B.ltpO_refresh_hz, 'Hz') },
+    { label: '최대 밝기', a: num(A.max_brightness_nits, 'nits'), b: num(B.max_brightness_nits, 'nits') },
+    { label: '고속 충전', a: bool(A.fast_charge_supported), b: bool(B.fast_charge_supported) },
+    { label: '센서 삭감', a: A.sensor_cuts.length ? A.sensor_cuts.join(', ') : '없음', b: B.sensor_cuts.length ? B.sensor_cuts.join(', ') : '없음' },
+    { label: '실측 배터리 시간', a: formatMetric(A.real_battery_hours), b: formatMetric(B.real_battery_hours) },
   ];
 }
 
@@ -301,6 +354,29 @@ const pageTitle = `${deviceA.name} vs ${deviceB.name} | HonestFruit`;
           <button class="share-button" id="share" type="button">링크 복사</button>
           <button class="image-button" id="download-card" type="button">PNG 저장</button>
         </div>
+
+        <section class="key-sheet" aria-label="핵심 스펙 비교">
+          <div class="key-grid">
+            <div class="key-device">
+              <img src={`/images/${deviceA.id}.jpg`} alt={deviceA.name} loading="lazy" onerror="this.style.display='none'" />
+              <span>{deviceA.name}</span>
+            </div>
+            <div class="key-vs">VS</div>
+            <div class="key-device">
+              <img src={`/images/${deviceB.id}.jpg`} alt={deviceB.name} loading="lazy" onerror="this.style.display='none'" />
+              <span>{deviceB.name}</span>
+            </div>
+          </div>
+          <div class="key-rows">
+            {keyRows.map((row) => (
+              <div class="key-row">
+                <span class="key-label">{row.label}</span>
+                <span class="key-value">{row.a}</span>
+                <span class="key-value">{row.b}</span>
+              </div>
+            ))}
+          </div>
+        </section>
 
         <div class="verdict">
           <span class="verdict-label">확인된 차이</span>

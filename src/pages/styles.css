@@ -115,3 +115,22 @@ html { scrollbar-width: none; -ms-overflow-style: none; }
 html::-webkit-scrollbar { width: 0; height: 0; }
 .scroll-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 70; background: rgba(255,255,255,.06); pointer-events: none; }
 .scroll-progress > span { display: block; height: 100%; background: #c9e39d; transform: scaleX(0); transform-origin: 0 50%; transition: transform .08s linear; }
+
+/* 핵심 스펙 시트 */
+.key-sheet { margin: 0 28px 26px; border: 1px solid #3a4136; border-radius: 16px; background: #161a16; overflow: hidden; }
+.key-grid { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 18px 20px; border-bottom: 1px solid #2a3128; }
+.key-device { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.key-device img { width: 100%; max-width: 220px; height: 120px; object-fit: contain; background: #0f120f; border-radius: 10px; }
+.key-device span { font-size: 12px; font-weight: 700; color: #e6efda; }
+.key-vs { color: #8ea07f; font-size: 12px; font-weight: 800; letter-spacing: .1em; }
+.key-rows { display: flex; flex-direction: column; }
+.key-row { display: grid; grid-template-columns: 140px minmax(0,1fr) minmax(0,1fr); gap: 8px; padding: 10px 20px; border-top: 1px solid #232a22; font-size: 12px; }
+.key-row:first-child { border-top: 0; }
+.key-label { color: #9aa88c; font-weight: 650; }
+.key-value { color: #eef3e6; }
+@media (max-width: 700px) {
+  .key-sheet { margin: 0 12px 20px; }
+  .key-grid { padding: 14px 12px; }
+  .key-device img { height: 90px; }
+  .key-row { grid-template-columns: 90px minmax(0,1fr) minmax(0,1fr); padding: 9px 12px; font-size: 11px; }
+}
