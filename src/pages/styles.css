@@ -71,6 +71,11 @@ select { width: 100%; min-height: 44px; padding: 0 13px; border-radius: 9px; col
 .debunk-card p strong { color: #d9e4ca; margin-right: 4px; }
 .debunk-model { color: #b3d78a !important; font-size: 10px !important; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
 .empty-note { margin: 0 28px 30px; color: #899582; font-size: 12px; }
+.group-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.group-tab { display: inline-flex; align-items: center; min-height: 38px; padding: 0 15px; border: 1px solid #3a4136; border-radius: 99px; background: #1b201b; color: #aeb5a5; font-size: 12px; font-weight: 650; text-decoration: none; cursor: pointer; }
+.group-tab:hover { color: #d3e9b0; border-color: #536748; }
+.group-tab.active { background: #c9e39d; border-color: #c9e39d; color: #142010; font-weight: 750; }
+.group-tab.disabled { opacity: .4; cursor: not-allowed; }
 @media (max-width: 700px) {
   .wrap { width: min(100% - 24px,1120px); }
   .topbar { height: 62px; }
@@ -94,4 +99,5 @@ select { width: 100%; min-height: 44px; padding: 0 13px; border-radius: 9px; col
   .flag-grid { grid-template-columns: 1fr; margin: 0 12px 20px; }
   .debunk-list { margin: 0 12px 20px; }
   .empty-note { margin: 0 12px 20px; }
+  .group-tabs { margin: 0 12px 14px; }
 }

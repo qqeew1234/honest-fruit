@@ -9,6 +9,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "check": "astro check",
+    "validate:data": "tsx scripts/validate-data.ts",
     "preview": "astro preview",
     "astro": "astro",
     "generate-types": "wrangler types",
@@ -23,6 +24,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@tailwindcss/vite": "^4.3.5",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.3"
   }
 }

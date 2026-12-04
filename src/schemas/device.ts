@@ -1,0 +1,380 @@
+import { z } from 'zod';
+
+/**
+ * HonestFruit 디바이스 스키마.
+ *
+ * 구조:
+ * - 공통 베이스(DeviceBaseSchema) + comparison_group 별 전용 스펙 블록을
+ *   Zod discriminated union 으로 결합한다.
+ * - comparison_group 은 "비교 가능한 단위"이며, 그 아래 sub_lineup 으로
+ *   하위 라인업을 구분한다. (예: macbook > pro / air / neo)
+ * - 실측치(벤치마크, SSD 속도, 쓰로틀링 유지율, 실측 배터리 등)는 반드시
+ *   MeasurementSchema 래퍼로 저장한다.
+ * - 확인되지 않은 값은 number 대신 null 또는 status: "unmeasured" 로 둔다.
+ *   0으로 채우지 않는다.
+ */
+
+const YearMonthSchema = z.string().regex(/^\d{4}-\d{2}$/, 'YYYY-MM 형식이어야 합니다.');
+
+export const MeasurementSchema = z.discriminatedUnion('status', [
+  z.object({
+    status: z.literal('measured'),
+    value: z.number(),
+    unit: z.string().min(1),
+    test_config: z.string().min(1).optional(),
+    tool_version: z.string().min(1).optional(),
+    source_name: z.string().min(1),
+    source_url: z.url(),
+    measured_at: z.iso.date().optional(),
+  }),
+  z.object({
+    status: z.literal('unmeasured'),
+    value: z.null(),
+    unit: z.string().min(1),
+    reason: z.string().min(1),
+  }),
+  z.object({
+    status: z.literal('not_applicable'),
+    value: z.null(),
+    unit: z.string().min(1),
+    reason: z.string().min(1),
+  }),
+]);
+
+export const SourceRefSchema = z.object({
+  label: z.string().min(1),
+  url: z.url(),
+  checked_at: z.iso.date(),
+});
+
+/** 모든 카테고리 공통 벤치마크. MeasuredMetric 래퍼를 사용한다. */
+const BenchmarksSchema = z.object({
+  geekbench6_single: MeasurementSchema,
+  geekbench6_multi: MeasurementSchema,
+  geekbench6_metal: MeasurementSchema,
+  cinebench_2024_single: MeasurementSchema,
+  cinebench_2024_multi_10min: MeasurementSchema,
+});
+
+/* ── 가격 & CTO ─────────────────────────────────────────────────────────── */
+
+const UpgradeSchema = z.object({
+  from_gb: z.number().int().positive(),
+  to_gb: z.number().int().positive(),
+  add_price: z.number().nonnegative(),
+});
+
+const ChipUpgradeSchema = z.object({
+  from: z.string().min(1),
+  to: z.string().min(1),
+  add_price: z.number().nonnegative(),
+});
+
+const PriceEntrySchema = z.object({
+  region: z.enum(['KR', 'US']),
+  currency: z.enum(['KRW', 'USD']),
+  price_type: z.enum(['launch_msrp', 'current_msrp']),
+  as_of_date: z.iso.date(),
+  base_price: z.number().positive(),
+  source_url: z.url(),
+  cto_ram_upgrades: z.array(UpgradeSchema),
+  cto_ssd_upgrades: z.array(UpgradeSchema),
+  cto_chip_upgrades: z.array(ChipUpgradeSchema),
+  cto_note: z.string().min(1).optional(),
+  /** 출시 후 기본 구성·가격이 바뀐 경우. */
+  price_note: z.string().min(1).optional(),
+});
+
+const PricingSchema = z.object({
+  prices: z.array(PriceEntrySchema).min(1),
+});
+
+/* ── 레드플래그 & 마케팅 대조 ───────────────────────────────────────────── */
+
+export const RED_FLAG_CODES = [
+  'BANDWIDTH_NERF',
+  'SINGLE_NAND_SLOW_SSD',
+  'FANLESS_THROTTLING',
+  'CLAMSHELL_DISPLAY_LIMIT',
+  'P_CORE_REDUCTION',
+  '60HZ_DISPLAY',
+  'BINNED_CHIP',
+  'TB_PORT_CUT',
+  'RAM_TAX_HIGH',
+  // 카테고리 확장(2단계)에서 사용하는 코드. Mac 데이터에는 아직 쓰지 않는다.
+  'USB2_SPEED',
+  'SENSOR_REMOVAL',
+  'SLOW_CHARGE',
+] as const;
+
+const RedFlagSchema = z.object({
+  code: z.enum(RED_FLAG_CODES),
+  severity: z.enum(['high', 'medium']),
+  label: z.string().min(1),
+  detail: z.string().min(1),
+  source_url: z.url(),
+});
+
+const MarketingDebunkSchema = z.object({
+  apple_claim: z.string().min(1),
+  footnote_reality: z.string().min(1),
+  real_n_minus_1_delta: z.string().min(1),
+  source_url: z.url(),
+});
+
+/* ── Mac 공통 스펙 (macbook / mac-mini / mac-studio / imac) ─────────────── */
+
+const SocSchema = z.object({
+  process_node_nm: z.number().positive().nullable(),
+  process_node_label: z.string().min(1).nullable(),
+  transistor_count_billion: z.number().positive().nullable(),
+  /** Apple 표기 그대로의 코어 구성. 예: "4 super + 6 efficiency" */
+  cpu_cores_label: z.string().min(1),
+  cpu_cores_total: z.number().int().positive(),
+  /** Apple이 2026년부터 부르는 "super core". M4 이하에서는 null. */
+  cpu_cores_super: z.number().int().nonnegative().nullable(),
+  /** Apple 표기상 "performance core" 수. */
+  cpu_cores_performance: z.number().int().nonnegative(),
+  /** Apple 표기상 "efficiency core" 수. 2026 M5 Pro/Max는 0. */
+  cpu_cores_efficiency: z.number().int().nonnegative(),
+  cpu_boost_clock_ghz: z.number().positive().nullable(),
+  gpu_cores: z.number().int().positive(),
+  hardware_ray_tracing: z.boolean(),
+  dynamic_caching: z.boolean().nullable(),
+  npu_cores: z.number().int().positive().nullable(),
+  npu_tops: z.number().positive().nullable(),
+  /** Apple이 "Dual 16-core Neural Engine"처럼 코어 구성을 따로 표기한 경우. */
+  npu_note: z.string().min(1).optional(),
+  video_encode_engines: z.number().int().nonnegative(),
+  prores_engines: z.number().int().nonnegative(),
+  av1_hardware_decode: z.boolean(),
+});
+
+const MemorySchema = z.object({
+  memory_type: z.string().min(1).nullable(),
+  memory_bandwidth_gbps: z.number().positive().nullable(),
+  base_ram_gb: z.number().int().positive(),
+  max_ram_gb: z.number().int().positive(),
+  available_ram_options_gb: z.array(z.number().int().positive()).min(1),
+  /** 상위 칩 구성이 있어야 선택 가능한 RAM 등, 수치만으로 오해하기 쉬운 조건. */
+  memory_note: z.string().min(1).optional(),
+  /** macOS가 GPU/VRAM 용도로 기본 할당하는 비율. Apple이 공식 수치를 문서화하지 않아 null. */
+  max_wired_vram_pct: z.number().min(0).max(100).nullable(),
+});
+
+const StorageSchema = z.object({
+  base_ssd_gb: z.number().int().positive(),
+  max_ssd_gb: z.number().int().positive(),
+  base_ssd_nand_count: z.number().int().positive().nullable(),
+  base_ssd_nand_note: z.string().min(1).optional(),
+  ssd_seq_read_mbps: MeasurementSchema,
+  ssd_seq_write_mbps: MeasurementSchema,
+  /** 분해 자료로 확인되지 않은 모델은 null. false로 단정하지 않는다. */
+  is_user_replaceable: z.boolean().nullable(),
+  /** 교체 가능 여부·방식 등 수치로 표현되지 않는 조건. */
+  storage_note: z.string().min(1).optional(),
+});
+
+/** Mac 전용 thermals. (벤치마크는 공통 benchmarks 로 분리) */
+const MacThermalsSchema = z.object({
+  has_fan: z.boolean(),
+  /** 분해/1차 자료로 확인되지 않은 모델은 null. 0으로 채우지 않는다. */
+  fan_count: z.number().int().nonnegative().nullable(),
+  max_fan_noise_dba: MeasurementSchema,
+  sustained_throttle_retention_pct: MeasurementSchema,
+  llm_token_gen_tps: MeasurementSchema,
+  soc_max_power_w: MeasurementSchema,
+});
+
+const DisplaySchema = z.object({
+  panel_type: z.enum(['IPS LCD', 'Mini-LED', 'OLED']).nullable(),
+  resolution_px: z.string().regex(/^\d+x\d+$/).nullable(),
+  ppi: z.number().int().positive().nullable(),
+  refresh_rate_hz: z.number().int().positive().nullable(),
+  sdr_max_nits: z.number().positive().nullable(),
+  hdr_peak_nits: z.number().positive().nullable(),
+  has_pwm_flicker: z.boolean().nullable(),
+  pwm_frequency_hz: z.number().positive().nullable(),
+  nano_texture_option: z.object({
+    available: z.boolean(),
+    add_price_usd: z.number().nonnegative().nullable(),
+  }),
+});
+
+const PortsSchema = z.object({
+  max_external_displays: z.number().int().nonnegative().nullable(),
+  clamshell_required_for_max_displays: z.boolean().nullable(),
+  thunderbolt_version: z.enum(['TB3', 'TB4', 'TB5']).nullable(),
+  thunderbolt_port_count: z.number().int().nonnegative(),
+  hdmi_version: z.enum(['2.0', '2.1']).nullable(),
+  has_sdxc_slot: z.boolean(),
+  has_magsafe: z.boolean(),
+  ethernet_spec: z.string().min(1).nullable(),
+  wifi_version: z.enum(['Wi-Fi 6', 'Wi-Fi 6E', 'Wi-Fi 7']).nullable(),
+  bluetooth_version: z.string().min(1).nullable(),
+});
+
+const BatterySchema = z.object({
+  applicable: z.boolean(),
+  battery_capacity_wh: MeasurementSchema,
+  bundled_adapter_w: MeasurementSchema,
+  fast_charge_supported: z.boolean().nullable(),
+  /** 동봉 어댑터로는 고속 충전이 안 되는 경우 등. */
+  fast_charge_note: z.string().min(1).optional(),
+  real_battery_wifi_hours: MeasurementSchema,
+});
+
+const MacSpecSchema = z.object({
+  screen_size_inch: z.number().positive().nullable(),
+  soc: SocSchema,
+  memory: MemorySchema,
+  storage: StorageSchema,
+  thermals: MacThermalsSchema,
+  display: DisplaySchema,
+  ports: PortsSchema,
+  battery: BatterySchema,
+});
+
+/* ── iPhone 전용 스펙 ───────────────────────────────────────────────────── */
+
+const IphoneSpecSchema = z.object({
+  screen_size_inch: z.number().positive(),
+  ram_gb: z.number().int().positive(),
+  /** USB-C 전송 속도 급나누기. */
+  usb_c_speed: z.enum(['USB 2.0 (480Mbps)', 'USB 3 (10Gbps)']),
+  refresh_rate_hz: z.number().int().positive(),
+  /** 망원 카메라 유무 및 광학 줌 배율. */
+  telephoto: z.object({
+    available: z.boolean(),
+    optical_zoom_x: z.number().positive().nullable(),
+  }),
+  /** 저장용량별 ProRes 녹화 제한 등. */
+  prores_recording: z.string().min(1),
+  battery_capacity_mah: MeasurementSchema,
+  real_battery_hours: MeasurementSchema,
+  /** 모뎀: Apple C시리즈 vs Qualcomm. */
+  modem: z.string().min(1),
+});
+
+/* ── iPad 전용 스펙 ─────────────────────────────────────────────────────── */
+
+const IpadSpecSchema = z.object({
+  screen_size_inch: z.number().positive(),
+  ram_gb: z.number().int().positive(),
+  /** 용량별 CPU 컷칩 여부. 예: "256/512GB 9코어 vs 1TB+ 10코어" */
+  cpu_binning: z.string().min(1),
+  panel_type: z.enum(['IPS LCD', 'Mini-LED', 'OLED']),
+  refresh_rate_hz: z.number().int().positive(),
+  sdr_max_nits: z.number().positive(),
+  /** Thunderbolt vs 일반 USB-C 급나누기. */
+  connector: z.enum(['Thunderbolt / USB4', 'USB-C (USB 3)', 'USB-C (USB 2.0)']),
+  biometric: z.enum(['Face ID', 'Touch ID']),
+  apple_pencil: z.string().min(1),
+});
+
+/* ── Apple Watch 전용 스펙 ──────────────────────────────────────────────── */
+
+const WatchSpecSchema = z.object({
+  /** 실제 아키텍처 세대(SiP) 재탕 여부를 담은 칩 이름. */
+  sip_chip: z.string().min(1),
+  case_materials: z.array(z.string().min(1)).min(1),
+  case_sizes_mm: z.array(z.number().positive()).min(1),
+  ltpO_refresh_hz: z.number().int().positive(),
+  max_brightness_nits: z.number().positive(),
+  fast_charge_supported: z.boolean(),
+  real_battery_hours: MeasurementSchema,
+  /** 혈중산소/수온/수심 등 센서 삭감 여부. */
+  sensor_cuts: z.array(z.string().min(1)),
+});
+
+/* ── 공통 베이스 ────────────────────────────────────────────────────────── */
+
+const DeviceBaseSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  name: z.string().min(1),
+  /** Apple 내부 모델 식별자. 예: "Mac17,2". */
+  model_identifier: z.string().min(1),
+  /** 표시용 칩 이름. 예: "M5 Pro", "A20 Pro", "S11". */
+  chip_name: z.string().min(1),
+  /** 세대. 예: M5, A20, S11. */
+  chip_generation: z.string().regex(/^(M\d+|A\d+|S\d+)$/, 'M/A/S + 숫자 형식이어야 합니다.'),
+  chip_tier: z.enum(['base', 'pro', 'max', 'ultra', 'se']),
+  is_binned: z.boolean(),
+  release_date: YearMonthSchema,
+  discontinued_date: YearMonthSchema.nullable(),
+  /** 같은 comparison_group 안의 직전 세대(N-1) 모델 id. */
+  predecessor_id: z.string().nullable(),
+  sources: z.array(SourceRefSchema).min(1),
+  benchmarks: BenchmarksSchema,
+  pricing: PricingSchema,
+  red_flags: z.array(RedFlagSchema),
+  marketing_debunks: z.array(MarketingDebunkSchema),
+});
+
+/* ── Discriminated Union: comparison_group 별 전용 스펙 ─────────────────── */
+
+export const DeviceSchema = z.discriminatedUnion('comparison_group', [
+  DeviceBaseSchema.extend({
+    comparison_group: z.literal('macbook'),
+    sub_lineup: z.enum(['pro', 'air', 'neo']),
+    ...MacSpecSchema.shape,
+  }),
+  DeviceBaseSchema.extend({
+    comparison_group: z.literal('mac-mini'),
+    sub_lineup: z.literal('mini'),
+    ...MacSpecSchema.shape,
+  }),
+  DeviceBaseSchema.extend({
+    comparison_group: z.literal('mac-studio'),
+    sub_lineup: z.literal('studio'),
+    ...MacSpecSchema.shape,
+  }),
+  DeviceBaseSchema.extend({
+    comparison_group: z.literal('imac'),
+    sub_lineup: z.literal('imac'),
+    ...MacSpecSchema.shape,
+  }),
+  DeviceBaseSchema.extend({
+    comparison_group: z.literal('iphone'),
+    sub_lineup: z.enum(['pro', 'air', 'base', 'e']),
+    ...IphoneSpecSchema.shape,
+  }),
+  DeviceBaseSchema.extend({
+    comparison_group: z.literal('ipad'),
+    sub_lineup: z.enum(['pro', 'air', 'mini', 'base']),
+    ...IpadSpecSchema.shape,
+  }),
+  DeviceBaseSchema.extend({
+    comparison_group: z.literal('watch'),
+    sub_lineup: z.enum(['ultra', 'series', 'se']),
+    ...WatchSpecSchema.shape,
+  }),
+]);
+
+export type Measurement = z.infer<typeof MeasurementSchema>;
+export type RedFlagCode = (typeof RED_FLAG_CODES)[number];
+export type Device = z.infer<typeof DeviceSchema>;
+export type ComparisonGroup = Device['comparison_group'];
+
+/** Mac 계열 4개 그룹의 union. */
+export type MacDevice = Extract<
+  Device,
+  { comparison_group: 'macbook' | 'mac-mini' | 'mac-studio' | 'imac' }
+>;
+
+export function isMacDevice(device: Device): device is MacDevice {
+  return device.comparison_group === 'macbook'
+    || device.comparison_group === 'mac-mini'
+    || device.comparison_group === 'mac-studio'
+    || device.comparison_group === 'imac';
+}
+
+export function isMeasured(metric: Measurement): metric is Extract<Measurement, { status: 'measured' }> {
+  return metric.status === 'measured';
+}
+
+export function formatMetric(metric: Measurement, locale = 'ko-KR'): string {
+  if (metric.status === 'measured') return `${metric.value.toLocaleString(locale)} ${metric.unit}`;
+  if (metric.status === 'not_applicable') return '해당 없음';
+  return '미측정';
+}
