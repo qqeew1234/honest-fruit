@@ -109,3 +109,9 @@ select { width: 100%; min-height: 44px; padding: 0 13px; border-radius: 9px; col
 @media (max-width: 700px) {
   .update-toast { left: 12px; right: 12px; bottom: 12px; max-width: none; }
 }
+
+/* 우측 세로 스크롤바 대신 상단 가로 인디케이터 사용 */
+html { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar { width: 0; height: 0; }
+.scroll-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 70; background: rgba(255,255,255,.06); pointer-events: none; }
+.scroll-progress > span { display: block; height: 100%; background: #c9e39d; transform: scaleX(0); transform-origin: 0 50%; transition: transform .08s linear; }
