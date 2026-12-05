@@ -26,7 +26,17 @@ const snapshot = JSON.parse(
 
 const ID_FORMAT = /^(Mac|MacBookAir|MacBookPro|Macmini|iMac|MacStudio)\d+,\d+$/;
 
+const monthIndex = (value: string) => {
+  const [year, month] = value.split('-').map(Number);
+  return year * 12 + (month - 1);
+};
+const parseGeneration = (value: string) => {
+  const match = /^([MAS])(\d+)$/.exec(value);
+  return match ? { family: match[1], number: Number(match[2]) } : null;
+};
+
 const problems: string[] = [];
+const warnings: string[] = [];
 interface IdIssue {
   model: string;
   current: string;
@@ -61,6 +71,10 @@ for (const model of models) {
     } else if (pred.comparison_group !== model.comparison_group) {
       problems.push(`${model.id}: predecessor ${pred.id} 가 다른 comparison_group(${pred.comparison_group})을 참조합니다.`);
     }
+  }
+
+  if (model.discontinued_date && monthIndex(model.discontinued_date) < monthIndex(model.release_date)) {
+    problems.push(`${model.id}: 단종일(${model.discontinued_date})이 출시일(${model.release_date})보다 빠릅니다.`);
   }
 
   // ── Mac 모델 식별자 검증 ──────────────────────────────────────────────
@@ -117,6 +131,37 @@ for (const model of models) {
   }
 }
 
+// Mac 에서 같은 슬롯(그룹·라인업·칩 등급·화면 크기)의 정확히 한 세대 전
+// 모델이 있는데 predecessor_id 가 비어 있으면 실패.
+// iPad/Watch/iPhone 은 화면·칩 세대가 중간에 건너뛰는 경우가 있어
+// 명시적 매핑을 우선하고 이 검사는 Mac 에만 적용한다.
+for (const model of models) {
+  if (!isMacDevice(model) || model.predecessor_id) continue;
+  const generation = parseGeneration(model.chip_generation);
+  if (!generation) continue;
+  const candidates = models.filter((other) => {
+    if (!isMacDevice(other) || other.id === model.id || other.comparison_group !== model.comparison_group) return false;
+    if (other.sub_lineup !== model.sub_lineup || other.chip_tier !== model.chip_tier) return false;
+    if (other.screen_size_inch !== model.screen_size_inch) return false;
+    const otherGeneration = parseGeneration(other.chip_generation);
+    return otherGeneration?.family === generation.family && otherGeneration.number < generation.number;
+  });
+  if (candidates.length === 0) continue;
+  const nearest = candidates.sort((x, y) => (parseGeneration(y.chip_generation)?.number ?? 0) - (parseGeneration(x.chip_generation)?.number ?? 0))[0];
+  const nearestGeneration = parseGeneration(nearest.chip_generation);
+  if (!nearestGeneration || generation.number - nearestGeneration.number !== 1) continue;
+  problems.push(`${model.id}: 직전 세대 ${nearest.id} 가 있는데 predecessor_id 가 비어 있습니다.`);
+}
+
+// 단종일이 2년 넘게 비어 있는 모델은 실패가 아니라 경고로 남긴다.
+const now = new Date();
+const currentMonth = now.getUTCFullYear() * 12 + now.getUTCMonth();
+for (const model of models) {
+  if (!model.discontinued_date && currentMonth - monthIndex(model.release_date) > 24) {
+    warnings.push(`${model.id}: 출시 ${model.release_date}, 단종일 미확인(2년 초과) — 현행 여부 확인 필요`);
+  }
+}
+
 // 그룹별 기본 비교쌍이 생성되는지 확인(데이터가 있는 그룹).
 for (const group of COMPARISON_GROUPS) {
   const inGroup = models.filter((m) => m.comparison_group === group);
@@ -153,6 +198,11 @@ if (idIssues.length > 0) {
 if (problems.length > 0) {
   console.error('✗ 데이터 검증 실패:');
   for (const p of problems) console.error(`  - ${p}`);
+}
+
+if (warnings.length > 0) {
+  console.warn(`⚠ 데이터 경고 ${warnings.length}건:`);
+  for (const w of warnings) console.warn(`  - ${w}`);
 }
 
 if (problems.length > 0 || idIssues.length > 0) {

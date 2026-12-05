@@ -85,10 +85,17 @@ const ChipUpgradeSchema = z.object({
   add_price: z.number().nonnegative(),
 });
 
+const PriceRevisionSchema = z.object({
+  base_price: z.number().positive(),
+  effective_from: z.iso.date(),
+  source_url: z.url(),
+  note: z.string().min(1).optional(),
+});
+
 const PriceEntrySchema = z.object({
   region: z.enum(['KR', 'US']),
   currency: z.enum(['KRW', 'USD']),
-  price_type: z.enum(['launch_msrp', 'current_msrp']),
+  price_type: z.enum(['launch_msrp', 'current_msrp', 'edu_msrp']),
   as_of_date: z.iso.date(),
   base_price: z.number().positive(),
   source_url: z.url(),
@@ -98,6 +105,8 @@ const PriceEntrySchema = z.object({
   cto_note: z.string().min(1).optional(),
   /** 출시 후 기본 구성·가격이 바뀐 경우. */
   price_note: z.string().min(1).optional(),
+  /** Apple KR 공식 확인분만 기록하는 가격 변동 이력. */
+  price_history: z.array(PriceRevisionSchema).min(1).optional(),
 });
 
 const PricingSchema = z.object({
@@ -328,6 +337,13 @@ const DeviceBaseSchema = z.object({
   discontinued_date: YearMonthSchema.nullable(),
   /** 같은 comparison_group 안의 직전 세대(N-1) 모델 id. */
   predecessor_id: z.string().nullable(),
+  /** 공식 사양만으로 판별 가능한 하드웨어 존재 여부. 미확인은 비워 둔다. */
+  capabilities: z.object({
+    has_ethernet: z.boolean().optional(),
+    has_battery: z.boolean().optional(),
+    has_display: z.boolean().optional(),
+    has_fan: z.boolean().optional(),
+  }).optional(),
   sources: z.array(SourceRefSchema).min(1),
   benchmarks: BenchmarksSchema,
   pricing: PricingSchema,
