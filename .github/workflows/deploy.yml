@@ -29,7 +29,12 @@ jobs:
         run: npm ci
       - name: Validate Astro and TypeScript
         run: npm run check
+      - name: Validate device dataset
+        run: npm run validate:data
       - name: Build for Cloudflare Workers
+        env:
+          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+          SITE_URL_STRICT: '1'
         run: npm run build
       - name: Deploy production Worker
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

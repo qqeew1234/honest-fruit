@@ -13,7 +13,7 @@ npm run dev
 
 ## 데이터 추가
 
-`src/data/schema.ts`의 Zod 스키마에 맞춰 `src/data/models.ts`에 모델을 추가합니다. `measured` 값에는 숫자, 단위, 출처 이름, URL을 넣고, 값이 없으면 `unmeasured` 또는 `not_applicable` 상태와 이유를 사용합니다. 빈 값을 `0`으로 대체하지 않습니다.
+`src/schemas/device.ts`의 Zod 스키마에 맞춰 `src/data/models.ts`에 모델을 추가합니다. `measured` 값에는 숫자, 단위, 출처 이름, URL을 넣고, 값이 없으면 `unmeasured` 또는 `not_applicable` 상태와 이유를 사용합니다. 빈 값을 `0`으로 대체하지 않습니다.
 
 ## 배포
 
@@ -24,12 +24,17 @@ GitHub 저장소의 **Settings → Secrets and variables → Actions**에 다음
 - `CLOUDFLARE_ACCOUNT_ID`
 - `CLOUDFLARE_API_TOKEN` — 배포할 계정의 Workers 편집 권한만 부여
 
+Repository variables에는 다음 변수를 등록하세요.
+
+- `PUBLIC_SITE_URL` — 프로덕션 사이트 URL (예: `https://honestfruit.yunyun.page`)
+
 토큰은 저장소에 커밋하지 않습니다. Worker 이름과 런타임 설정은 `wrangler.jsonc`에서 관리합니다.
 
 ## 명령
 
 - `npm run dev` — 로컬 개발
 - `npm run check` — Astro 및 TypeScript 검사
+- `npm run validate:data` — 디바이스 데이터 스키마 및 모델 식별자 검증
 - `npm run build` — 배포용 빌드
 - `npm run deploy` — 인증된 Cloudflare 계정에 배포
 - `npm run generate-types` — Worker 타입 생성

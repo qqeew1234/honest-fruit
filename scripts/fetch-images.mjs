@@ -1,10 +1,10 @@
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 
-const json = JSON.parse(
-  await readFile('C:/Users/qqeew/Projects/honest-fruit/dist/client/models.json', 'utf8'),
-);
+const modelsJsonPath = fileURLToPath(new URL('../dist/client/models.json', import.meta.url));
+const json = JSON.parse(await readFile(modelsJsonPath, 'utf8'));
 
-const dir = 'C:/Users/qqeew/Projects/honest-fruit/public/images';
+const dir = fileURLToPath(new URL('../public/images', import.meta.url));
 await mkdir(dir, { recursive: true });
 
 const ogImage = (html) =>
