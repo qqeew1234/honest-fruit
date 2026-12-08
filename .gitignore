@@ -1,5 +1,7 @@
 # build output
 dist/
+# generated social preview images
+public/og/pairs/
 # generated types
 .astro/
 
@@ -38,3 +40,6 @@ scripts/apple-identifier-raw.json
 
 .wrangler/
 worker-configuration.d.ts
+
+# Playwright MCP 캡처 산출물
+.playwright-mcp/

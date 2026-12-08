@@ -1,4 +1,4 @@
-# HonestFruit · 정직한 사과
+# HonestFruit · 정직한 과일
 
 Apple Silicon Mac의 공식 사양과 출처가 확인된 측정값을 비교합니다. 확인되지 않은 수치는 `미측정`으로 표시합니다.
 
@@ -9,11 +9,11 @@ npm ci
 npm run dev
 ```
 
-초기 비교는 MacBook Pro 14 M3 Pro와 M2 Pro를 다룹니다. 공식 기술 사양은 출처 링크와 함께 제공하며, 벤치마크와 한국 출시가는 출처를 확인하기 전까지 표시하지 않습니다.
+MacBook, Mac mini, Mac Studio, iMac, iPhone, iPad, Watch 7개 그룹에 94종을 등록했습니다. 홈에서 모델을 골라 N-1 모델과 비교할 수 있습니다. 공식 기술 사양은 출처 링크와 함께 제공하며, 벤치마크와 한국 출시가는 출처를 확인하기 전까지 표시하지 않습니다.
 
 ## 데이터 추가
 
-`src/schemas/device.ts`의 Zod 스키마에 맞춰 `src/data/models.ts`에 모델을 추가합니다. `measured` 값에는 숫자, 단위, 출처 이름, URL을 넣고, 값이 없으면 `unmeasured` 또는 `not_applicable` 상태와 이유를 사용합니다. 빈 값을 `0`으로 대체하지 않습니다.
+`src/schemas/device.ts`의 Zod 스키마에 맞춰 `src/data/models.ts`에 모델을 추가합니다. `measured` 값에는 숫자, 단위, 출처 이름, URL을 넣고, 값이 없으면 `unmeasured` 또는 `not_applicable` 상태와 이유를 사용합니다. 빈 값을 `0`으로 대체하지 않습니다. 핵심 요약은 `src/data/summaries.ts`에 모델 id로 등록하며, 출처 검증 기준일은 `src/data/constants.ts` 한 곳에서 관리합니다.
 
 ## 배포
 
@@ -35,10 +35,12 @@ Repository variables에는 다음 변수를 등록하세요.
 - `npm run dev` — 로컬 개발
 - `npm run check` — Astro 및 TypeScript 검사
 - `npm run validate:data` — 디바이스 데이터 스키마 및 모델 식별자 검증
+- `npm test` — 비교·판정 로직 단위 테스트
+- `npm run generate:og` — 기본 비교쌍의 소셜 미리보기 PNG 생성(`npm run build` 전에 자동 실행)
 - `npm run build` — 배포용 빌드
 - `npm run deploy` — 인증된 Cloudflare 계정에 배포
 - `npm run generate-types` — Worker 타입 생성
 
 ## 독립 프로젝트 고지
 
-HonestFruit(정직한 사과)는 Apple Inc.와 무관한 독립 하드웨어 스펙 비교 프로젝트입니다.
+HonestFruit(정직한 과일)는 Apple Inc.와 무관한 독립 하드웨어 스펙 비교 프로젝트입니다.

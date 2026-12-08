@@ -1,4 +1,4 @@
-import type { Device } from '../schemas/device';
+import { UNMEASURED_LABEL, type Device } from '../schemas/device';
 
 export type Polarity = 'higher' | 'lower' | 'neutral';
 export type Winner = 'a' | 'b' | 'tie';
@@ -20,7 +20,7 @@ export interface ShareMetric extends ShareRow {
   bRatio: number;
   winner: Winner | null;
   deltaText: string;
-  /** 0~1. 카드 정렬용 상대 차이 크기. */
+  /** 단위에 좌우되지 않는 상대 차이 크기(log 비율). 카드 정렬용. */
   score: number;
 }
 
@@ -50,6 +50,10 @@ export function formatMoney(value: number, currency: string): string {
   return `${moneySymbol(currency)}${numberText(value)}`;
 }
 
+export function formatAsOf(date: string): string {
+  return date.replaceAll('-', '.');
+}
+
 /**
  * 표시·비교에 쓸 가격 엔트리를 고른다.
  * Apple KR 공식 확인분이 있으면 KR 현재가 → KR 출시가 → KR 교육가 →
@@ -72,17 +76,38 @@ export function pickPrice(device: Device): PriceEntry | undefined {
   return prices[0];
 }
 
-/** 두 기기의 통화가 같을 때만 가격 비교 행을 만든다. */
+/**
+ * 두 기기의 통화·지역·가격 종류가 모두 같을 때만 가격 비교 행을 만든다.
+ * 다른 기준의 가격을 같은 행에 놓으면 라벨이 없어도 오해할 수 있으므로 제외한다.
+ */
 export function makePriceRow(a: Device, b: Device): ShareRow | null {
   const priceA = pickPrice(a);
   const priceB = pickPrice(b);
-  if (!priceA || !priceB || priceA.currency !== priceB.currency) return null;
-  const label = priceA.price_type === priceB.price_type ? priceTypeLabel(priceA) : '가격';
-  return { label, a: priceA.base_price, b: priceB.base_price, unit: priceA.currency, polarity: 'lower', format: 'price' };
+  if (!canComparePrices(priceA, priceB)) return null;
+  return {
+    label: priceTypeLabel(priceA!), a: priceA!.base_price, b: priceB!.base_price,
+    unit: priceA!.currency, polarity: 'lower', format: 'price',
+  };
+}
+
+/** 가격 비교가 가능한지와, 불가능하다면 그 이유를 반환한다. */
+export function priceCompareIssue(a: Device, b: Device): string | null {
+  const priceA = pickPrice(a);
+  const priceB = pickPrice(b);
+  if (!priceA || !priceB) return '한쪽 또는 양쪽의 공식 가격 출처가 없어 비교하지 않습니다.';
+  if (priceA.currency !== priceB.currency) return '통화가 달러와 원화로 섞여 있어 환율 없이 비교하지 않습니다.';
+  if (priceA.region !== priceB.region || priceA.price_type !== priceB.price_type) {
+    return `가격 기준이 서로 달라 비교하지 않습니다. (${priceA.region} ${priceTypeLabel(priceA)} / ${priceB.region} ${priceTypeLabel(priceB)})`;
+  }
+  return null;
+}
+
+function canComparePrices(a: PriceEntry | undefined, b: PriceEntry | undefined): boolean {
+  return !!a && !!b && a.currency === b.currency && a.region === b.region && a.price_type === b.price_type;
 }
 
 export function formatValue(row: ShareRow, value: number | null): string {
-  if (value == null) return '미확인';
+  if (value == null) return UNMEASURED_LABEL;
   if (row.format === 'storage') return formatStorage(value);
   if (row.format === 'price') return formatMoney(value, row.unit);
   return `${numberText(value)} ${row.unit}`;
@@ -100,7 +125,7 @@ export function winnerOf(a: number | null, b: number | null, polarity: Polarity)
  * lower(가격 등)는 작은 값이 긴 막대를 갖도록 뒤집는다.
  */
 export function advantageRatio(value: number | null, other: number | null, polarity: Polarity): number {
-  if (value == null || value <= 0) return 0;
+  if (value == null || value <= 0 || other == null) return 0;
   if (polarity === 'lower') {
     const values = [value, other].filter((v): v is number => v != null && v > 0);
     const best = Math.min(...values);
@@ -118,13 +143,27 @@ function relativeText(loser: number, winner: number): string {
   return `+${Math.round((ratio - 1) * 100)}%`;
 }
 
+/** 단위에 무관한 상대 차이. 0(동일)~1(10배 이상) 사이로 정규화한다. */
+function relativeDifference(a: number | null, b: number | null): number {
+  if (a == null || b == null) return 0;
+  const x = Math.abs(a), y = Math.abs(b);
+  if (x === y) return 0;
+  if (x <= 0 || y <= 0) return 1;
+  return Math.min(1, Math.abs(Math.log(Math.max(x, y) / Math.min(x, y))) / Math.log(10));
+}
+
+/** 비교 가능한 항목을 차이가 큰 순으로 정렬한다. 카드와 판정이 같은 순서를 쓴다. */
+export function sortByDifference(metrics: ShareMetric[]): ShareMetric[] {
+  return [...metrics].sort((x, y) => y.score - x.score);
+}
+
 export function buildShareMetrics(rows: ShareRow[]): ShareMetric[] {
   return rows.map((row) => {
     const winner = winnerOf(row.a, row.b, row.polarity);
     const aRatio = advantageRatio(row.a, row.b, row.polarity);
     const bRatio = advantageRatio(row.b, row.a, row.polarity);
     const comparable = row.a != null && row.b != null;
-    const score = comparable ? Math.abs(row.a! - row.b!) / Math.max(Math.min(Math.abs(row.a!), Math.abs(row.b!)), 1) : 0;
+    const score = relativeDifference(row.a, row.b);
 
     let deltaText = '';
     if (comparable && winner === 'tie') {

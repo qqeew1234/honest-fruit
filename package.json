@@ -7,9 +7,12 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "prebuild": "npm run generate:og",
     "build": "astro build",
     "check": "astro check",
     "validate:data": "tsx scripts/validate-data.ts",
+    "test": "tsx --test tests/*.test.ts",
+    "generate:og": "tsx scripts/generate-og.ts",
     "update:identifiers": "tsx scripts/update-identifier-snapshot.ts",
     "preview": "astro preview",
     "astro": "astro",
@@ -24,7 +27,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@tailwindcss/vite": "^4.3.5",
+    "sharp": "^0.35.6",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3"
   }

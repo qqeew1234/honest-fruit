@@ -1,4 +1,5 @@
-import { formatStorage, type ShareMetric } from './compare';
+import { WIFI_7 } from '../schemas/device';
+import { formatStorage, sortByDifference, type ShareMetric } from './compare';
 
 export interface Verdict {
   headline: string;
@@ -38,10 +39,9 @@ export function buildVerdict(aName: string, bName: string, metrics: ShareMetric[
     headline = `공식 수치 기준 ${parts.join(' · ')}`;
   }
 
-  const performance = metrics
-    .filter((metric) => (metric.winner === 'a' || metric.winner === 'b') && metric.format !== 'price')
-    .sort((x, y) => y.score - x.score)
-    .slice(0, 3);
+  const performance = sortByDifference(
+    metrics.filter((metric) => (metric.winner === 'a' || metric.winner === 'b') && metric.format !== 'price'),
+  ).slice(0, 3);
 
   const points = performance.map((metric) => {
     const winnerName = metric.winner === 'a' ? aName : bName;
@@ -66,8 +66,11 @@ export function buildWorkloadNotes(a: WorkloadFacts, b: WorkloadFacts): string[]
 
   if (a.bandwidth != null && b.bandwidth != null && a.bandwidth !== b.bandwidth) {
     const winner = a.bandwidth > b.bandwidth ? a : b;
-    const ramDiff = a.maxRam != null && b.maxRam != null && a.maxRam !== b.maxRam;
-    const ramNote = ramDiff ? `, 최대 RAM ${winner.maxRam} GB` : '';
+    const loser = winner === a ? b : a;
+    // 대역폭 승자가 RAM도 같거나 클 때만 함께 언급한다. 반대면 오해를 만든다.
+    const ramNote = winner.maxRam != null && loser.maxRam != null && winner.maxRam >= loser.maxRam && winner.maxRam !== loser.maxRam
+      ? `, 최대 RAM ${winner.maxRam} GB`
+      : '';
     notes.push(`로컬 LLM·대용량 모델: ${winner.name} 유리 (메모리 대역폭 ${winner.bandwidth} GB/s${ramNote})`);
   }
 
@@ -76,8 +79,8 @@ export function buildWorkloadNotes(a: WorkloadFacts, b: WorkloadFacts): string[]
     notes.push(`외장 디스플레이 3대 이상: ${winner.name} (최대 ${winner.maxDisplays}대)`);
   }
 
-  const aWifi7 = a.wifi === 'Wi-Fi 7';
-  const bWifi7 = b.wifi === 'Wi-Fi 7';
+  const aWifi7 = a.wifi === WIFI_7;
+  const bWifi7 = b.wifi === WIFI_7;
   if (aWifi7 !== bWifi7) {
     notes.push(`Wi-Fi 7: ${aWifi7 ? a.name : b.name}`);
   }
@@ -87,5 +90,5 @@ export function buildWorkloadNotes(a: WorkloadFacts, b: WorkloadFacts): string[]
     notes.push(`기본 저장공간: ${winner.name} (${formatStorage(Math.max(a.baseSsd, b.baseSsd))})`);
   }
 
-  return notes.slice(0, 4);
+  return notes;
 }

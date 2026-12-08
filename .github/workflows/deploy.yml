@@ -31,6 +31,8 @@ jobs:
         run: npm run check
       - name: Validate device dataset
         run: npm run validate:data
+      - name: Test comparison logic
+        run: npm test
       - name: Build for Cloudflare Workers
         env:
           PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}

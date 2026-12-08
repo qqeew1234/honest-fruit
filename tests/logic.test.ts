@@ -1,0 +1,141 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  advantageRatio, buildShareMetrics, formatMoney, formatStorage, hasCpuArchitectureChange,
+  makePriceRow, pickPrice, priceCompareIssue, sortByDifference, winnerOf,
+  type ShareRow,
+} from '../src/lib/compare';
+import { buildVerdict, buildWorkloadNotes, type WorkloadFacts } from '../src/lib/verdict';
+import { defaultPairForGroup, models, modelsById } from '../src/data/models';
+import { CHECKED_AT } from '../src/data/constants';
+import type { Device } from '../src/schemas/device';
+
+const row = (label: string, a: number | null, b: number | null, polarity: 'higher' | 'lower' | 'neutral' = 'higher', format?: 'price'): ShareRow =>
+  ({ label, a, b, unit: format === 'price' ? 'KRW' : 'GB', polarity, format });
+
+test('winnerOf: higher/lower/tie/null/neutral', () => {
+  assert.equal(winnerOf(20, 10, 'higher'), 'a');
+  assert.equal(winnerOf(10, 20, 'higher'), 'b');
+  assert.equal(winnerOf(10, 20, 'lower'), 'a');
+  assert.equal(winnerOf(10, 10, 'lower'), 'tie');
+  assert.equal(winnerOf(null, 10, 'higher'), null);
+  assert.equal(winnerOf(10, 20, 'neutral'), null);
+});
+
+test('advantageRatio: 비교 불가인 쪽은 0, 우위 쪽은 1', () => {
+  assert.equal(advantageRatio(10, 20, 'higher'), 0.5);
+  assert.equal(advantageRatio(20, 10, 'higher'), 1);
+  assert.equal(advantageRatio(100, 200, 'lower'), 1);
+  assert.equal(advantageRatio(200, 100, 'lower'), 0.5);
+  assert.equal(advantageRatio(10, null, 'higher'), 0);
+  assert.equal(advantageRatio(null, 10, 'higher'), 0);
+});
+
+test('formatStorage / formatMoney', () => {
+  assert.equal(formatStorage(512), '512 GB');
+  assert.equal(formatStorage(2000), '2 TB');
+  assert.equal(formatStorage(1500), '1.5 TB');
+  assert.equal(formatMoney(1234, 'USD'), 'US$1,234');
+  assert.equal(formatMoney(1234, 'KRW'), '₩1,234');
+});
+
+const fakeDevice = (
+  prices: { region: 'KR' | 'US'; currency: 'KRW' | 'USD'; price_type: 'launch_msrp' | 'current_msrp' | 'edu_msrp' }[],
+): Device => ({
+  pricing: {
+    prices: prices.map((price) => ({
+      ...price,
+      as_of_date: CHECKED_AT,
+      base_price: 1000,
+      source_url: 'https://example.com',
+      cto_ram_upgrades: [],
+      cto_ssd_upgrades: [],
+      cto_chip_upgrades: [],
+    })),
+  },
+}) as unknown as Device;
+
+test('pickPrice: KR 현재가가 최우선', () => {
+  const device = fakeDevice([
+    { region: 'US', currency: 'USD', price_type: 'current_msrp' },
+    { region: 'KR', currency: 'KRW', price_type: 'edu_msrp' },
+    { region: 'KR', currency: 'KRW', price_type: 'launch_msrp' },
+    { region: 'KR', currency: 'KRW', price_type: 'current_msrp' },
+  ]);
+  assert.equal(pickPrice(device)?.price_type, 'current_msrp');
+  assert.equal(pickPrice(device)?.region, 'KR');
+});
+
+test('makePriceRow: 지역·가격 종류가 다르면 비교하지 않는다', () => {
+  const current = fakeDevice([{ region: 'KR', currency: 'KRW', price_type: 'current_msrp' }]);
+  const launch = fakeDevice([{ region: 'KR', currency: 'KRW', price_type: 'launch_msrp' }]);
+  const same = fakeDevice([{ region: 'KR', currency: 'KRW', price_type: 'current_msrp' }]);
+  assert.equal(makePriceRow(current, launch), null);
+  assert.match(priceCompareIssue(current, launch) ?? '', /가격 기준이 서로 달라/);
+  assert.ok(makePriceRow(current, same));
+  assert.equal(priceCompareIssue(current, same), null);
+});
+
+test('score는 단위에 좌우되지 않고 sortByDifference가 큰 차이부터 정렬한다', () => {
+  const metrics = buildShareMetrics([
+    row('작은 수치', 10, 20),
+    row('큰 수치', 1000, 2000),
+    row('동일', 10, 10),
+  ]);
+  assert.equal(metrics[0].score, metrics[1].score);
+  assert.ok(metrics[0].score > metrics[2].score);
+  assert.deepEqual(sortByDifference(metrics).map((m) => m.label), ['작은 수치', '큰 수치', '동일']);
+});
+
+test('buildVerdict: 우위 개수와 가격 문장을 만든다', () => {
+  const metrics = buildShareMetrics([
+    row('CPU', 12, 10),
+    row('RAM', 16, 32),
+    row('가격', 1000, 1200, 'lower', 'price'),
+  ]);
+  const verdict = buildVerdict('A', 'B', metrics);
+  assert.match(verdict.headline, /A 우위 2개 · B 우위 1개/);
+  assert.equal(verdict.points.length, 3);
+  assert.match(verdict.points.find((p) => p.includes('가격')) ?? '', /A 쪽이 ₩200 저렴/);
+});
+
+const facts = (name: string, bandwidth: number | null, maxRam: number | null): WorkloadFacts => ({
+  name, maxRam, bandwidth, maxDisplays: null, wifi: 'Wi-Fi 6', baseSsd: 512,
+});
+
+test('buildWorkloadNotes: 대역폭 승자가 RAM도 클 때만 RAM을 언급한다', () => {
+  const withRam = buildWorkloadNotes(facts('A', 300, 64), facts('B', 200, 32));
+  assert.match(withRam[0], /최대 RAM 64 GB/);
+  const withoutRam = buildWorkloadNotes(facts('A', 300, 32), facts('B', 200, 64));
+  assert.doesNotMatch(withoutRam[0], /최대 RAM/);
+  const wifi = buildWorkloadNotes({ ...facts('A', 100, 16), wifi: 'Wi-Fi 7' }, facts('B', 100, 16));
+  assert.deepEqual(wifi, ['Wi-Fi 7: A']);
+});
+
+test('hasCpuArchitectureChange: 코어 명칭 체계 변화만 감지', () => {
+  assert.equal(hasCpuArchitectureChange('4 performance + 6 efficiency', '4 super + 6 efficiency'), true);
+  assert.equal(hasCpuArchitectureChange('8 performance + 4 efficiency', '10 performance + 4 efficiency'), false);
+});
+
+test('defaultPairForGroup: 실제 최신 모델을 기본쌍으로 고른다', () => {
+  const expected: Record<string, string> = {
+    macbook: 'mbp-14-m5-pro',
+    'mac-mini': 'mac-mini-m6',
+    iphone: 'iphone-18-pro',
+    ipad: 'ipad-mini-a20-pro',
+    watch: 'watch-ultra-3',
+  };
+  for (const [group, id] of Object.entries(expected)) {
+    const pair = defaultPairForGroup(group as Parameters<typeof defaultPairForGroup>[0]);
+    assert.equal(pair?.[0].id, id, `${group} 기본쌍`);
+    assert.ok(pair && modelsById.has(pair[0].id) && modelsById.has(pair[1].id));
+    assert.notEqual(pair?.[0].id, pair?.[1].id);
+  }
+});
+
+test('데이터 무결성: 모든 모델이 고유 id와 5~8개 요약을 가진다', () => {
+  assert.equal(new Set(models.map((m) => m.id)).size, models.length);
+  for (const model of models) {
+    assert.ok((model.summary ?? []).length >= 5 && (model.summary ?? []).length <= 8, model.id);
+  }
+});

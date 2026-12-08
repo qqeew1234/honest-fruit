@@ -1,12 +1,190 @@
 ---
-import { matchPredecessor, models, modelsById } from '../data/models';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  COMPARISON_GROUPS, GROUP_LABEL, subLineupLabel, modelsInGroup, defaultPairForGroup, defaultPairForModel,
+} from '../data/models';
+import { CHECKED_AT } from '../data/constants';
+import { pickPrice } from '../lib/compare';
 
-const latest = modelsById.get('mbp-14-m5-pro') ?? models[0];
-const predecessor = latest ? matchPredecessor(latest) : undefined;
-if (latest && predecessor) return Astro.redirect(`/compare/${latest.id}-vs-${predecessor.id}`, 302);
+/* 정렬용 가격: 통화가 섞이면 비교하지 않으므로 USD 가격만 쓴다. 없으면 null(맨 아래). */
+const sortPrice = (model: Parameters<typeof pickPrice>[0]): number | null => {
+  const prices = model.pricing.prices;
+  const usd = prices.find((p) => p.currency === 'USD' && p.price_type === 'launch_msrp')
+    ?? prices.find((p) => p.currency === 'USD' && p.price_type === 'current_msrp')
+    ?? prices.find((p) => p.currency === 'USD');
+  return usd?.base_price ?? null;
+};
+
+const siteBase = Astro.site ?? new URL('https://honestfruit.yunyun.page');
+const canonicalUrl = new URL('/', siteBase).href;
+const pageDescription = 'Apple 기기의 공식 사양과 출처가 확인된 실측값을 비교합니다. 확인되지 않은 값은 0으로 채우지 않습니다.';
+const groups = COMPARISON_GROUPS.map((group) => {
+  const pair = defaultPairForGroup(group);
+  return {
+    group,
+    label: GROUP_LABEL[group],
+    href: pair ? `/compare/${pair[0].id}-vs-${pair[1].id}` : null,
+    models: modelsInGroup(group).map((model) => {
+      const modelPair = defaultPairForModel(model);
+      return {
+        id: model.id,
+        name: model.name,
+        chip: model.chip_name,
+        price: sortPrice(model),
+        priceText: (() => { const p = sortPrice(model); return p == null ? '가격 미확인' : `US$${p.toLocaleString('ko-KR')}`; })(),
+        release: model.release_date === 'unknown' ? '미확인' : model.release_date,
+        sub: model.sub_lineup,
+        href: modelPair ? `/compare/${modelPair[0].id}-vs-${modelPair[1].id}` : null,
+      };
+    }),
+  };
+}).map((group) => {
+  // 대분류 아래를 sub_lineup(Pro/Air/neo 등) 기준으로 묶고, 고가 모델부터 보여준다(가격 없으면 맨 아래, 동률이면 최신순).
+  // 하위 그룹 자체도 그룹 내 최고가 순으로 정렬한다(Neo처럼 저렴한 라인업이 위에 오지 않게).
+  const subs = [...new Set(group.models.map((model) => model.sub))];
+  const maxPrice = (models: { price: number | null }[]) => models.reduce((max, m) => Math.max(max, m.price ?? -1), -1);
+  return {
+    ...group,
+    subGroups: subs
+      .map((sub) => ({
+        sub,
+        label: subLineupLabel(group.group, sub),
+        models: group.models
+          .filter((model) => model.sub === sub)
+          .sort((a, b) => (b.price ?? -1) - (a.price ?? -1) || b.release.localeCompare(a.release) || a.name.localeCompare(b.name)),
+      }))
+      .sort((a, b) => maxPrice(b.models) - maxPrice(a.models)),
+  };
+});
+const modelCount = groups.reduce((sum, group) => sum + group.models.length, 0);
 ---
 
-<html lang="ko">
-  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><title>HonestFruit</title></head>
-  <body><p>비교할 모델 데이터가 준비되지 않았습니다.</p></body>
-</html>
+<BaseLayout
+  title="HonestFruit · 정직한 과일"
+  description={pageDescription}
+  canonical={canonicalUrl}
+  ogImage={new URL('/og-default.png', siteBase).href}
+>
+    <main id="main" class="wrap page">
+      <section class="intro">
+        <h1>확인된 수치만 남긴 Apple 기기 비교</h1>
+        <p class="home-lead">{modelCount}종의 공식 사양과 출처가 확인된 실측값을 나란히 비교합니다. 확인되지 않은 값은 0으로 채우지 않고 미측정으로 표시합니다.</p>
+        <div class="home-search">
+          <label class="visually-hidden" for="model-search">모델 검색</label>
+          <div class="search-field">
+            <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="9" r="6"></circle><path d="m13.5 13.5 3 3"></path></svg>
+            <input id="model-search" type="search" placeholder="모델명·칩 검색 (예: M5 Pro, iPhone 17)" autocomplete="off" />
+            <button id="search-clear" class="search-clear" type="button" aria-label="검색어 지우기" hidden>×</button>
+          </div>
+          <span id="search-count" class="subtle" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <nav class="group-tabs home-group-tabs" aria-label="비교 그룹">
+        {groups.map((group) => (
+          <a class="group-tab" href={`#home-${group.group}`}><img class="group-icon" src={`/icons/groups/${group.group}.svg`} alt="" aria-hidden="true" />{group.label}<span class="group-count">{group.models.length}</span></a>
+        ))}
+      </nav>
+
+      {groups.map((group) => (
+        <section class="home-section" aria-labelledby={`home-${group.group}`}>
+          <div class="section-heading">
+            <div class="home-title"><img class="group-icon group-icon-lg" src={`/icons/groups/${group.group}.svg`} alt="" aria-hidden="true" /><h2 id={`home-${group.group}`}>{group.label}</h2></div>
+            <span class="heading-meta"><span class="subtle">{group.models.length}종 · 출처 확인 {CHECKED_AT}</span>{group.href && <a class="default-link" href={group.href}>기본 비교 보기 ↗</a>}</span>
+          </div>
+          {group.subGroups.map((subGroup) => (
+            <div class="home-subgroup">
+              {group.subGroups.length > 1 && <h3 class="home-subtitle">{subGroup.label} <span class="subtle">{subGroup.models.length}종</span></h3>}
+              <div class="home-grid">
+                {subGroup.models.map((model) => (
+                  model.href
+                    ? <a class="home-link" href={model.href}><span class="home-link-name">{model.name}<small class="home-link-chip">{model.chip}</small></span><span class="home-link-meta"><small>{model.release}</small><small>{model.priceText}</small></span></a>
+                    : <span class="home-link disabled" aria-disabled="true"><span class="home-link-name">{model.name}<small class="home-link-chip">{model.chip}</small></span></span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
+      ))}
+
+      <p id="search-empty" class="empty-note home-empty" role="status" hidden>검색 결과가 없습니다. 모델명이나 칩 이름으로 다시 검색해 보세요.</p>
+
+      <footer class="footer">
+        <p>모든 실측 항목은 동일한 도구·구성·반복 조건이 확인된 1차 출처만 measured로 표시합니다. 확인되지 않은 값은 미측정으로 남깁니다.</p>
+        <p>HonestFruit는 Apple Inc.와 무관한 독립 하드웨어 스펙 비교 프로젝트입니다.</p>
+      </footer>
+    </main>
+
+    <script>
+      const searchInput = document.querySelector<HTMLInputElement>('#model-search');
+      const searchCount = document.querySelector<HTMLElement>('#search-count');
+      const searchEmpty = document.querySelector<HTMLElement>('#search-empty');
+      const searchClear = document.querySelector<HTMLButtonElement>('#search-clear');
+      const groupTabs = document.querySelector<HTMLElement>('.home-group-tabs');
+      const applySearch = () => {
+        const query = (searchInput?.value ?? '').trim().toLowerCase();
+        const terms = query.split(/\s+/).filter(Boolean);
+        const phrase = terms.join(' ');
+        const allCards = [...document.querySelectorAll<HTMLElement>('.home-link')];
+        const haystack = (card: HTMLElement) => (card.textContent ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+        const phrasePresent = phrase.includes(' ') && allCards.some((card) => haystack(card).includes(phrase));
+        let visibleCount = 0;
+        document.querySelectorAll<HTMLElement>('.home-subgroup').forEach((subgroup) => {
+          let subgroupVisible = 0;
+          subgroup.querySelectorAll<HTMLElement>('.home-link').forEach((card) => {
+            const text = haystack(card);
+            const matches = phrasePresent ? text.includes(phrase) : terms.every((term) => text.includes(term));
+            card.style.display = matches ? '' : 'none';
+            if (matches) subgroupVisible++;
+          });
+          subgroup.style.display = subgroupVisible > 0 ? '' : 'none';
+          visibleCount += subgroupVisible;
+        });
+        document.querySelectorAll<HTMLElement>('.home-section').forEach((section) => {
+          const anyVisible = [...section.querySelectorAll<HTMLElement>('.home-subgroup')].some((sub) => sub.style.display !== 'none');
+          section.style.display = anyVisible ? '' : 'none';
+        });
+        // 검색 중에는 그룹 탭이 숨겨진 섹션을 가리키지 않도록 감춘다.
+        if (groupTabs) groupTabs.hidden = Boolean(query);
+        if (searchClear) searchClear.hidden = !query;
+        if (searchCount) searchCount.textContent = query ? `${visibleCount}종` : '';
+        if (searchEmpty) searchEmpty.hidden = !(query && visibleCount === 0);
+      };
+      searchInput?.addEventListener('input', applySearch);
+      // 그룹 탭이 끝에 닿으면 오른쪽 페이드(스크롤 가능 표시)를 해제한다.
+      const updateTabsFade = () => {
+        if (!groupTabs) return;
+        const atEnd = groupTabs.scrollLeft + groupTabs.clientWidth >= groupTabs.scrollWidth - 4;
+        groupTabs.classList.toggle('at-end', atEnd);
+      };
+      groupTabs?.addEventListener('scroll', updateTabsFade, { passive: true });
+      window.addEventListener('resize', updateTabsFade);
+      updateTabsFade();
+      searchClear?.addEventListener('click', () => {
+        if (!searchInput) return;
+        searchInput.value = '';
+        applySearch();
+        searchInput.focus();
+      });
+
+      // 현재 보고 있는 그룹을 탭에 표시한다(스크롤스파이).
+      const setActiveGroup = (id: string) => {
+        groupTabs?.querySelectorAll<HTMLAnchorElement>('.group-tab').forEach((tab) => {
+          const active = tab.getAttribute('href') === `#${id}`;
+          tab.classList.toggle('active', active);
+          if (active) tab.setAttribute('aria-current', 'true');
+          else tab.removeAttribute('aria-current');
+        });
+      };
+      const homeSections = [...document.querySelectorAll<HTMLElement>('.home-section')];
+      if ('IntersectionObserver' in window && homeSections.length > 0) {
+        const observer = new IntersectionObserver((entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible[0]) setActiveGroup(visible[0].target.id);
+        }, { rootMargin: '-25% 0px -65% 0px' });
+        homeSections.forEach((section) => observer.observe(section));
+      }
+    </script>
+</BaseLayout>

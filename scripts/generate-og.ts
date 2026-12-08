@@ -1,0 +1,121 @@
+/**
+ * 기본 비교쌍별 Open Graph 이미지를 빌드 타임에 생성한다.
+ * 소셜 크롤러는 JS를 실행하지 않으므로 클라이언트 캔버스 대신 서버에서 PNG를 만든다.
+ * 생성 결과는 public/og/pairs/ 에 저장되고, 해당하지 않는 조합은 og-default.png 로 폴백한다.
+ */
+import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import sharp from 'sharp';
+import { models, defaultPairForModel } from '../src/data/models';
+import { isMacDevice, type Device } from '../src/schemas/device';
+
+const outDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public/og/pairs');
+const escapeXml = (value: string) => value.replace(/[&<>"']/g, (char) =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[char]!));
+
+function wrap(text: string, maxChars = 22, maxLines = 2): string[] {
+  const lines: string[] = [];
+  let current = '';
+  for (const word of text.split(' ')) {
+    const next = current ? `${current} ${word}` : word;
+    if (next.length > maxChars && current) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = next;
+    }
+  }
+  if (current) lines.push(current);
+  if (lines.length <= maxLines) return lines;
+  const kept = lines.slice(0, maxLines);
+  kept[maxLines - 1] = `${kept[maxLines - 1].slice(0, maxChars - 1)}…`;
+  return kept;
+}
+
+function specRows(model: Device): [string, string][] {
+  if (isMacDevice(model)) {
+    return [
+      ['CHIP', model.chip_name],
+      ['GPU CORES', `${model.soc.gpu_cores}`],
+      ['MEMORY BW', model.memory.memory_bandwidth_gbps == null ? 'UNKNOWN' : `${model.memory.memory_bandwidth_gbps} GB/s`],
+    ];
+  }
+  if (model.comparison_group === 'watch') {
+    return [
+      ['SiP', model.sip_chip],
+      ['BRIGHTNESS', `${model.max_brightness_nits} nits`],
+      ['REFRESH', `${model.ltpO_refresh_hz} Hz`],
+    ];
+  }
+  if (model.comparison_group === 'iphone' || model.comparison_group === 'ipad') {
+    return [
+      ['CHIP', model.chip_name],
+      ['RAM', `${model.ram_gb} GB`],
+      ['REFRESH', `${model.refresh_rate_hz} Hz`],
+    ];
+  }
+  return [
+    ['CHIP', model.chip_name],
+    ['CONNECTIVITY', model.connectivity ?? 'UNMEASURED'],
+    ['BATTERY', model.battery_hours == null ? 'UNMEASURED' : `${model.battery_hours} h`],
+  ];
+}
+
+function nameBlock(name: string, x: number): string {
+  return wrap(name).map((line, index) =>
+    `<text x="${x}" y="${178 + index * 58}" fill="#f2f2e9" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700">${escapeXml(line)}</text>`,
+  ).join('\n');
+}
+
+function specBlock(model: Device, x: number): string {
+  return specRows(model).map(([, value], index) =>
+    `<text x="${x}" y="${392 + index * 84}" fill="#f2f2e9" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="600">${escapeXml(value)}</text>`,
+  ).join('\n');
+}
+
+function svgFor(a: Device, b: Device): string {
+  const labels = specRows(a).map(([label], index) =>
+    `<text x="72" y="${356 + index * 84}" fill="#c9e39d" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="2">${escapeXml(label)}</text>`,
+  ).join('\n');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="0%" r="85%">
+      <stop offset="0" stop-color="#283326"/><stop offset="1" stop-color="#101310"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <text x="72" y="76" fill="#c9e39d" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" letter-spacing="4">HONESTFRUIT</text>
+  <text x="1128" y="76" text-anchor="end" fill="#a1a898" font-family="Arial, Helvetica, sans-serif" font-size="17" letter-spacing="2">OFFICIAL SPECS</text>
+  <line x1="72" y1="104" x2="1128" y2="104" stroke="#394137" stroke-width="2"/>
+  ${nameBlock(a.name, 72)}
+  ${nameBlock(b.name, 628)}
+  <text x="600" y="196" text-anchor="middle" fill="#b4bcae" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="800" letter-spacing="4">VS</text>
+  <line x1="72" y1="312" x2="1128" y2="312" stroke="#394137" stroke-width="2"/>
+  ${labels}
+  ${specBlock(a, 72)}
+  ${specBlock(b, 628)}
+  <text x="72" y="606" fill="#9aa391" font-family="Arial, Helvetica, sans-serif" font-size="17">OFFICIAL SPECS ONLY · UNMEASURED VALUES ARE NOT FILLED WITH ZERO</text>
+</svg>`;
+}
+
+// 제품 이미지 보유 목록(누락 이미지는 <img> 자체를 렌더링하지 않기 위해).
+const imageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public/images');
+const imageIds = readdirSync(imageDir)
+  .filter((name) => name.endsWith('.jpg'))
+  .map((name) => name.slice(0, -'.jpg'.length))
+  .sort();
+writeFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/data/image-ids.json'), `${JSON.stringify(imageIds, null, 2)}\n`);
+
+mkdirSync(outDir, { recursive: true });
+const pairs = new Map<string, [Device, Device]>();
+for (const model of models) {
+  const pair = defaultPairForModel(model);
+  if (pair) pairs.set(`${pair[0].id}-vs-${pair[1].id}`, pair);
+}
+
+await Promise.all([...pairs.entries()].map(async ([key, [a, b]]) => {
+  await sharp(Buffer.from(svgFor(a, b))).png({ compressionLevel: 9 }).toFile(path.join(outDir, `${key}.png`));
+}));
+
+console.log(`✓ OG 이미지 ${pairs.size}개 생성: public/og/pairs/`);

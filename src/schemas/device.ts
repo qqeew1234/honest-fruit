@@ -16,6 +16,12 @@ import { z } from 'zod';
 
 const YearMonthSchema = z.string().regex(/^\d{4}-\d{2}$/, 'YYYY-MM 형식이어야 합니다.');
 
+/** 확인되지 않은 실측값·수치의 공통 표기. */
+export const UNMEASURED_LABEL = '미측정';
+
+/** Wi-Fi 7 표기. 스키마와 판정 로직이 같은 값을 사용한다. */
+export const WIFI_7 = 'Wi-Fi 7';
+
 export const MeasurementSchema = z.discriminatedUnion('status', [
   z.object({
     status: z.literal('measured'),
@@ -53,7 +59,7 @@ export const SourceRefSchema = z.object({
  * - source_url / verified_at 으로 Apple 공식 식별 페이지 기준 검증 출처·일시를 남긴다.
  */
 export const ModelIdentifierEntrySchema = z.object({
-  identifier: z.string().regex(/^(Mac|MacBookAir|MacBookPro|Macmini|iMac|MacStudio)\d+,\d+$/, 'Mac 모델 식별자는 Apple 표기(예: Mac17,2 / MacBookAir10,1 / iMac21,1) 형식이어야 합니다.'),
+  identifier: z.string().regex(/^(?:(Mac|MacBookAir|MacBookPro|Macmini|iMac|MacStudio)\d+,\d+|MacBook Neo)$/, 'Mac 모델 식별자는 Apple 표기(예: Mac17,2 / MacBookAir10,1 / MacBook Neo) 형식이어야 합니다.'),
   /** Apple 표기 기준 구성. 예: "Two ports", "Four ports", "14-inch, M5". */
   config: z.string().min(1),
   /** 대표(primary) 식별자 여부. true 는 1개만 존재해야 한다. */
@@ -110,7 +116,8 @@ const PriceEntrySchema = z.object({
 });
 
 const PricingSchema = z.object({
-  prices: z.array(PriceEntrySchema).min(1),
+  // 공식 가격 출처를 확인하기 전에는 빈 배열을 둔다(0이나 추정가로 채우지 않는다).
+  prices: z.array(PriceEntrySchema),
 });
 
 /* ── 레드플래그 & 마케팅 대조 ───────────────────────────────────────────── */
@@ -234,7 +241,7 @@ const PortsSchema = z.object({
   has_sdxc_slot: z.boolean(),
   has_magsafe: z.boolean(),
   ethernet_spec: z.string().min(1).nullable(),
-  wifi_version: z.enum(['Wi-Fi 6', 'Wi-Fi 6E', 'Wi-Fi 7']).nullable(),
+  wifi_version: z.enum(['Wi-Fi 6', 'Wi-Fi 6E', WIFI_7]).nullable(),
   bluetooth_version: z.string().min(1).nullable(),
 });
 
@@ -322,6 +329,31 @@ export const SummaryItemSchema = z.object({
 });
 export type SummaryItem = z.infer<typeof SummaryItemSchema>;
 
+/* ── 신규 라인업(오디오·디스플레이·TV·홈·Vision·AirTag·액세서리·실리콘) ── */
+
+/**
+ * 기존 Mac/iPhone/iPad/Watch 와 구조가 다른 제품군용 공통 스펙.
+ * 확인된 공식 수치만 채우고, 불확실한 항목은 null로 남긴다.
+ */
+export const CatalogSpecSchema = z.object({
+  category_label: z.string().min(1),
+  chip: z.string().nullable(),
+  connectivity: z.string().nullable(),
+  audio: z.string().nullable(),
+  display: z.string().nullable(),
+  resolution: z.string().nullable(),
+  brightness_nits: z.number().positive().nullable(),
+  refresh_hz: z.number().positive().nullable(),
+  battery_hours: z.number().positive().nullable(),
+  weight_g: z.number().positive().nullable(),
+  memory_bandwidth_gbps: z.number().positive().nullable(),
+  ports: z.string().nullable(),
+  water_resistance: z.string().nullable(),
+  compatibility: z.string().nullable(),
+  facts: z.array(SummaryItemSchema).min(5).max(8),
+});
+export type CatalogSpec = z.infer<typeof CatalogSpecSchema>;
+
 const DeviceBaseSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   name: z.string().min(1),
@@ -330,10 +362,11 @@ const DeviceBaseSchema = z.object({
   /** 표시용 칩 이름. 예: "M5 Pro", "A20 Pro", "S11". */
   chip_name: z.string().min(1),
   /** 세대. 예: M5, A20, S11. */
-  chip_generation: z.string().regex(/^(M\d+|A\d+|S\d+)$/, 'M/A/S + 숫자 형식이어야 합니다.'),
+  chip_generation: z.string().regex(/^(M\d+|A\d+|S\d+|H\d+|C\d+[A-Z]?|N\d+|U\d+|W\d+|UNKNOWN)$/, 'M/A/S/H/C/N/U/W + 숫자 또는 UNKNOWN 형식이어야 합니다.'),
   chip_tier: z.enum(['base', 'pro', 'max', 'ultra', 'se']),
   is_binned: z.boolean(),
-  release_date: YearMonthSchema,
+  /** YYYY-MM。発売日の 1 次確認ができない場合は 'unknown'（推測で埋めない）。 */
+  release_date: z.union([YearMonthSchema, z.literal('unknown')]),
   discontinued_date: YearMonthSchema.nullable(),
   /** 같은 comparison_group 안의 직전 세대(N-1) 모델 id. */
   predecessor_id: z.string().nullable(),
@@ -391,6 +424,46 @@ export const DeviceSchema = z.discriminatedUnion('comparison_group', [
     sub_lineup: z.enum(['ultra', 'series', 'se']),
     ...WatchSpecSchema.shape,
   }),
+  DeviceBaseSchema.extend({
+    comparison_group: z.literal('airpods'),
+    sub_lineup: z.enum(['pro', 'base', 'max']),
+    ...CatalogSpecSchema.shape,
+  }),
+  DeviceBaseSchema.extend({
+    comparison_group: z.literal('display'),
+    sub_lineup: z.enum(['pro', 'studio']),
+    ...CatalogSpecSchema.shape,
+  }),
+  DeviceBaseSchema.extend({
+    comparison_group: z.literal('tv'),
+    sub_lineup: z.enum(['4k', 'hd']),
+    ...CatalogSpecSchema.shape,
+  }),
+  DeviceBaseSchema.extend({
+    comparison_group: z.literal('home'),
+    sub_lineup: z.enum(['full', 'mini']),
+    ...CatalogSpecSchema.shape,
+  }),
+  DeviceBaseSchema.extend({
+    comparison_group: z.literal('vision'),
+    sub_lineup: z.enum(['pro', 'air']),
+    ...CatalogSpecSchema.shape,
+  }),
+  DeviceBaseSchema.extend({
+    comparison_group: z.literal('airtag'),
+    sub_lineup: z.literal('base'),
+    ...CatalogSpecSchema.shape,
+  }),
+  DeviceBaseSchema.extend({
+    comparison_group: z.literal('accessories'),
+    sub_lineup: z.enum(['keyboard', 'trackpad', 'mouse']),
+    ...CatalogSpecSchema.shape,
+  }),
+  DeviceBaseSchema.extend({
+    comparison_group: z.literal('silicon'),
+    sub_lineup: z.enum(['m', 'a', 's', 'wireless']),
+    ...CatalogSpecSchema.shape,
+  }),
 ]);
 
 export type Measurement = z.infer<typeof MeasurementSchema>;
@@ -411,6 +484,10 @@ export function isMacDevice(device: Device): device is MacDevice {
     || device.comparison_group === 'imac';
 }
 
+export function isCatalogDevice(device: Device): device is Extract<Device, { category_label: string }> {
+  return 'category_label' in device;
+}
+
 export function isMeasured(metric: Measurement): metric is Extract<Measurement, { status: 'measured' }> {
   return metric.status === 'measured';
 }
@@ -418,5 +495,5 @@ export function isMeasured(metric: Measurement): metric is Extract<Measurement, 
 export function formatMetric(metric: Measurement, locale = 'ko-KR'): string {
   if (metric.status === 'measured') return `${metric.value.toLocaleString(locale)} ${metric.unit}`;
   if (metric.status === 'not_applicable') return '해당 없음';
-  return '미측정';
+  return UNMEASURED_LABEL;
 }

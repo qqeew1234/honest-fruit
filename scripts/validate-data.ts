@@ -13,6 +13,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { models, modelsById, COMPARISON_GROUPS } from '../src/data/models';
+import { CHECKED_AT } from '../src/data/constants';
 import { DeviceSchema, isMacDevice } from '../src/schemas/device';
 
 type Snapshot = {
@@ -24,7 +25,9 @@ const snapshot = JSON.parse(
   readFileSync(new URL('../src/data/apple-model-identifiers.json', import.meta.url), 'utf8'),
 ) as Snapshot;
 
-const ID_FORMAT = /^(Mac|MacBookAir|MacBookPro|Macmini|iMac|MacStudio)\d+,\d+$/;
+// Apple은 A18 Pro 기반 MacBook Neo의 숫자 식별자를 공개하지 않아 이름 그대로 사용한다.
+const ID_FORMAT = /^(?:(Mac|MacBookAir|MacBookPro|Macmini|iMac|MacStudio)\d+,\d+|MacBook Neo)$/;
+const NEUTRAL_MAC_IDS = new Set(['MacBook Neo']);
 
 const monthIndex = (value: string) => {
   const [year, month] = value.split('-').map(Number);
@@ -37,6 +40,10 @@ const parseGeneration = (value: string) => {
 
 const problems: string[] = [];
 const warnings: string[] = [];
+
+if (snapshot.verified_at !== CHECKED_AT) {
+  warnings.push(`식별자 스냅샷 기준일(${snapshot.verified_at})이 데이터 기준일(${CHECKED_AT})과 다릅니다. npm run update:identifiers 확인 필요`);
+}
 interface IdIssue {
   model: string;
   current: string;
@@ -73,7 +80,7 @@ for (const model of models) {
     }
   }
 
-  if (model.discontinued_date && monthIndex(model.discontinued_date) < monthIndex(model.release_date)) {
+  if (model.discontinued_date && model.release_date !== 'unknown' && monthIndex(model.discontinued_date) < monthIndex(model.release_date)) {
     problems.push(`${model.id}: 단종일(${model.discontinued_date})이 출시일(${model.release_date})보다 빠릅니다.`);
   }
 
@@ -117,6 +124,7 @@ for (const model of models) {
   }
 
   // 공식 스냅샷 대조
+  if (NEUTRAL_MAC_IDS.has(mid)) continue; // 공식 숫자 식별자 미공개 모델은 스냅샷 대조 제외
   if (!base) {
     idIssues.push({ model: model.id, current: mid, expected: '(스냅샷 없음)', source: '-', reason: '미검증(스냅샷에 모델 없음)' });
     continue;
@@ -157,6 +165,10 @@ for (const model of models) {
 const now = new Date();
 const currentMonth = now.getUTCFullYear() * 12 + now.getUTCMonth();
 for (const model of models) {
+  if (!model.discontinued_date && model.release_date === 'unknown') {
+    warnings.push(`${model.id}: 출시일·단종일 모두 미확인 — 현행 여부 확인 필요`);
+    continue;
+  }
   if (!model.discontinued_date && currentMonth - monthIndex(model.release_date) > 24) {
     warnings.push(`${model.id}: 출시 ${model.release_date}, 단종일 미확인(2년 초과) — 현행 여부 확인 필요`);
   }

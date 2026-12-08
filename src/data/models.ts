@@ -1,7 +1,8 @@
-import { DeviceSchema, type ComparisonGroup, type Device, type Measurement } from '../schemas/device';
+import { DeviceSchema, type ComparisonGroup, type Device, type Measurement, type SummaryItem } from '../schemas/device';
+import { CHECKED_AT } from './constants';
+import { catalogModels } from './catalog';
 import { summaries } from './summaries';
 
-const CHECKED_AT = '2026-12-04';
 const APPLE = 'Apple 기술 사양';
 
 const measured = (value: number, unit: string, sourceName: string, sourceUrl: string): Measurement => ({
@@ -120,6 +121,12 @@ const URL = {
   newsM3: 'https://www.apple.com/newsroom/2023/10/apple-unveils-m3-m3-pro-and-m3-max-the-most-advanced-chips-for-a-personal-computer/',
   newsImacM3: 'https://www.apple.com/newsroom/2023/10/apple-supercharges-24-inch-imac-with-new-m3-chip/',
   newsMbaM3: 'https://www.apple.com/newsroom/2024/03/apple-unveils-the-new-13-and-15-inch-macbook-air-with-the-powerful-m3-chip/',
+  // 신규: MacBook Neo · iPhone Air
+  macbookNeoSpecs: 'https://www.apple.com/macbook-neo/specs/',
+  macbookNeoBuy: 'https://www.apple.com/shop/buy-mac/macbook-neo',
+  newsMacbookNeo: 'https://www.apple.com/newsroom/2026/03/say-hello-to-macbook-neo/',
+  iphoneAirSpecs: 'https://www.apple.com/iphone-air/specs/',
+  iphoneAirBuy: 'https://www.apple.com/shop/buy-iphone/iphone-air',
 } as const;
 
 const source = (label: string, url: string) => ({ label, url, checked_at: CHECKED_AT });
@@ -326,6 +333,70 @@ const tbCutFlag = (detail: string, url: string) => ({
 });
 
 const sourceModels: Device[] = [
+  // ── MacBook Neo · A18 Pro ─────────────────────────────────────────────
+  {
+    id: 'mb-neo-a18-pro',
+    name: 'MacBook Neo',
+    comparison_group: 'macbook',
+    sub_lineup: 'neo',
+    chip_name: 'A18 Pro',
+    chip_generation: 'A18',
+    chip_tier: 'base',
+    // Apple은 A18 Pro 기반 Mac의 숫자 식별자를 공개하지 않는다.
+    model_identifier: 'MacBook Neo',
+    model_identifiers: [{ identifier: 'MacBook Neo', config: '13-inch, A18 Pro', primary: true, source_url: URL.macbookNeoSpecs, verified_at: CHECKED_AT }],
+    is_binned: false,
+    release_date: '2026-03',
+    discontinued_date: null,
+    predecessor_id: null,
+    sources: [
+      source('Apple MacBook Neo Tech Specs', URL.macbookNeoSpecs),
+      source('Apple MacBook Neo Buy', URL.macbookNeoBuy),
+      source('Apple Newsroom MacBook Neo', URL.newsMacbookNeo),
+    ],
+    benchmarks: bench(),
+    soc: {
+      process_node_nm: null,
+      process_node_label: null,
+      transistor_count_billion: null,
+      ...cpu('2 performance + 4 efficiency', 6, null, 2, 4, null),
+      gpu_cores: 5,
+      hardware_ray_tracing: true,
+      dynamic_caching: null,
+      npu_cores: 16,
+      npu_tops: null,
+      video_encode_engines: 1,
+      prores_engines: 1,
+      av1_hardware_decode: true,
+    },
+    memory: {
+      memory_type: null,
+      memory_bandwidth_gbps: 60,
+      base_ram_gb: 8,
+      max_ram_gb: 8,
+      available_ram_options_gb: [8],
+      max_wired_vram_pct: null,
+    },
+    storage: storage(256, 512, null),
+    thermals: thermal(false, null),
+    screen_size_inch: 13,
+    display: {
+      panel_type: 'IPS LCD', resolution_px: '2408x1506', ppi: 219, refresh_rate_hz: 60,
+      sdr_max_nits: 500, hdr_peak_nits: null, has_pwm_flicker: null, pwm_frequency_hz: null,
+      nano_texture_option: { available: false, add_price_usd: null },
+    },
+    ports: {
+      max_external_displays: 1, clamshell_required_for_max_displays: null,
+      thunderbolt_version: null, thunderbolt_port_count: 0, hdmi_version: null,
+      has_sdxc_slot: false, has_magsafe: false, ethernet_spec: null,
+      wifi_version: 'Wi-Fi 6E', bluetooth_version: '6',
+    },
+    battery: laptopBattery(36.5, 20, true, URL.macbookNeoSpecs),
+    pricing: { prices: [usLaunch(699, URL.macbookNeoBuy)] },
+    red_flags: [],
+    marketing_debunks: [],
+  },
+
   // ── MacBook Pro 14 · M5 ───────────────────────────────────────────────
   {
     id: 'mbp-14-m5',
@@ -1580,6 +1651,42 @@ const sourceModels: Device[] = [
   },
 
   // ══ iPhone ═══════════════════════════════════════════════════════════
+  // ── iPhone Air ───────────────────────────────────────────────────────
+  {
+    id: 'iphone-air',
+    name: 'iPhone Air',
+    comparison_group: 'iphone',
+    sub_lineup: 'air',
+    chip_name: 'A19 Pro',
+    chip_generation: 'A19',
+    chip_tier: 'pro',
+    model_identifier: 'iPhone Air',
+    is_binned: true,
+    release_date: '2025-09',
+    discontinued_date: null,
+    predecessor_id: 'iphone-16',
+    sources: [
+      source('Apple iPhone Air Tech Specs', URL.iphoneAirSpecs),
+      source('Apple iPhone Air Buy', URL.iphoneAirBuy),
+    ],
+    benchmarks: bench(),
+    screen_size_inch: 6.5,
+    ram_gb: 12,
+    usb_c_speed: 'USB 2.0 (480Mbps)',
+    refresh_rate_hz: 120,
+    telephoto: { available: true, optical_zoom_x: 2 },
+    prores_recording: '공식 기술 사양에 별도 ProRes 항목 없음',
+    battery_capacity_mah: pending('mAh', REASON_MAH),
+    real_battery_hours: pending('hours', REASON_BATTERY),
+    modem: 'Apple C1X',
+    pricing: { prices: [usLaunch(1099, URL.iphoneAirBuy)] },
+    red_flags: [
+      { code: 'USB2_SPEED', severity: 'medium', label: 'USB 2.0 전송 속도', detail: 'iPhone Air는 USB-C 커넥터를 쓰지만 전송 속도는 USB 2(480Mbps)입니다.', source_url: URL.iphoneAirSpecs },
+      { code: 'BINNED_CHIP', severity: 'medium', label: '5코어 GPU 구성', detail: 'A19 Pro를 사용하지만 iPhone 17 Pro의 6코어 GPU와 달리 5코어 GPU입니다.', source_url: URL.iphoneAirSpecs },
+    ],
+    marketing_debunks: [],
+  },
+
   // ── iPhone 17 Pro ─────────────────────────────────────────────────────
   {
     id: 'iphone-17-pro',
@@ -4519,12 +4626,16 @@ const sourceModels: Device[] = [
     red_flags: [],
     marketing_debunks: [],
   },
+  ...catalogModels,
 ];
 
-export const models = sourceModels.map((model) => DeviceSchema.parse({ ...model, summary: summaries[model.id] ?? [] }));
+export const models = sourceModels.map((model) => DeviceSchema.parse({
+  ...model,
+  summary: summaries[model.id] ?? (('facts' in model) ? (model as { facts?: SummaryItem[] }).facts ?? [] : []),
+}));
 export const modelsById = new Map(models.map((model) => [model.id, model]));
 
-export const COMPARISON_GROUPS = ['macbook', 'mac-mini', 'mac-studio', 'imac', 'iphone', 'ipad', 'watch'] as const;
+export const COMPARISON_GROUPS = ['macbook', 'mac-mini', 'mac-studio', 'imac', 'iphone', 'ipad', 'watch', 'airpods', 'display', 'tv', 'home', 'vision', 'airtag', 'accessories', 'silicon'] as const;
 
 export const GROUP_LABEL: Record<ComparisonGroup, string> = {
   macbook: 'MacBook',
@@ -4534,35 +4645,92 @@ export const GROUP_LABEL: Record<ComparisonGroup, string> = {
   iphone: 'iPhone',
   ipad: 'iPad',
   watch: 'Watch',
+  airpods: 'AirPods',
+  display: 'Display',
+  tv: 'TV',
+  home: 'Home',
+  vision: 'Vision',
+  airtag: 'AirTag',
+  accessories: '액세서리',
+  silicon: 'Silicon',
 };
 
 export const SUB_LINEUP_LABEL: Record<string, string> = {
   pro: 'Pro',
   air: 'Air',
   neo: 'Neo',
-  mini: 'Mac mini',
+  mini: 'Mini',
   studio: 'Studio',
+  max: 'Max',
   imac: 'iMac',
   base: '기본형',
   e: 'e',
   ultra: 'Ultra',
   series: 'Series',
   se: 'SE',
+  full: 'HomePod',
+  '4k': '4K',
+  hd: 'HD',
+  keyboard: '키보드',
+  trackpad: '트랙패드',
+  mouse: '마우스',
+  wireless: '무선',
+  m: 'Mac',
+  a: 'Apple Silicon',
+  s: 'Watch SiP',
+  // Display uses pro/studio; AirPods uses pro/base/max; Vision uses pro/air.
 };
+
+/** 그룹별로 같은 sub_lineup 키가 다른 제품을 뜻할 때 표시명을 보정한다. */
+export function subLineupLabel(group: ComparisonGroup, sub: string): string {
+  if (group === 'mac-mini' && sub === 'mini') return 'Mac mini';
+  if (group === 'mac-studio' && sub === 'studio') return 'Mac Studio';
+  if (group === 'home' && sub === 'mini') return 'HomePod mini';
+  if (group === 'home' && sub === 'full') return 'HomePod';
+  if (group === 'display' && sub === 'studio') return 'Studio Display';
+  if (group === 'display' && sub === 'pro') return 'Pro Display';
+  if (group === 'accessories' && sub === 'keyboard') return '키보드';
+  if (group === 'accessories' && sub === 'trackpad') return '트랙패드';
+  if (group === 'accessories' && sub === 'mouse') return '마우스';
+  return SUB_LINEUP_LABEL[sub] ?? sub;
+}
 
 export function modelsInGroup(group: ComparisonGroup): Device[] {
   return models.filter((model) => model.comparison_group === group);
 }
 
-/** 그룹별 기본 비교쌍(최신 주력 모델 → 동일 sub_lineup N-1). */
+/** 동률일 때 우선할 라인업·등급. 숫자가 작을수록 주력. */
+const SUB_LINEUP_PRIORITY: Record<string, number> = {
+  pro: 0, ultra: 0, air: 1, series: 1, studio: 1, imac: 1,
+  mini: 2, base: 3, neo: 3, e: 4, se: 4,
+};
+const CHIP_TIER_PRIORITY: Record<string, number> = { pro: 0, max: 1, ultra: 2, base: 3, se: 4 };
+/** A/M/S 계열이 다면 세대 숫자를 서로 비교하지 않는다(A18 vs M5). */
+const generationOf = (model: Device) => {
+  const match = /^([MAS])(\d+)$/.exec(model.chip_generation);
+  return match ? { family: match[1], number: Number(match[2]) } : null;
+};
+
+/** 모델 하나의 기본 비교쌍(모델 → N-1). */
+export function defaultPairForModel(model: Device): [Device, Device] | undefined {
+  const predecessor = matchPredecessor(model);
+  if (predecessor) return [model, predecessor];
+  const other = modelsInGroup(model.comparison_group).find((m) => m.id !== model.id);
+  return other ? [model, other] : undefined;
+}
+
+/** 그룹별 기본 비교쌍(최신 출시 모델 → 동일 라인업 N-1). */
 export function defaultPairForGroup(group: ComparisonGroup): [Device, Device] | undefined {
-  const candidates = modelsInGroup(group);
-  const latest = candidates.find((m) => m.discontinued_date === null) ?? candidates[0];
-  if (!latest) return undefined;
-  const predecessor = matchPredecessor(latest);
-  if (predecessor) return [latest, predecessor];
-  const other = candidates.find((m) => m.id !== latest.id);
-  return other ? [latest, other] : undefined;
+  const latest = [...modelsInGroup(group)].sort((a, b) =>
+    b.release_date.localeCompare(a.release_date)
+    || ((generationOf(b)?.family === generationOf(a)?.family)
+      ? (generationOf(b)?.number ?? 0) - (generationOf(a)?.number ?? 0)
+      : 0)
+    || (SUB_LINEUP_PRIORITY[a.sub_lineup] ?? 9) - (SUB_LINEUP_PRIORITY[b.sub_lineup] ?? 9)
+    || (CHIP_TIER_PRIORITY[a.chip_tier] ?? 9) - (CHIP_TIER_PRIORITY[b.chip_tier] ?? 9)
+    || a.id.localeCompare(b.id),
+  )[0];
+  return latest ? defaultPairForModel(latest) : undefined;
 }
 
 export function matchPredecessor(model: Device): Device | undefined {

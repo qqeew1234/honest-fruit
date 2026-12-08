@@ -1,7 +1,5 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import tailwindcss from '@tailwindcss/vite';
-
 import cloudflare from '@astrojs/cloudflare';
 
 /** 기본 프로덕션 도메인. PUBLIC_SITE_URL 미설정 시 사용한다. */
@@ -40,7 +38,4 @@ export default defineConfig({
   site,
   output: 'server',
   adapter: cloudflare({ imageService: 'passthrough' }),
-  vite: {
-    plugins: [tailwindcss()]
-  }
 });

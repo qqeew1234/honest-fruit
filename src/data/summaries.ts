@@ -2,6 +2,16 @@ import type { SummaryItem } from '../schemas/device';
 
 /** 모델별 핵심 요약(공식 사양 사실만). */
 export const summaries: Record<string, SummaryItem[]> = {
+  "mb-neo-a18-pro": [
+    { label: "칩", value: "A18 Pro · 2 performance + 4 efficiency" },
+    { label: "GPU", value: "5코어" },
+    { label: "메모리 대역폭", value: "60GB/s" },
+    { label: "RAM", value: "8GB" },
+    { label: "SSD", value: "256GB / 512GB" },
+    { label: "디스플레이", value: "IPS LCD 60Hz · 500nits" },
+    { label: "배터리", value: "36.5Wh" },
+    { label: "포트", value: "USB 3 ×1 · USB 2 ×1" },
+  ],
   "mbp-14-m5": [
     { label: "칩", value: "M5 · 4 super + 6 efficiency" },
     { label: "GPU", value: "10코어" },
@@ -181,6 +191,15 @@ export const summaries: Record<string, SummaryItem[]> = {
     { label: "디스플레이", value: "IPS LCD 60Hz" },
     { label: "배터리", value: "데스크톱" },
     { label: "Thunderbolt", value: "TB4 ×2" },
+  ],
+  "iphone-air": [
+    { label: "칩셋·모뎀", value: "A19 Pro (5코어 GPU) · Apple C1X" },
+    { label: "카메라", value: "48MP 퓨전 · 2x 망원(optical-quality)" },
+    { label: "RAM", value: "12GB" },
+    { label: "디스플레이", value: '6.5" OLED 120Hz' },
+    { label: "USB-C", value: "USB 2.0 (480Mbps)" },
+    { label: "배터리", value: "동영상 재생 최대 27시간" },
+    { label: "무게", value: "165g" },
   ],
   "iphone-17-pro": [
     { label: "칩셋·모뎀", value: "A19 Pro · Qualcomm Snapdragon X80" },
