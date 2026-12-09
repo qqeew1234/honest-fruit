@@ -318,6 +318,7 @@ test('실측 벤치마크: 동일 스위트 출처에서 채운 모델만 measur
   const mini = modelsById.get('mac-mini-m4')!;
   assert.equal(mini.benchmarks.geekbench6_single.status, 'measured');
   if (mini.benchmarks.geekbench6_single.status === 'measured') assert.equal(mini.benchmarks.geekbench6_single.value, 3838);
+  if (mini.benchmarks.geekbench6_metal.status === 'measured') assert.equal(mini.benchmarks.geekbench6_metal.value, 57948);
 });
 
 test('데이터 무결성: 모든 모델이 고유 id와 5~8개 요약을 가진다', () => {
