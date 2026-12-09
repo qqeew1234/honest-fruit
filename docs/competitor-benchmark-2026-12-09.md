@@ -202,6 +202,12 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - iPhone 17 Pro 전용 리뷰(1140998, 유닛 A19 Pro 6코어 GPU·12GB, 2025-10-19)에서 Geekbench 6.7 싱글 3,803·멀티 10,097을 iphone-17-pro에 기록
 - Apple M5 프로세서 페이지의 iPad Pro 11 2025 행은 10코어 CPU·16GB 구성(Geekbench 6.7.1 싱글 4,128·멀티 16,544)만 있어, 기본 9코어·12GB 항목(ipad-pro-11-m5)에는 기록하지 않고 미측정 유지로 테스트에 명시
 
+### 후속 조치 21 — iPhone 17e·16 시리즈 실측 (같은 날)
+
+- Notebookcheck Apple A19 프로세서 페이지의 기기 행에서 iPhone 17e Geekbench 6.7.1 싱글 3,538·멀티 9,036을 기록 (A19 4코어 GPU·8GB 행, 데이터 항목과 일치)
+- Apple A18 프로세서 페이지의 기기 행에서 iPhone 16(3,377/8,362)·16 Plus(3,149/7,663)·16e(3,338/8,044)를 기록. 요약 통계(min/median/max)와 행 값이 정확히 대조됨. 측정일은 페이지에 없어 생략하고 유닛 구성을 test_config에 명시
+- GSMArena 탭 2개 모두 Turnstile(`blocked: true`)로 여전히 직접 비교 불가. 사용자가 탭에서 체크를 풀면 스펙 페이지 1:1 대조를 이어 진행
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |

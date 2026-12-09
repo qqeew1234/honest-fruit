@@ -227,6 +227,18 @@ test('실측 벤치마크: 동일 스위트 출처에서 채운 모델만 measur
   if (iphone17pro.benchmarks.geekbench6_multi.status === 'measured') assert.equal(iphone17pro.benchmarks.geekbench6_multi.value, 10097);
   // iPad Pro 11 M5는 10코어·16GB 행만 확인돼 기본 9코어·12GB 항목은 미측정 유지.
   assert.equal(modelsById.get('ipad-pro-11-m5')!.benchmarks.geekbench6_single.status, 'unmeasured');
+  const iphone17e = modelsById.get('iphone-17e')!;
+  assert.equal(iphone17e.benchmarks.geekbench6_single.status, 'measured');
+  if (iphone17e.benchmarks.geekbench6_single.status === 'measured') assert.equal(iphone17e.benchmarks.geekbench6_single.value, 3538);
+  const iphone16 = modelsById.get('iphone-16')!;
+  assert.equal(iphone16.benchmarks.geekbench6_multi.status, 'measured');
+  if (iphone16.benchmarks.geekbench6_multi.status === 'measured') assert.equal(iphone16.benchmarks.geekbench6_multi.value, 8362);
+  const iphone16plus = modelsById.get('iphone-16-plus')!;
+  assert.equal(iphone16plus.benchmarks.geekbench6_single.status, 'measured');
+  if (iphone16plus.benchmarks.geekbench6_single.status === 'measured') assert.equal(iphone16plus.benchmarks.geekbench6_single.value, 3149);
+  const iphone16e = modelsById.get('iphone-16e')!;
+  assert.equal(iphone16e.benchmarks.geekbench6_multi.status, 'measured');
+  if (iphone16e.benchmarks.geekbench6_multi.status === 'measured') assert.equal(iphone16e.benchmarks.geekbench6_multi.value, 8044);
   const iphoneAir = modelsById.get('iphone-air')!;
   assert.equal(iphoneAir.benchmarks.geekbench6_single.status, 'measured');
   if (iphoneAir.benchmarks.geekbench6_single.status === 'measured') assert.equal(iphoneAir.benchmarks.geekbench6_single.value, 3785);
