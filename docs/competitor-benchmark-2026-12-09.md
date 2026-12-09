@@ -300,6 +300,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - Notebookcheck Apple M4(9코어) 프로세서 페이지의 Geekbench 6.7.1 기기 행에서 iPad Pro 11 2024 싱글 3,662·멀티 13,350을 기록 (9코어 CPU·10코어 GPU·8GB, 기본 항목과 일치)
 - iPad Pro 11 2024 리뷰(842302)의 차트에는 M1/M2 행이 없음
 
+### 후속 조치 40 — 남은 Mac/iPad 행 부재 확인 (같은 날)
+
+- Apple M3 프로세서 페이지에 iMac 행이 없고, MacBook Pro 16 M5 Pro(1245523)·M4 Max(929593) 리뷰 차트에 M2 Pro/Max 행이 없으며, Mac Studio M1 Max 리뷰(628537) 차트에 Mac mini M1 행이 없어 보류
+- iPad Pro 13 2024 리뷰(863481) 차트 행(3,715/14,690)은 스펙 표기가 없는 10코어 유닛 행이라 기본 9코어 항목에는 기록하지 않음. iPad Air 13 M4 리뷰 차트에 iPad Pro 행이 없고, Mac mini M5 Pro 전용 리뷰도 찾지 못함
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
