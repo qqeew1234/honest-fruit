@@ -417,6 +417,10 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 
 - iPad Pro 13 (2025, M5)의 Notebookcheck 전용 리뷰는 찾지 못했고 리뷰 컬렉션 페이지만 확인됨. iPad Pro 11 M5 리뷰(1143628)는 10코어 유닛이라 기본 항목 보류 유지
 
+### 후속 조치 65 — Mac mini M5 Pro 리뷰 부재 재확인 (같은 날)
+
+- Google 검색 스냅샷 전수 확인에서도 Mac mini M5 Pro 전용 Notebookcheck 리뷰는 나타나지 않고 Mac mini 2026(M6) 리뷰만 확인됨
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
