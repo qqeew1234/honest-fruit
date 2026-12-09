@@ -315,6 +315,10 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - iPhone 16e 리뷰(1009234) 차트에 iPhone SE·12·13 행이 없고, MacBook Pro 14 M3 Pro 리뷰(779538) 차트에 MacBook Pro 13 행이 없으며, iPad 11 (2025) 리뷰(1006011) 차트에 iPad 10세대 행이 없어 보류
 - Mac Studio M2 Max 전용 리뷰는 찾지 못함. 남은 미측정 모델은 대부분 6.7 이전 버전 데이터나 최대 구성 행만 존재하는 경우임
 
+### 후속 조치 43 — MacBook Pro 16 M3 Pro 리뷰·Mac mini M5 Pro 리뷰 부재 확인 (같은 날)
+
+- MacBook Pro 16 M3 Pro 전용 리뷰와 Mac mini M5 Pro 전용 리뷰를 DuckDuckGo·Google 검색에서 찾지 못해, M2 Pro/Max 행과 Mac mini M5 Pro 실측은 보류
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
