@@ -6,7 +6,7 @@ import {
   type ShareRow,
 } from '../src/lib/compare';
 import { buildVerdict, buildWorkloadNotes, type WorkloadFacts } from '../src/lib/verdict';
-import { defaultPairForGroup, models, modelsById } from '../src/data/models';
+import { defaultPairForGroup, defaultPairForModel, matchPredecessor, models, modelsById } from '../src/data/models';
 import { CHECKED_AT } from '../src/data/constants';
 import type { Device } from '../src/schemas/device';
 
@@ -55,21 +55,23 @@ const fakeDevice = (
   },
 }) as unknown as Device;
 
-test('pickPrice: KR 현재가가 최우선', () => {
+test('pickPrice: USD만 사용하며 USD 현재가를 최우선으로 한다', () => {
   const device = fakeDevice([
-    { region: 'US', currency: 'USD', price_type: 'current_msrp' },
-    { region: 'KR', currency: 'KRW', price_type: 'edu_msrp' },
-    { region: 'KR', currency: 'KRW', price_type: 'launch_msrp' },
+    { region: 'US', currency: 'USD', price_type: 'launch_msrp' },
     { region: 'KR', currency: 'KRW', price_type: 'current_msrp' },
+    { region: 'US', currency: 'USD', price_type: 'edu_msrp' },
+    { region: 'US', currency: 'USD', price_type: 'current_msrp' },
   ]);
   assert.equal(pickPrice(device)?.price_type, 'current_msrp');
-  assert.equal(pickPrice(device)?.region, 'KR');
+  assert.equal(pickPrice(device)?.currency, 'USD');
+  // USD 엔트리가 아예 없으면 KRW 가격으로 대체하지 않는다.
+  assert.equal(pickPrice(fakeDevice([{ region: 'KR', currency: 'KRW', price_type: 'current_msrp' }])), undefined);
 });
 
 test('makePriceRow: 지역·가격 종류가 다르면 비교하지 않는다', () => {
-  const current = fakeDevice([{ region: 'KR', currency: 'KRW', price_type: 'current_msrp' }]);
-  const launch = fakeDevice([{ region: 'KR', currency: 'KRW', price_type: 'launch_msrp' }]);
-  const same = fakeDevice([{ region: 'KR', currency: 'KRW', price_type: 'current_msrp' }]);
+  const current = fakeDevice([{ region: 'US', currency: 'USD', price_type: 'current_msrp' }]);
+  const launch = fakeDevice([{ region: 'US', currency: 'USD', price_type: 'launch_msrp' }]);
+  const same = fakeDevice([{ region: 'US', currency: 'USD', price_type: 'current_msrp' }]);
   assert.equal(makePriceRow(current, launch), null);
   assert.match(priceCompareIssue(current, launch) ?? '', /가격 기준이 서로 달라/);
   assert.ok(makePriceRow(current, same));
@@ -131,6 +133,17 @@ test('defaultPairForGroup: 실제 최신 모델을 기본쌍으로 고른다', (
     assert.ok(pair && modelsById.has(pair[0].id) && modelsById.has(pair[1].id));
     assert.notEqual(pair?.[0].id, pair?.[1].id);
   }
+});
+
+test('기본쌍: 같은 슬롯의 다음 세대와 비교하고, 슬롯이 없으면 임의 쌍을 만들지 않는다', () => {
+  // 최초 세대 모델은 같은 슬롯의 다음 세대와 비교한다(이전에는 그룹 첫 모델과 임의로 비교됐다).
+  assert.equal(defaultPairForModel(modelsById.get('iphone-12')!)?.[1].id, 'iphone-13');
+  assert.equal(defaultPairForModel(modelsById.get('watch-series-7')!)?.[1].id, 'watch-series-8');
+  // 반대편 슬롯이 dataset에 없는 모델은 기본쌍이 없다(홈 링크·사이트맵에서 제외된다).
+  assert.equal(defaultPairForModel(modelsById.get('mb-neo-a18-pro')!), undefined);
+  assert.equal(defaultPairForModel(modelsById.get('magic-trackpad')!), undefined);
+  // 직전 세대 탐색은 칩 계열이 달라지면 숫자가 맞아도 매칭하지 않는다(A18 → M17 없음).
+  assert.equal(matchPredecessor(modelsById.get('mb-neo-a18-pro')!), undefined);
 });
 
 test('데이터 무결성: 모든 모델이 고유 id와 5~8개 요약을 가진다', () => {

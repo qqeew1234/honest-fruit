@@ -40,11 +40,15 @@ function spec(categoryLabel: string, rows: [string, string][], fields: Partial<C
 type CatalogGroup = Extract<Device['comparison_group'],
   'airpods' | 'display' | 'tv' | 'home' | 'vision' | 'airtag' | 'accessories' | 'silicon'>;
 
-function device(
+/** 그룹별 Device 타입과 그 서브라인업 리터럴. 호출부가 잘못된 서브라인업을 넘기면 컴파일 오류가 된다. */
+type CatalogDeviceFor<G extends CatalogGroup> = Extract<Device, { comparison_group: G }>;
+type CatalogSubFor<G extends CatalogGroup> = CatalogDeviceFor<G>['sub_lineup'];
+
+function device<G extends CatalogGroup>(
   id: string,
   name: string,
-  comparisonGroup: CatalogGroup,
-  subLineup: string,
+  comparisonGroup: G,
+  subLineup: CatalogSubFor<G>,
   chipName: string,
   chipGeneration: string,
   releaseDate: string,
@@ -56,7 +60,7 @@ function device(
     prices?: Device['pricing']['prices'];
     sources?: Device['sources'];
   } = {},
-): Device {
+): CatalogDeviceFor<G> {
   return {
     id, name, comparison_group: comparisonGroup, sub_lineup: subLineup,
     chip_name: chipName, chip_generation: chipGeneration, chip_tier: options.chipTier ?? 'base',
@@ -65,7 +69,7 @@ function device(
     sources: options.sources ?? [source(`${name} - Apple Technical Specifications`, sourceUrl)],
     benchmarks: bench(), pricing: { prices: options.prices ?? [] }, red_flags: [], marketing_debunks: [],
     ...catalogSpec,
-  } as unknown as Device;
+  } as CatalogDeviceFor<G>; // 분산 유니언 생성은 런타임에서 DeviceSchema.parse로 최종 검증된다(models.ts).
 }
 
 export const catalogModels: Device[] = [];
@@ -74,7 +78,7 @@ export const catalogModels: Device[] = [];
 const AIRPODS_COMPARE = 'https://www.apple.com/airpods/compare/';
 
 function addAirPods(
-  id: string, name: string, subLineup: string, chipName: string, chipGeneration: string, releaseDate: string,
+  id: string, name: string, subLineup: CatalogSubFor<'airpods'>, chipName: string, chipGeneration: string, releaseDate: string,
   predecessorId: string | null, sourceUrl: string, rows: [string, string][], fields: Partial<CatalogSpec> = {},
   chipTier: Device['chip_tier'] = 'base', priceUsd?: number,
 ) {
@@ -236,7 +240,7 @@ if (airTag2) { airTag2.chip_name = '칩명 미공개'; airTag2.chip_generation =
 
 /* ── 액세서리 ────────────────────────────────────────────────────────────── */
 function addAccessory(
-  id: string, name: string, subLineup: string, priceUsd: number, productUrl: string, rows: [string, string][], fields: Partial<CatalogSpec> = {}, releaseDate = 'unknown',
+  id: string, name: string, subLineup: CatalogSubFor<'accessories'>, priceUsd: number, productUrl: string, rows: [string, string][], fields: Partial<CatalogSpec> = {}, releaseDate = 'unknown',
 ) {
   catalogModels.push(device(id, name, 'accessories', subLineup, '해당 없음', 'UNKNOWN', releaseDate, productUrl, spec('액세서리', rows, fields), { prices: [price(priceUsd, productUrl)] }));
 }
@@ -267,7 +271,7 @@ addAccessory('magic-mouse', 'Magic Mouse (USB-C)', 'mouse', 79, `${SHOP}/product
 const SILICON_URL = 'https://www.apple.com/mac/';
 function addSilicon(
   id: string, name: string, chipGeneration: string, releaseDate: string, predecessorId: string | null,
-  rows: [string, string][], fields: Partial<CatalogSpec> = {}, chipTier: Device['chip_tier'] = 'base', subLineup = 'm',
+  rows: [string, string][], fields: Partial<CatalogSpec> = {}, chipTier: Device['chip_tier'] = 'base', subLineup: CatalogSubFor<'silicon'> = 'm',
 ) {
   catalogModels.push(device(id, name, 'silicon', subLineup, name, chipGeneration, releaseDate, SILICON_URL,
     spec('Apple Silicon', rows, fields), { predecessorId, chipTier }));

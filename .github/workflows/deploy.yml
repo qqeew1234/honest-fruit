@@ -27,6 +27,8 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
       - name: Validate Astro and TypeScript
         run: npm run check
       - name: Validate device dataset
@@ -35,7 +37,9 @@ jobs:
         run: npm test
       - name: Build for Cloudflare Workers
         env:
-          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+          # 변수 미설정 환경(포크 PR)에서도 엄격 모드 빌드가 실패하지 않도록 기본 도메인으로 폴백한다.
+          # 실제 배포(main)는 저장소 변수 PUBLIC_SITE_URL을 그대로 사용한다.
+          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL || 'https://honestfruit.yunyun.page' }}
           SITE_URL_STRICT: '1'
         run: npm run build
       - name: Deploy production Worker

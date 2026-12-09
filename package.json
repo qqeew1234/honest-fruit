@@ -13,6 +13,7 @@
     "validate:data": "tsx scripts/validate-data.ts",
     "test": "tsx --test tests/*.test.ts",
     "generate:og": "tsx scripts/generate-og.ts",
+    "fetch:images": "node scripts/fetch-images.mjs",
     "update:identifiers": "tsx scripts/update-identifier-snapshot.ts",
     "preview": "astro preview",
     "astro": "astro",

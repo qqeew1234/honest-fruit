@@ -1,4 +1,4 @@
-import { DeviceSchema, type ComparisonGroup, type Device, type Measurement, type SummaryItem } from '../schemas/device';
+import { DeviceSchema, isMacDevice, type ComparisonGroup, type Device, type Measurement, type SummaryItem } from '../schemas/device';
 import { CHECKED_AT } from './constants';
 import { catalogModels } from './catalog';
 import { summaries } from './summaries';
@@ -4705,23 +4705,55 @@ const SUB_LINEUP_PRIORITY: Record<string, number> = {
   mini: 2, base: 3, neo: 3, e: 4, se: 4,
 };
 const CHIP_TIER_PRIORITY: Record<string, number> = { pro: 0, max: 1, ultra: 2, base: 3, se: 4 };
-/** A/M/S 계열이 다면 세대 숫자를 서로 비교하지 않는다(A18 vs M5). */
+/** 칩 세대 파싱. 계열(A/M/S/H…)이 다르면 세대 숫자를 서로 비교하지 않는다(A18 vs M5). */
 const generationOf = (model: Device) => {
-  const match = /^([MAS])(\d+)$/.exec(model.chip_generation);
+  const match = /^([A-Z]+)(\d+)$/.exec(model.chip_generation);
   return match ? { family: match[1], number: Number(match[2]) } : null;
 };
 
-/** 모델 하나의 기본 비교쌍(모델 → N-1). */
+/**
+ * 같은 슬롯 판별: 그룹·서브라인업·칩 등급이 같고, Mac은 화면 크기까지 같은 모델만
+ * 직전/다음 세대로 취급한다. 슬롯이 다르면 세대 숫자만으로 비교쌍을 만들지 않는다.
+ */
+const isSameSlot = (a: Device, b: Device): boolean => {
+  if (a.comparison_group !== b.comparison_group || a.sub_lineup !== b.sub_lineup || a.chip_tier !== b.chip_tier) return false;
+  if (isMacDevice(a) && isMacDevice(b)) return a.screen_size_inch === b.screen_size_inch;
+  return true;
+};
+
+/** 같은 슬롯에서 세대 숫자 기준 offset 세대 떨어진 모델(직전 세대 등). */
+const slotRelative = (model: Device, offset: number): Device | undefined => {
+  const generation = generationOf(model);
+  if (!generation) return undefined;
+  return models.find((candidate) => candidate.id !== model.id
+    && isSameSlot(model, candidate)
+    && generationOf(candidate)?.family === generation.family
+    && generationOf(candidate)?.number === generation.number + offset);
+};
+
+/**
+ * 모델 하나의 기본 비교쌍.
+ * 1) 명시된 직전 세대(N-1) → 2) 같은 슬롯의 직전 세대 → 3) 같은 슬롯의 다음 세대(최초 세대용) →
+ * 4) 칩 세대가 없는 카탈로그 제품끼리 같은 서브라인업의 다른 모델 → 그 외에는 쌍을 만들지 않는다.
+ * 임의의 다른 모델과 비교쌍을 만들면 홈 링크·사이트맵·OG 이미지에 의미 없는 조합이 노출된다.
+ */
 export function defaultPairForModel(model: Device): [Device, Device] | undefined {
   const predecessor = matchPredecessor(model);
   if (predecessor) return [model, predecessor];
-  const other = modelsInGroup(model.comparison_group).find((m) => m.id !== model.id);
-  return other ? [model, other] : undefined;
+  const successor = slotRelative(model, 1);
+  if (successor) return [model, successor];
+  if (!generationOf(model)) {
+    const sibling = modelsInGroup(model.comparison_group)
+      .filter((candidate) => candidate.id !== model.id && candidate.sub_lineup === model.sub_lineup && !generationOf(candidate))
+      .sort((a, b) => b.release_date.localeCompare(a.release_date) || a.id.localeCompare(b.id))[0];
+    if (sibling) return [model, sibling];
+  }
+  return undefined;
 }
 
-/** 그룹별 기본 비교쌍(최신 출시 모델 → 동일 라인업 N-1). */
+/** 그룹별 기본 비교쌍(최신 모델부터 탐색해 쌍이 만들어지는 첫 모델 → 동일 슬롯 N-1). */
 export function defaultPairForGroup(group: ComparisonGroup): [Device, Device] | undefined {
-  const latest = [...modelsInGroup(group)].sort((a, b) =>
+  const sorted = [...modelsInGroup(group)].sort((a, b) =>
     b.release_date.localeCompare(a.release_date)
     || ((generationOf(b)?.family === generationOf(a)?.family)
       ? (generationOf(b)?.number ?? 0) - (generationOf(a)?.number ?? 0)
@@ -4729,14 +4761,15 @@ export function defaultPairForGroup(group: ComparisonGroup): [Device, Device] | 
     || (SUB_LINEUP_PRIORITY[a.sub_lineup] ?? 9) - (SUB_LINEUP_PRIORITY[b.sub_lineup] ?? 9)
     || (CHIP_TIER_PRIORITY[a.chip_tier] ?? 9) - (CHIP_TIER_PRIORITY[b.chip_tier] ?? 9)
     || a.id.localeCompare(b.id),
-  )[0];
-  return latest ? defaultPairForModel(latest) : undefined;
+  );
+  for (const candidate of sorted) {
+    const pair = defaultPairForModel(candidate);
+    if (pair) return pair;
+  }
+  return undefined;
 }
 
 export function matchPredecessor(model: Device): Device | undefined {
   if (model.predecessor_id) return modelsById.get(model.predecessor_id);
-  return models.find((candidate) => candidate.id !== model.id
-    && candidate.comparison_group === model.comparison_group
-    && candidate.sub_lineup === model.sub_lineup
-    && Number(candidate.chip_generation.slice(1)) === Number(model.chip_generation.slice(1)) - 1);
+  return slotRelative(model, -1);
 }

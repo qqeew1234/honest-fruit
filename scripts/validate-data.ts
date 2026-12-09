@@ -161,16 +161,25 @@ for (const model of models) {
   problems.push(`${model.id}: 직전 세대 ${nearest.id} 가 있는데 predecessor_id 가 비어 있습니다.`);
 }
 
-// 단종일이 2년 넘게 비어 있는 모델은 실패가 아니라 경고로 남긴다.
-const now = new Date();
-const currentMonth = now.getUTCFullYear() * 12 + now.getUTCMonth();
+// 단종일 경고는 실제로 판별이 애매한 경우만 남긴다. 같은 슬롯(그룹·서브라인업·칩 등급,
+// Mac은 화면 크기)의 후속 모델이 있으면 단종일은 몰라도 구형임이 분명하므로 경고하지 않는다.
+// 실행일이 아닌 데이터 기준일(CHECKED_AT)을 써서 결과가 시간에 따라 달라지지 않게 한다.
+const currentMonth = monthIndex(CHECKED_AT);
+const hasSuccessorInSlot = (model: (typeof models)[number]) => models.some((other) => {
+  if (other.id === model.id || other.comparison_group !== model.comparison_group) return false;
+  if (other.sub_lineup !== model.sub_lineup || other.chip_tier !== model.chip_tier) return false;
+  if (other.release_date === 'unknown' || model.release_date === 'unknown') return false;
+  if (isMacDevice(model) && isMacDevice(other) && other.screen_size_inch !== model.screen_size_inch) return false;
+  return other.release_date > model.release_date;
+});
 for (const model of models) {
-  if (!model.discontinued_date && model.release_date === 'unknown') {
+  if (model.discontinued_date) continue;
+  if (model.release_date === 'unknown') {
     warnings.push(`${model.id}: 출시일·단종일 모두 미확인 — 현행 여부 확인 필요`);
     continue;
   }
-  if (!model.discontinued_date && currentMonth - monthIndex(model.release_date) > 24) {
-    warnings.push(`${model.id}: 출시 ${model.release_date}, 단종일 미확인(2년 초과) — 현행 여부 확인 필요`);
+  if (currentMonth - monthIndex(model.release_date) > 24 && !hasSuccessorInSlot(model)) {
+    warnings.push(`${model.id}: 출시 ${model.release_date}, 같은 슬롯 후속 없이 2년 초과 — 단종일 확인 필요`);
   }
 }
 
@@ -191,6 +200,25 @@ for (const model of models) {
   if (sumItems.length > 8) problems.push(`${model.id}: summary 8개 초과(${sumItems.length})`);
   for (const it of sumItems) {
     if (!it.label.trim() || !it.value.trim()) problems.push(`${model.id}: summary 빈 항목`);
+  }
+}
+
+// Mac 요약값은 스펙 필드와 중복 입력되므로 핵심 수치의 드리프트를 탐지한다.
+// (메모리 대역폭 GB/s, 배터리 Wh, GPU 코어 — 형식이 정해진 항목만 검사한다.)
+for (const model of models) {
+  if (!isMacDevice(model)) continue;
+  const byLabel = new Map((model.summary ?? []).map((item) => [item.label, item.value.replace(/\s/g, '')]));
+  const bandwidth = byLabel.get('메모리 대역폭');
+  if (bandwidth && model.memory.memory_bandwidth_gbps != null && !bandwidth.includes(`${model.memory.memory_bandwidth_gbps}GB/s`)) {
+    problems.push(`${model.id}: summary 대역폭(${bandwidth})이 스펙(${model.memory.memory_bandwidth_gbps}GB/s)과 다릅니다.`);
+  }
+  const battery = byLabel.get('배터리');
+  if (battery && model.battery.battery_capacity_wh.status === 'measured' && !battery.includes(`${model.battery.battery_capacity_wh.value}Wh`)) {
+    problems.push(`${model.id}: summary 배터리(${battery})가 스펙(${model.battery.battery_capacity_wh.value}Wh)과 다릅니다.`);
+  }
+  const gpu = byLabel.get('GPU');
+  if (gpu && !gpu.startsWith(String(model.soc.gpu_cores))) {
+    problems.push(`${model.id}: summary GPU(${gpu})가 스펙(${model.soc.gpu_cores}코어)과 다릅니다.`);
   }
 }
 

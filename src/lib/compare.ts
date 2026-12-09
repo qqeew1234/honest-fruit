@@ -56,24 +56,21 @@ export function formatAsOf(date: string): string {
 
 /**
  * 표시·비교에 쓸 가격 엔트리를 고른다.
- * Apple KR 공식 확인분이 있으면 KR 현재가 → KR 출시가 → KR 교육가 →
- * US 현재가 → US 출시가 → US 교육가 순으로 우선한다.
+ * 이 프로젝트는 USD 가격만 다루므로(데이터셋 가격 전량 US/USD) USD 엔트리만 고른다:
+ * 현재가 → 출시가 → 교육가 순. USD 엔트리가 없으면 다른 통화 가격으로 대체하지 않는다.
  */
 export function pickPrice(device: Device): PriceEntry | undefined {
-  const prices = device.pricing.prices;
+  const usdPrices = device.pricing.prices.filter((price) => price.currency === 'USD');
   const order: ((price: PriceEntry) => boolean)[] = [
-    (price) => price.region === 'KR' && price.price_type === 'current_msrp',
-    (price) => price.region === 'KR' && price.price_type === 'launch_msrp',
-    (price) => price.region === 'KR' && price.price_type === 'edu_msrp',
-    (price) => price.region === 'US' && price.price_type === 'current_msrp',
-    (price) => price.region === 'US' && price.price_type === 'launch_msrp',
-    (price) => price.region === 'US' && price.price_type === 'edu_msrp',
+    (price) => price.price_type === 'current_msrp',
+    (price) => price.price_type === 'launch_msrp',
+    (price) => price.price_type === 'edu_msrp',
   ];
   for (const predicate of order) {
-    const found = prices.find(predicate);
+    const found = usdPrices.find(predicate);
     if (found) return found;
   }
-  return prices[0];
+  return usdPrices[0];
 }
 
 /**
@@ -94,7 +91,7 @@ export function makePriceRow(a: Device, b: Device): ShareRow | null {
 export function priceCompareIssue(a: Device, b: Device): string | null {
   const priceA = pickPrice(a);
   const priceB = pickPrice(b);
-  if (!priceA || !priceB) return '한쪽 또는 양쪽의 공식 가격 출처가 없어 비교하지 않습니다.';
+  if (!priceA || !priceB) return '한쪽 또는 양쪽의 USD 공식 가격 출처가 없어 비교하지 않습니다.';
   if (priceA.currency !== priceB.currency) return '통화가 달러와 원화로 섞여 있어 환율 없이 비교하지 않습니다.';
   if (priceA.region !== priceB.region || priceA.price_type !== priceB.price_type) {
     return `가격 기준이 서로 달라 비교하지 않습니다. (${priceA.region} ${priceTypeLabel(priceA)} / ${priceB.region} ${priceTypeLabel(priceB)})`;

@@ -3,19 +3,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import {
   COMPARISON_GROUPS, GROUP_LABEL, subLineupLabel, modelsInGroup, defaultPairForGroup, defaultPairForModel,
 } from '../data/models';
-import { CHECKED_AT } from '../data/constants';
+import { CHECKED_AT, SITE_FALLBACK_URL } from '../data/constants';
 import { pickPrice } from '../lib/compare';
 
-/* 정렬용 가격: 통화가 섞이면 비교하지 않으므로 USD 가격만 쓴다. 없으면 null(맨 아래). */
-const sortPrice = (model: Parameters<typeof pickPrice>[0]): number | null => {
-  const prices = model.pricing.prices;
-  const usd = prices.find((p) => p.currency === 'USD' && p.price_type === 'launch_msrp')
-    ?? prices.find((p) => p.currency === 'USD' && p.price_type === 'current_msrp')
-    ?? prices.find((p) => p.currency === 'USD');
-  return usd?.base_price ?? null;
-};
+/* 정렬·표시용 가격: 비교 페이지와 같은 USD 기준(pickPrice)을 쓴다. 없으면 null(맨 아래). */
+const sortPrice = (model: Parameters<typeof pickPrice>[0]): number | null => pickPrice(model)?.base_price ?? null;
 
-const siteBase = Astro.site ?? new URL('https://honestfruit.yunyun.page');
+const siteBase = Astro.site ?? new URL(SITE_FALLBACK_URL);
 const canonicalUrl = new URL('/', siteBase).href;
 const pageDescription = 'Apple 기기의 공식 사양과 출처가 확인된 실측값을 비교합니다. 확인되지 않은 값은 0으로 채우지 않습니다.';
 const groups = COMPARISON_GROUPS.map((group) => {

@@ -1,12 +1,12 @@
 import type { APIRoute } from 'astro';
 import { models, defaultPairForModel } from '../data/models';
-import { CHECKED_AT } from '../data/constants';
+import { CHECKED_AT, SITE_FALLBACK_URL } from '../data/constants';
 
 export const prerender = true;
 
 /** 홈 + 모델별 기본 비교쌍(중복 제거)을 사이트맵에 노출한다. */
 export const GET: APIRoute = ({ site }) => {
-  const siteBase = site ?? new URL('https://honestfruit.yunyun.page');
+  const siteBase = site ?? new URL(SITE_FALLBACK_URL);
   const paths = new Set<string>(['/']);
   for (const model of models) {
     const pair = defaultPairForModel(model);

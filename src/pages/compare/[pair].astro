@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { models, modelsById, modelsInGroup, defaultPairForGroup, defaultPairForModel, COMPARISON_GROUPS, GROUP_LABEL, subLineupLabel } from '../../data/models';
-import { CHECKED_AT } from '../../data/constants';
+import { CHECKED_AT, SITE_FALLBACK_URL } from '../../data/constants';
 import productImageIds from '../../data/image-ids.json';
 import { formatMetric, isCatalogDevice, isMacDevice, type Device, type MacDevice, type Measurement } from '../../schemas/device';
 import { buildShareMetrics, formatAsOf, hasCpuArchitectureChange, makePriceRow, pickPrice, priceCompareIssue, priceTypeLabel, sortByDifference, type ShareRow } from '../../lib/compare';
@@ -423,7 +423,7 @@ const subOrder = [...new Set(groupModels.map((m) => m.sub))];
 const subLabel = (sub: string) => subLineupLabel(deviceA.comparison_group, sub);
 
 const pageTitle = `${deviceA.name} vs ${deviceB.name} | HonestFruit`;
-const siteBase = Astro.site ?? new URL('https://honestfruit.yunyun.page');
+const siteBase = Astro.site ?? new URL(SITE_FALLBACK_URL);
 const canonicalUrl = new URL(Astro.url.pathname, siteBase).href;
 // 기본 비교쌍은 빌드 시 생성한 전용 OG 이미지를 쓰고, 나머지는 공통 이미지로 폴백한다.
 const pairOg = [defaultPairForModel(deviceA), defaultPairForModel(deviceB)].find((pair) =>

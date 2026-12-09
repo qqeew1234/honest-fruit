@@ -111,7 +111,7 @@ const PriceEntrySchema = z.object({
   cto_note: z.string().min(1).optional(),
   /** 출시 후 기본 구성·가격이 바뀐 경우. */
   price_note: z.string().min(1).optional(),
-  /** Apple KR 공식 확인분만 기록하는 가격 변동 이력. */
+  /** 공식 확인분만 기록하는 가격 변동 이력. */
   price_history: z.array(PriceRevisionSchema).min(1).optional(),
 });
 

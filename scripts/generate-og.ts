@@ -3,7 +3,7 @@
  * 소셜 크롤러는 JS를 실행하지 않으므로 클라이언트 캔버스 대신 서버에서 PNG를 만든다.
  * 생성 결과는 public/og/pairs/ 에 저장되고, 해당하지 않는 조합은 og-default.png 로 폴백한다.
  */
-import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -112,6 +112,13 @@ const pairs = new Map<string, [Device, Device]>();
 for (const model of models) {
   const pair = defaultPairForModel(model);
   if (pair) pairs.set(`${pair[0].id}-vs-${pair[1].id}`, pair);
+}
+
+// 이전 데이터셋에서 생성됐으나 더 이상 기본쌍이 아닌 PNG를 정리한다(파일 누적 방지).
+for (const name of readdirSync(outDir)) {
+  if (name.endsWith('.png') && !pairs.has(name.slice(0, -'.png'.length))) {
+    unlinkSync(path.join(outDir, name));
+  }
 }
 
 await Promise.all([...pairs.entries()].map(async ([key, [a, b]]) => {
