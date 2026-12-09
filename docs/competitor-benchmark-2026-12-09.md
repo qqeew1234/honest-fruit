@@ -183,6 +183,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - iPhone 16 Pro 전용 리뷰(899301, 유닛 A18 Pro·8GB)에서 Geekbench 6.7 싱글 3,443·멀티 8,524을 iphone-16-pro에 기록 (실측 21종)
 - iPhone 17 기본형은 전용 리뷰를 찾지 못해 보류 (컬렉션 페이지만 확인). MacBook Pro 16 M4 Max는 리뷰 차트에 16코어 최대 구성 행만 있어 보류. Mac Studio M4 Max는 전용 리뷰를 찾지 못해 보류
 
+### 후속 조치 17 — iPhone 17/16 Pro Max 실측·M4 Max 14코어 보류 (같은 날)
+
+- Notebookcheck Apple A19 프로세서 페이지의 기기 행에서 iPhone 17 Geekbench 6.7.1 싱글 3,732·멀티 9,456을 기록 (요약 통계의 min/median/max와 행 값 대조로 테이블 특정). A18 Pro 프로세서 페이지에서 iPhone 16 Pro Max 싱글 3,479·멀티 8,568을 기록. 측정일은 페이지에 없어 생략하고 유닛 구성을 test_config에 명시
+- MacBook Pro 16 M4 Max(14코어)는 해당 프로세서 페이지에 16인치 기기 행이 없고 14인치 유닛 대표값만 있어 보류. Mac Studio M4 Max 전용 리뷰는 끝내 찾지 못함. 실측 모델 22종 → 24종
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |

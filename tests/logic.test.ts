@@ -206,6 +206,12 @@ test('실측 벤치마크: 동일 스위트 출처에서 채운 모델만 measur
   const iphone16pro = modelsById.get('iphone-16-pro')!;
   assert.equal(iphone16pro.benchmarks.geekbench6_single.status, 'measured');
   if (iphone16pro.benchmarks.geekbench6_single.status === 'measured') assert.equal(iphone16pro.benchmarks.geekbench6_single.value, 3443);
+  const iphone17 = modelsById.get('iphone-17')!;
+  assert.equal(iphone17.benchmarks.geekbench6_single.status, 'measured');
+  if (iphone17.benchmarks.geekbench6_single.status === 'measured') assert.equal(iphone17.benchmarks.geekbench6_single.value, 3732);
+  const iphone16promax = modelsById.get('iphone-16-pro-max')!;
+  assert.equal(iphone16promax.benchmarks.geekbench6_multi.status, 'measured');
+  if (iphone16promax.benchmarks.geekbench6_multi.status === 'measured') assert.equal(iphone16promax.benchmarks.geekbench6_multi.value, 8568);
   const iphoneAir = modelsById.get('iphone-air')!;
   assert.equal(iphoneAir.benchmarks.geekbench6_single.status, 'measured');
   if (iphoneAir.benchmarks.geekbench6_single.status === 'measured') assert.equal(iphoneAir.benchmarks.geekbench6_single.value, 3785);
