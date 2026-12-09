@@ -285,6 +285,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - Notebookcheck iPad mini 7 (2024) 전용 리뷰(930558, 유닛 A17 Pro 5코어 GPU·8GB, 2024-12-14)에서 Geekbench 6.7 싱글 2,989·멀티 7,452를 기록 (데이터 항목과 일치)
 - iPad Air M2 전용 리뷰는 찾지 못해 Air 11/13 M2는 보류
 
+### 후속 조치 37 — iPad Air 11 M2 실측 (같은 날)
+
+- Notebookcheck iPad Air 11 2025(M3) 리뷰(994477)의 Geekbench 6.7 비교 차트 행에서 iPad Air 11 2024(M2) 싱글 2,587·멀티 10,085를 기록 (M2 10코어 GPU·8GB 행). 차트 데이터베이스 행이라 측정일은 생략
+- iPad Air 13 M2 행은 Air 13 M4 리뷰 차트에도 없어 보류 (같은 차트의 Air 13 M3 행 2,994/11,752는 앞서 M3 프로세서 페이지 행과 일치해 교차 검증됨)
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
