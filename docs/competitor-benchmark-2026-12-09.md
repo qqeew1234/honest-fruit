@@ -408,6 +408,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - MacBook Pro 14 M4 리뷰(923443)의 결합형 Geekbench 차트에서는 OpenCL로 보이는 행(38,291)이 먼저 오고 Metal로 보이는 행(57,998)이 뒤에 와, 리뷰마다 행 순서가 일정하지 않음을 확인. 합쳐진 차트에서는 Metal 귀속이 불가능해 기존 보류 기준을 유지
 - iPad Pro 11 2024 리뷰(842302)에는 CPU 차트만 있음
 
+### 후속 조치 64 — MacBook Pro 14 M4 Metal 실측 (같은 날)
+
+- MacBook Air 15 M4 리뷰(976933)의 명시적 'Geekbench 6.7 / GPU Metal' 차트 행에서 MacBook Pro 14 2024 M4(10코어 GPU) Metal 57,998을 기록. 같은 차트의 Air 15 M3 행(47,699)은 이미 기록한 값과 일치
+- MacBook Pro 16 M4 Pro 리뷰(917793)에는 명시적 Metal 차트 없이 결합형 차트만 있어 보류
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
