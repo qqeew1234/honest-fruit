@@ -265,6 +265,12 @@ test('실측 벤치마크: 동일 스위트 출처에서 채운 모델만 measur
   assert.equal(mbp14m3pro.benchmarks.geekbench6_multi.status, 'measured');
   if (mbp14m3pro.benchmarks.geekbench6_multi.status === 'measured') assert.equal(mbp14m3pro.benchmarks.geekbench6_multi.value, 14412);
   if (mbp14m3pro.benchmarks.cinebench_2024_single.status === 'measured') assert.equal(mbp14m3pro.benchmarks.cinebench_2024_single.value, 144);
+  const studioM2Max = modelsById.get('mac-studio-m2-max')!;
+  assert.equal(studioM2Max.benchmarks.geekbench6_single.status, 'measured');
+  if (studioM2Max.benchmarks.geekbench6_single.status === 'measured') assert.equal(studioM2Max.benchmarks.geekbench6_single.value, 2692);
+  if (studioM2Max.benchmarks.geekbench6_multi.status === 'measured') assert.equal(studioM2Max.benchmarks.geekbench6_multi.value, 14863);
+  // M1 Max 페이지의 16인치 행은 32코어 GPU라 24코어 항목은 미측정 유지.
+  assert.equal(modelsById.get('mbp-16-m1-max')!.benchmarks.geekbench6_single.status, 'unmeasured');
   const iphoneAir = modelsById.get('iphone-air')!;
   assert.equal(iphoneAir.benchmarks.geekbench6_single.status, 'measured');
   if (iphoneAir.benchmarks.geekbench6_single.status === 'measured') assert.equal(iphoneAir.benchmarks.geekbench6_single.value, 3785);

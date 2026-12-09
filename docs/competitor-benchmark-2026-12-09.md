@@ -229,6 +229,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - Apple M3 Pro(11코어) 페이지에서 MacBook Pro 14 M3 Pro Geekbench 6.7.1 싱글 3,113·멀티 14,412와 Cinebench 2024 싱글 144를 기록 (11코어 CPU·14코어 GPU·18GB, 데이터 항목과 정확히 일치)
 - Apple M1 Pro(8코어) 페이지에는 MacBook Pro 14 행이 식별된 표에 없어 보류
 
+### 후속 조치 26 — Mac Studio M2 Max 실측·나머지 보류 (같은 날)
+
+- Notebookcheck Apple M2 Max 프로세서 페이지의 Geekbench 6.7.1 기기 행에서 Mac Studio M2 Max 싱글 2,692·멀티 14,863을 기록 (30코어 GPU·32GB 행, 데이터 항목과 정확히 일치)
+- Apple M1 Max 페이지의 MacBook Pro 16 행은 32코어 GPU 구성이라 24코어 항목에는 기록하지 않음. M2 Pro 페이지에서는 MacBook Pro 16·Mac mini 행이 식별된 표에 없었고, M1 페이지(MacBook Pro 13·Mac mini·iMac)·M4 10코어 페이지(iMac)에서도 해당 행을 찾지 못함
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |

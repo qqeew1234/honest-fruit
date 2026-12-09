@@ -5085,7 +5085,13 @@ const sourceModels: Device[] = [
       source('Apple Mac Studio 모델 식별', URL.identifyStudio),
       source('Apple Newsroom M2 Ultra Mac Studio', URL.newsM2Ultra),
     ],
-    benchmarks: bench(),
+    benchmarks: {
+      geekbench6_single: { status: 'measured', value: 2692, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-M2-Max-Processor-Benchmarks-and-Specs.682771.0.html', tool_version: 'Geekbench 6.7.1', test_config: 'Notebookcheck Apple M2 Max processor page device entry (Mac Studio 2023 M2 Max, M2 Max 30-core GPU, 32GB RAM)' },
+      geekbench6_multi: { status: 'measured', value: 14863, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-M2-Max-Processor-Benchmarks-and-Specs.682771.0.html', tool_version: 'Geekbench 6.7.1', test_config: 'Notebookcheck Apple M2 Max processor page device entry (Mac Studio 2023 M2 Max, M2 Max 30-core GPU, 32GB RAM)' },
+      geekbench6_metal: pending('points', REASON_GB),
+      cinebench_2024_single: pending('points', REASON_CINEBENCH),
+      cinebench_2024_multi_10min: pending('points', REASON_CINEBENCH),
+    },
     soc: {
       process_node_nm: 5, process_node_label: 'TSMC 5nm (N5P)', transistor_count_billion: 67,
       ...cpu('12-core', 12, null, 8, 4, 3.49),
