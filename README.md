@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-MacBook, Mac mini, Mac Studio, Mac Pro, iMac, iPhone, iPad, Watch, AirPods, Display, TV, Home, Vision, AirTag, 액세서리, Apple Silicon 16개 그룹에 169종을 등록했습니다. 홈에서 모델을 골라 N-1 모델과 비교할 수 있습니다. 공식 기술 사양은 출처 링크와 함께 제공하며, 벤치마크는 출처를 확인하기 전까지 표시하지 않습니다. 가격은 USD 공식 출고가만 다룹니다.
+MacBook, Mac mini, Mac Studio, Mac Pro, iMac, iPhone, iPad, Watch, AirPods, Display, TV, Home, Vision, AirTag, 액세서리, Apple Silicon 16개 그룹에 192종을 등록했습니다. 홈에서 모델을 골라 N-1 모델과 비교할 수 있습니다. 공식 기술 사양은 출처 링크와 함께 제공하며, 벤치마크는 출처를 확인하기 전까지 표시하지 않습니다. 가격은 USD 공식 출고가만 다룹니다.
 
 기본 비교쌍은 같은 슬롯(그룹·서브라인업·칩 등급, Mac은 화면 크기)의 직전 세대 또는 다음 세대와만 만듭니다. 슬롯에 맞는 상대가 없으면 임의의 모델과 비교쌍을 만들지 않고, 홈 카드·사이트맵·OG 이미지에서도 제외합니다.
 

@@ -475,7 +475,8 @@ export const DeviceSchema = z.discriminatedUnion('comparison_group', [
   }),
   DeviceBaseSchema.extend({
     comparison_group: z.literal('vision'),
-    sub_lineup: z.enum(['pro', 'air']),
+    // Vision Air는 공식 제품으로 확인되지 않아(비교·제품·뉴스룸·지원 페이지 부재) 서브라인업을 제거했다.
+    sub_lineup: z.literal('pro'),
     ...CatalogSpecSchema.shape,
   }),
   DeviceBaseSchema.extend({

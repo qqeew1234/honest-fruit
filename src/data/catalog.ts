@@ -275,9 +275,9 @@ addAccessory('magic-mouse', 'Magic Mouse (USB-C)', 'mouse', 79, `${SHOP}/product
 const SILICON_URL = 'https://www.apple.com/mac/';
 function addSilicon(
   id: string, name: string, chipGeneration: string, releaseDate: string, predecessorId: string | null,
-  rows: [string, string][], fields: Partial<CatalogSpec> = {}, chipTier: Device['chip_tier'] = 'base', subLineup: CatalogSubFor<'silicon'> = 'm',
+  rows: [string, string][], fields: Partial<CatalogSpec> = {}, chipTier: Device['chip_tier'] = 'base', subLineup: CatalogSubFor<'silicon'> = 'm', sourceUrl: string = SILICON_URL,
 ) {
-  catalogModels.push(device(id, name, 'silicon', subLineup, name, chipGeneration, releaseDate, SILICON_URL,
+  catalogModels.push(device(id, name, 'silicon', subLineup, name, chipGeneration, releaseDate, sourceUrl,
     spec('Apple Silicon', rows, fields), { predecessorId, chipTier }));
 }
 
@@ -302,9 +302,38 @@ addSilicon('silicon-m5-max', 'Apple M5 Max', 'M5', '2026-03', 'silicon-m5-pro', 
 addSilicon('silicon-m5-ultra', 'Apple M5 Ultra', 'M5', '2026-08', 'silicon-m5-max', [['칩', 'M5 Ultra'], ['CPU', '10 super + 20 performance (기본) · 12 super + 24 performance (확장)'], ['GPU', 'up to 64-core (기본) · up to 80-core (확장)'], ['Neural Engine', '32-core'], ['메모리 대역폭', '1.2 TB/s (1200 GB/s)'], ['메모리', 'Unified'], ['적용', 'Mac Studio']], { chip: 'M5 Ultra', memory_bandwidth_gbps: 1200 }, 'ultra');
 addSilicon('silicon-m6', 'Apple M6', 'M6', '2026-09', 'silicon-m5', [['칩', 'M6'], ['CPU', '2 super + 4 performance + 6 efficiency'], ['GPU', '12-core'], ['Neural Engine', '16-core'], ['메모리 대역폭', '153 GB/s (기본) · 170 GB/s (확장)'], ['메모리', 'Unified'], ['적용', 'Mac · iPad']], { chip: 'M6', memory_bandwidth_gbps: 153 });
 
-// 실리콘은 별도 하드웨어 제품이지만 Apple 공식 실리콘/제품 발표 출처를 사용한다.
+/* ── A 시리즈 (iPhone·iPad) ────────────────────────────────────────────── */
+addSilicon('silicon-a13', 'Apple A13 Bionic', 'A13', '2019-09', null, [['칩', 'A13 Bionic'], ['CPU', '6-core (2 performance + 4 efficiency)'], ['GPU', '4-core'], ['Neural Engine', '8-core'], ['메모리', 'LPDDR4X'], ['적용', 'iPhone SE (2세대)']], { chip: 'A13 Bionic' }, 'base', 'a', 'https://support.apple.com/en-us/111882');
+addSilicon('silicon-a14', 'Apple A14 Bionic', 'A14', '2020-10', 'silicon-a13', [['칩', 'A14 Bionic'], ['CPU', '6-core (2 performance + 4 efficiency)'], ['GPU', '4-core'], ['Neural Engine', '16-core'], ['메모리', 'LPDDR4X'], ['적용', 'iPhone 12 시리즈 · iPad Air (4세대)']], { chip: 'A14 Bionic' }, 'base', 'a', 'https://support.apple.com/en-us/111876');
+addSilicon('silicon-a15', 'Apple A15 Bionic', 'A15', '2021-09', 'silicon-a14', [['칩', 'A15 Bionic'], ['CPU', '6-core (2 performance + 4 efficiency)'], ['GPU', '4-core (iPhone 13·SE 3세대) · 5-core (iPad mini 6)'], ['Neural Engine', '16-core'], ['메모리', 'LPDDR4X'], ['적용', 'iPhone 13 시리즈 · iPad mini (6세대) · iPhone SE (3세대)']], { chip: 'A15 Bionic' }, 'base', 'a', 'https://support.apple.com/en-us/111872');
+addSilicon('silicon-a16', 'Apple A16 Bionic', 'A16', '2022-09', 'silicon-a15', [['칩', 'A16 Bionic'], ['CPU', '6-core (2 performance + 4 efficiency)'], ['GPU', '5-core (iPhone 14 Pro·iPad 11세대) · 4-core (iPhone 15·15 Plus)'], ['Neural Engine', '16-core'], ['메모리', 'LPDDR5'], ['적용', 'iPhone 14 Pro · iPhone 15 시리즈 · iPad (11세대)']], { chip: 'A16 Bionic' }, 'base', 'a', 'https://support.apple.com/en-us/111831');
+addSilicon('silicon-a17-pro', 'Apple A17 Pro', 'A17', '2023-09', 'silicon-a16', [['칩', 'A17 Pro'], ['CPU', '6-core (2 performance + 4 efficiency)'], ['GPU', '6-core (iPhone 15 Pro) · 5-core (iPad mini A17 Pro)'], ['Neural Engine', '16-core'], ['메모리', 'LPDDR5'], ['적용', 'iPhone 15 Pro · iPad mini (A17 Pro)']], { chip: 'A17 Pro' }, 'pro', 'a', 'https://support.apple.com/en-us/111829');
+addSilicon('silicon-a18', 'Apple A18', 'A18', '2024-09', 'silicon-a17-pro', [['칩', 'A18'], ['CPU', '6-core (2 performance + 4 efficiency)'], ['GPU', '5-core (iPhone 16·16 Plus) · 4-core (iPhone 16e)'], ['Neural Engine', '16-core'], ['메모리', 'LPDDR5X'], ['적용', 'iPhone 16 · 16 Plus · 16e']], { chip: 'A18' }, 'base', 'a', 'https://support.apple.com/en-us/121029');
+addSilicon('silicon-a18-pro', 'Apple A18 Pro', 'A18', '2024-09', 'silicon-a18', [['칩', 'A18 Pro'], ['CPU', '6-core (2 performance + 4 efficiency)'], ['GPU', '6-core (iPhone 16 Pro) · 5-core (MacBook Neo)'], ['Neural Engine', '16-core'], ['메모리', 'LPDDR5X'], ['적용', 'iPhone 16 Pro · MacBook Neo']], { chip: 'A18 Pro' }, 'pro', 'a', 'https://support.apple.com/en-us/121031');
+addSilicon('silicon-a19', 'Apple A19', 'A19', '2025-09', 'silicon-a18-pro', [['칩', 'A19'], ['CPU', '6-core (2 performance + 4 efficiency)'], ['GPU', '5-core'], ['Neural Engine', '16-core'], ['메모리 대역폭', '68.3 GB/s'], ['메모리', 'LPDDR5X'], ['적용', 'iPhone 17 · 17e · Apple TV 4K (4세대)']], { chip: 'A19', memory_bandwidth_gbps: 68.3 }, 'base', 'a', 'https://support.apple.com/en-us/125089');
+addSilicon('silicon-a19-pro', 'Apple A19 Pro', 'A19', '2025-09', 'silicon-a19', [['칩', 'A19 Pro'], ['CPU', '6-core (2 performance + 4 efficiency)'], ['GPU', '6-core'], ['Neural Engine', '16-core'], ['메모리 대역폭', '76.8 GB/s'], ['메모리', 'LPDDR5X'], ['적용', 'iPhone Air · iPhone 17 Pro · 17 Pro Max']], { chip: 'A19 Pro', memory_bandwidth_gbps: 76.8 }, 'pro', 'a', 'https://support.apple.com/en-us/125090');
+addSilicon('silicon-a20-pro', 'Apple A20 Pro', 'A20', '2026-09', 'silicon-a19-pro', [['칩', 'A20 Pro'], ['CPU', '6-core (2 super + 4 efficiency) · iPad mini 5-core (2 super + 3 efficiency)'], ['GPU', '7-core (iPhone)'], ['Neural Engine', 'Dual 16-core (iPhone) · 16-core (iPad mini)'], ['메모리', 'LPDDR5X'], ['적용', 'iPhone 18 Pro · iPhone Duo · iPad mini (A20 Pro)']], { chip: 'A20 Pro' }, 'pro', 'a', 'https://support.apple.com/en-us/148590');
+
+/* ── S 시리즈 (Apple Watch SiP) ────────────────────────────────────────── */
+addSilicon('silicon-s5', 'Apple S5 SiP', 'S5', '2019-09', null, [['칩', 'S5 SiP'], ['CPU', '듀얼 코어'], ['메모리', '1GB'], ['적용', 'Apple Watch SE (1세대)'], ['출시', '2019']], { chip: 'S5 SiP' }, 'base', 's', 'https://support.apple.com/en-us/111862');
+addSilicon('silicon-s7', 'Apple S7 SiP', 'S7', '2021-09', 'silicon-s5', [['칩', 'S7 SiP'], ['CPU', '듀얼 코어'], ['메모리', '1GB'], ['적용', 'Apple Watch Series 7'], ['출시', '2021']], { chip: 'S7 SiP' }, 'base', 's', 'https://support.apple.com/en-us/111909');
+addSilicon('silicon-s8', 'Apple S8 SiP', 'S8', '2022-09', 'silicon-s7', [['칩', 'S8 SiP'], ['CPU', '듀얼 코어'], ['메모리', '2GB'], ['적용', 'Apple Watch Series 8 · SE (2세대)'], ['출시', '2022']], { chip: 'S8 SiP' }, 'base', 's', 'https://www.apple.com/newsroom/2022/09/apple-reveals-apple-watch-series-8-and-the-new-apple-watch-se/');
+addSilicon('silicon-s9', 'Apple S9 SiP', 'S9', '2023-09', 'silicon-s8', [['칩', 'S9 SiP'], ['CPU', '듀얼 코어'], ['메모리', '2GB'], ['적용', 'Apple Watch Series 9'], ['출시', '2023']], { chip: 'S9 SiP' }, 'base', 's', 'https://www.apple.com/newsroom/2023/09/apple-introduces-the-advanced-new-apple-watch-series-9/');
+addSilicon('silicon-s10', 'Apple S10 SiP', 'S10', '2024-09', 'silicon-s9', [['칩', 'S10 SiP'], ['CPU', '듀얼 코어'], ['메모리', '2GB'], ['적용', 'Apple Watch Series 10'], ['출시', '2024']], { chip: 'S10 SiP' }, 'base', 's', 'https://www.apple.com/newsroom/2024/09/introducing-apple-watch-series-10/');
+addSilicon('silicon-s11', 'Apple S11 SiP', 'S11', '2025-09', 'silicon-s10', [['칩', 'S11 SiP'], ['CPU', '듀얼 코어'], ['메모리', '2GB'], ['적용', 'Apple Watch Series 11'], ['출시', '2025']], { chip: 'S11 SiP' }, 'base', 's', 'https://www.apple.com/newsroom/2025/09/apple-debuts-apple-watch-series-11-featuring-groundbreaking-health-insights/');
+
+/* ── 무선 칩 (연결·모뎀) ────────────────────────────────────────────────── */
+addSilicon('silicon-w1', 'Apple W1', 'W1', '2016-09', null, [['칩', 'W1'], ['연결', 'Bluetooth 5.0'], ['적용', 'AirPods (1세대)'], ['출시', '2016'], ['세대', 'AirPods 전용 무선 칩의 첫 세대']], { chip: 'W1', connectivity: 'Bluetooth 5.0' }, 'base', 'wireless', 'https://www.apple.com/newsroom/2016/09/apple-reinvents-the-wireless-headphones-with-airpods/');
+addSilicon('silicon-h1', 'Apple H1', 'H1', '2019-03', 'silicon-w1', [['칩', 'H1'], ['연결', 'Bluetooth 5.0'], ['적용', 'AirPods (2~3세대) · AirPods Max (1세대)'], ['출시', '2019'], ['세대', 'W1 후속']], { chip: 'H1', connectivity: 'Bluetooth 5.0' }, 'base', 'wireless', AIRPODS_COMPARE);
+addSilicon('silicon-h2', 'Apple H2', 'H2', '2022-09', 'silicon-h1', [['칩', 'H2'], ['연결', 'Bluetooth 5.3'], ['적용', 'AirPods 4 · AirPods Pro (2~3세대) · AirPods Max (2세대)'], ['출시', '2022'], ['세대', 'H1 후속']], { chip: 'H2', connectivity: 'Bluetooth 5.3' }, 'base', 'wireless', 'https://www.apple.com/newsroom/2022/09/apple-announces-the-next-generation-of-airpods-pro/');
+addSilicon('silicon-u1', 'Apple U1', 'U1', '2019-09', null, [['칩', 'U1'], ['연결', 'Ultra Wideband'], ['적용', 'AirTag · iPhone 11~14 시리즈 · HomePod mini'], ['출시', '2019'], ['세대', '방향·거리 인식용 UWB 칩']], { chip: 'U1', connectivity: 'Ultra Wideband' }, 'base', 'wireless', 'https://www.apple.com/newsroom/2021/04/apple-introduces-airtag/');
+addSilicon('silicon-c1', 'Apple C1', 'C1', '2025-02', null, [['칩', 'C1'], ['연결', '5G (sub-6 GHz)'], ['적용', 'iPhone 16e'], ['출시', '2025'], ['세대', 'Apple 첫 자체 5G 모뎀']], { chip: 'C1', connectivity: '5G (sub-6 GHz)' }, 'base', 'wireless', 'https://www.apple.com/iphone-16e/specs');
+addSilicon('silicon-c1x', 'Apple C1X', 'C1X', '2025-09', 'silicon-c1', [['칩', 'C1X'], ['연결', '5G'], ['적용', 'iPhone Air · iPhone 17e'], ['출시', '2025'], ['세대', 'C1 후속']], { chip: 'C1X', connectivity: '5G' }, 'base', 'wireless', 'https://www.apple.com/iphone-air/specs/');
+addSilicon('silicon-c2', 'Apple C2', 'C2', '2026-09', 'silicon-c1x', [['칩', 'C2'], ['연결', '5G (sub-6 GHz 및 mmWave)'], ['적용', 'iPhone 18 Pro · iPhone Duo'], ['출시', '2026'], ['세대', 'C1X 후속']], { chip: 'C2', connectivity: '5G (sub-6 GHz 및 mmWave)' }, 'base', 'wireless', 'https://support.apple.com/en-us/148590');
+
+// 출처 URL을 따로 지정하지 않은 실리콘은 Apple 공식 실리콘 페이지로 연결한다.
 for (const model of catalogModels) {
-  if (model.comparison_group === 'silicon') model.sources = [source(`${model.name} - Apple Silicon`, 'https://www.apple.com/mac/')];
+  if (model.comparison_group === 'silicon' && model.sources[0]?.url === SILICON_URL) model.sources = [source(`${model.name} - Apple Silicon`, 'https://www.apple.com/mac/')];
 }
 
 export { source as catalogSource };

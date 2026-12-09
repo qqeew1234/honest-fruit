@@ -118,6 +118,12 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
   - 누락 플래그 보강: MacBook Neo 팬리스+60Hz, iMac M1 컷칩, iPad 구형 4종의 60Hz
 - iPhone RAM/모뎀은 Apple 스펙 페이지에 명칭이 없어 보조 출처(Wikipedia 인포박스·분해 자료)로 교차 확인한 값임을 명시 (16 Pro 모뎀 X71은 데이터가 맞았음)
 
+### 후속 조치 6 — 실리콘 완성·Vision Air 해소·GSMArena 재시도 (같은 날)
+
+- **A/S/무선 실리콘 추가**: 스키마에만 있던 서브라인업 `a`(10종: A13~A20 Pro), `s`(6종: S5·S7~S11), `wireless`(7종: W1·H1·H2·U1·C1·C1X·C2)에 모델을 채움. 칩 스펙(코어 구성·GPU 변형·NE·메모리)은 Wikipedia 인포박스(Apple 발표 수치 인용)와 기기 공식 스펙 페이지로 교차 확인했고, 출처 URL도 칩별 공식 페이지로 연결. 총 192종·실리콘 43종
+- **Vision Air 해소**: 공식 제품이 아님을 확인 (Vision 비교 페이지 후보 URL 3종 모두 404, 제품 페이지는 Vision Pro만 존재, 뉴스룸 2025/10·2026/06·09·10 아카이브에 Vision Air 발표 없음, 지원 스펙 페이지 없음) → 스키마의 유령 서브라인업 `air` 제거
+- **GSMArena 재시도**: Playwright에 이어 내장 브라우저에서도 Cloudflare Turnstile 봇 검증("One quick check before you continue...")에 차단됨을 스크린샷으로 확인. 캡처 우회는 하지 않으며, GSMArena와의 직접 대조는 이 수단으로는 불가능한 것으로 확정 기록
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
