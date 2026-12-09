@@ -513,7 +513,7 @@ export const summaries: Record<string, SummaryItem[]> = {
   ],
   "mba-13-m1": [
     { label: "칩", value: "M1 · 8-core" },
-    { label: "GPU", value: "8코어" },
+    { label: "GPU", value: "7코어" },
     { label: "메모리 대역폭", value: "68GB/s" },
     { label: "RAM", value: "8GB ~ 16GB" },
     { label: "SSD", value: "256GB ~ 2000GB" },
@@ -543,7 +543,7 @@ export const summaries: Record<string, SummaryItem[]> = {
   ],
   "imac-24-m1": [
     { label: "칩", value: "M1 · 8-core" },
-    { label: "GPU", value: "8코어" },
+    { label: "GPU", value: "7코어" },
     { label: "메모리 대역폭", value: "68GB/s" },
     { label: "RAM", value: "8GB ~ 16GB" },
     { label: "SSD", value: "256GB ~ 2000GB" },
