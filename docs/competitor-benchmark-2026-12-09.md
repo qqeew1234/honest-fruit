@@ -430,6 +430,10 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 
 - MacBook Air 13 M5 리뷰(1242707) 차트에 MacBook Pro 13 행이 없고, Mac mini 2026 리뷰(1401148) 차트에도 Mac mini M1/M2 Pro 행이 없어 보류
 
+### 후속 조치 68 — Cinebench 표 부재 확인 (같은 날)
+
+- Apple M4 Max(14코어)·M2 Pro(10코어) 프로세서 페이지에도 해당 기기의 Cinebench 2024 행이 없어, MacBook Pro 14 M4 Max·M2 Pro의 Cinebench 지표는 보류
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
