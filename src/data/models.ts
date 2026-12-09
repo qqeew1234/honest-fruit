@@ -655,7 +655,13 @@ const sourceModels: Device[] = [
       source('Beetstech MacBook Pro 14 M5 Pro/Max', URL.beetstechMbpM5),
       source('Apple Newsroom M5 Pro/Max MacBook Pro', URL.newsMbpM5Pro),
     ],
-    benchmarks: bench(),
+    benchmarks: {
+      geekbench6_single: { status: 'measured', value: 4322, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/M5-Max-with-inconsistent-performance-and-throttling-issues-Apple-MacBook-Pro-14-Review.1246064.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck MacBook Pro 14 M5 Max review unit (18-core CPU, 40-core GPU, 128GB RAM)', measured_at: '2026-03-11' },
+      geekbench6_multi: { status: 'measured', value: 29415, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/M5-Max-with-inconsistent-performance-and-throttling-issues-Apple-MacBook-Pro-14-Review.1246064.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck MacBook Pro 14 M5 Max review unit (18-core CPU, 40-core GPU, 128GB RAM)', measured_at: '2026-03-11' },
+      geekbench6_metal: pending('points', REASON_GB),
+      cinebench_2024_single: { status: 'measured', value: 200, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/M5-Max-with-inconsistent-performance-and-throttling-issues-Apple-MacBook-Pro-14-Review.1246064.0.html', tool_version: 'Cinebench 2024', test_config: 'Notebookcheck MacBook Pro 14 M5 Max review unit (18-core CPU, 40-core GPU, 128GB RAM)', measured_at: '2026-03-11' },
+      cinebench_2024_multi_10min: pending('points', REASON_CINEBENCH),
+    },
     soc: {
       process_node_nm: null,
       process_node_label: null,
@@ -1389,7 +1395,13 @@ const sourceModels: Device[] = [
       source('iFixit Mac mini (2024) Fan Replacement', URL.ifixitMiniM4),
       source('Apple Newsroom M4 Mac mini', URL.newsMiniM4),
     ],
-    benchmarks: bench(),
+    benchmarks: {
+      geekbench6_single: { status: 'measured', value: 3838, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Pro-14-2024-M4-Pro-base-SKU-laptop-review-Who-needs-the-M4-Pro.932642.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck comparison chart (Apple Mac mini M4 unit, Geekbench 6.7 / Cinebench 2024 suite)', measured_at: '2024-12-14' },
+      geekbench6_multi: { status: 'measured', value: 15072, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Pro-14-2024-M4-Pro-base-SKU-laptop-review-Who-needs-the-M4-Pro.932642.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck comparison chart (Apple Mac mini M4 unit, Geekbench 6.7 / Cinebench 2024 suite)', measured_at: '2024-12-14' },
+      geekbench6_metal: pending('points', REASON_GB),
+      cinebench_2024_single: { status: 'measured', value: 177, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Pro-14-2024-M4-Pro-base-SKU-laptop-review-Who-needs-the-M4-Pro.932642.0.html', tool_version: 'Cinebench 2024', test_config: 'Notebookcheck comparison chart (Apple Mac mini M4 unit, Geekbench 6.7 / Cinebench 2024 suite)', measured_at: '2024-12-14' },
+      cinebench_2024_multi_10min: pending('points', REASON_CINEBENCH),
+    },
     soc: {
       process_node_nm: 3,
       process_node_label: 'TSMC 3nm (N3E)',

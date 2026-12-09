@@ -130,6 +130,12 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - 채우지 않은 것: GPU(Metal) 차트는 테스트명이 모호해 제외, Cinebench 2024 멀티는 10분 루프가 아니라 표준 패스라 `cinebench_2024_multi_10min`에 넣지 않음, 코어 구성(15/18코어 등)이 차트 단위와 다른 형제 모델(M5 Pro/Max, 16인치 등)은 미측정 유지
 - Ars 리뷰는 차트 데이터가 텍스트로 접근 불가(캔버스/외부 임베드), GSMArena는 봇 검증으로 끝내 비교 불가
 
+### 후속 조치 8 — 실측 벤치마크 확장 (같은 날)
+
+- Notebookcheck MacBook Pro 14 M5 Max 리뷰(2026-03-11) 차트에서 mbp-14-m5-max에 Geekbench 6.7 싱글/멀티(4,322/29,415)와 Cinebench 2024 싱글(200)을 기록. 리뷰 유닛은 18코어 CPU·40코어 GPU·128GB 구성으로, CPU 지표만 채우고 GPU 지표(Metal)는 구성 불일치로 제외
+- Notebookcheck M4 Pro 리뷰(2024-12-14) 비교 차트의 Mac mini M4 항목에서 mac-mini-m4에 Geekbench 6.7 싱글/멀티(3,838/15,072)와 Cinebench 2024 싱글(177)을 기록
+- mbp-14-m4-pro는 차트에 12코어 항목이 두 개(20,458/20,385) 있어 어느 것이 리뷰 유닛인지 특정할 수 없어 보류
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |

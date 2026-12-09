@@ -186,6 +186,13 @@ test('실측 벤치마크: 동일 스위트 출처에서 채운 모델만 measur
   assert.equal(m6.benchmarks.cinebench_2024_single.status, 'measured');
   // 구성(코어 수)이 맞지 않는 형제 모델은 여전히 미측정이다.
   assert.equal(modelsById.get('mbp-14-m5-pro')!.benchmarks.geekbench6_single.status, 'unmeasured');
+  // 후속 코호트: M5 Max 리뷰 유닛(18코어 CPU)과 Mac mini M4 차트 값.
+  const m5max = modelsById.get('mbp-14-m5-max')!;
+  assert.equal(m5max.benchmarks.geekbench6_multi.status, 'measured');
+  if (m5max.benchmarks.geekbench6_multi.status === 'measured') assert.equal(m5max.benchmarks.geekbench6_multi.value, 29415);
+  const mini = modelsById.get('mac-mini-m4')!;
+  assert.equal(mini.benchmarks.geekbench6_single.status, 'measured');
+  if (mini.benchmarks.geekbench6_single.status === 'measured') assert.equal(mini.benchmarks.geekbench6_single.value, 3838);
 });
 
 test('데이터 무결성: 모든 모델이 고유 id와 5~8개 요약을 가진다', () => {
