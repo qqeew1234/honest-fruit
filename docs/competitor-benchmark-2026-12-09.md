@@ -357,6 +357,10 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 
 - Google 검색에서도 Mac mini M5 Pro 전용 Notebookcheck 리뷰는 찾지 못했고, Mac mini 2026(M6) 리뷰만 확인됨 (mac-mini-m6 실측은 기존 기록 유지)
 
+### 후속 조치 52 — Mac Studio M2 Ultra·iMac M4 리뷰 부재 재확인 (같은 날)
+
+- Google 검색에서도 Mac Studio M2 Ultra의 Notebookcheck 리뷰는 나타나지 않고(YouTube 리뷰만 확인), iMac M4의 Notebookcheck 리뷰도 나타나지 않아 보류
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
