@@ -172,6 +172,12 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - Notebookcheck Mac mini 2026 리뷰(1401148, 유닛: M6 12코어 CPU·12코어 GPU·24GB)에서 Geekbench 6.7 싱글 4,698·멀티 21,302·Metal 101,981, Cinebench 2024 싱글 221을 mac-mini-m6에 기록. Metal 차트는 같은 리뷰의 두 번째 GPU 차트(OpenCL)와 행 순서·크기로 구분해 확정 (Mac mini M4의 Metal 57,948이 같은 차트에 있어 대조 확인)
 - Mac Studio M4 Max 전용 리뷰는 Notebookcheck에 찾지 못해 미측정 유지. 실측 모델 20종 → 21종
 
+### 후속 조치 15 — iPhone 실측·Studio 보류 사유 (같은 날)
+
+- iPhone 17 Pro Max 전용 리뷰(1148795, 유닛 A19 Pro 6코어 GPU·12GB)에서 Geekbench 6.7 싱글 3,883·멀티 10,017을 iphone-17-pro-max에 기록
+- iPhone Air 전용 리뷰(1152091, 유닛 A19 Pro 5코어 GPU·12GB)에서 싱글 3,785·멀티 9,509을 iphone-air에 기록
+- Mac Studio M3 Ultra는 Notebookcheck 뉴스 기사에서 Geekbench Browser 단일 제출 수치(6.4 싱글 3,262·멀티 28,333·Metal 259,277)만 확인돼 랩 통제 코호트가 아니라 보류. Studio M4 Max 전용 리뷰는 찾지 못함. 실측 모델 21종 → 23종
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |

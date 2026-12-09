@@ -203,6 +203,9 @@ test('실측 벤치마크: 동일 스위트 출처에서 채운 모델만 measur
   const miniM6 = modelsById.get('mac-mini-m6')!;
   assert.equal(miniM6.benchmarks.geekbench6_single.status, 'measured');
   if (miniM6.benchmarks.geekbench6_single.status === 'measured') assert.equal(miniM6.benchmarks.geekbench6_single.value, 4698);
+  const iphoneAir = modelsById.get('iphone-air')!;
+  assert.equal(iphoneAir.benchmarks.geekbench6_single.status, 'measured');
+  if (iphoneAir.benchmarks.geekbench6_single.status === 'measured') assert.equal(iphoneAir.benchmarks.geekbench6_single.value, 3785);
   const air13m5 = modelsById.get('mba-13-m5')!;
   assert.equal(air13m5.benchmarks.geekbench6_single.status, 'measured');
   if (air13m5.benchmarks.geekbench6_single.status === 'measured') assert.equal(air13m5.benchmarks.geekbench6_single.value, 4185);
