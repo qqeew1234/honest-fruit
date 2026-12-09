@@ -295,6 +295,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - Notebookcheck iPad Air 13 2025(M3) 리뷰(988087)의 Geekbench 6.7 비교 차트 행에서 iPad Air 13 2024(M2) 싱글 2,605·멀티 10,120을 기록 (M2 10코어 GPU·8GB 행). 차트 데이터베이스 행이라 측정일은 생략
 - iPad Pro 11 M4 전용 리뷰는 찾지 못해 Pro M1/M2 행은 보류
 
+### 후속 조치 39 — iPad Pro 11 M4 실측 (같은 날)
+
+- Notebookcheck Apple M4(9코어) 프로세서 페이지의 Geekbench 6.7.1 기기 행에서 iPad Pro 11 2024 싱글 3,662·멀티 13,350을 기록 (9코어 CPU·10코어 GPU·8GB, 기본 항목과 일치)
+- iPad Pro 11 2024 리뷰(842302)의 차트에는 M1/M2 행이 없음
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
