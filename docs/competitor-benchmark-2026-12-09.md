@@ -136,6 +136,13 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - Notebookcheck M4 Pro 리뷰(2024-12-14) 비교 차트의 Mac mini M4 항목에서 mac-mini-m4에 Geekbench 6.7 싱글/멀티(3,838/15,072)와 Cinebench 2024 싱글(177)을 기록
 - mbp-14-m4-pro는 차트에 12코어 항목이 두 개(20,458/20,385) 있어 어느 것이 리뷰 유닛인지 특정할 수 없어 보류
 
+### 후속 조치 9 — 실측 벤치마크 추가 확장 (같은 날)
+
+- **MacBook Pro 14 M5 Pro (15코어)**: Notebookcheck 프로세서 페이지의 Geekbench 6.7.1 싱글 4,302·멀티 25,892 기록 (유닛 구성 16코어 GPU·24GB가 데이터 모델과 정확히 일치). Cinebench는 해당 페이지에 없어 미측정 유지, 측정일은 확정할 수 없어 생략
+- **Mac mini M4 Pro**: Notebookcheck 리뷰(2025-01-14) 유닛(12코어 CPU·16코어 GPU·64GB) 실측 Geekbench 6.7 싱글 3,928·멀티 20,617·Metal 97,610, Cinebench 2024 싱글 174 기록. Metal 차트 헤더가 명시적이라 함께 기록
+- **MacBook Pro 14 M4 Pro (12코어)**: 기본 SKU 리뷰 차트에 동일 모델로 두 개의 실행 결과(20,458/20,385)가 있어, 첫 번째 실행을 기록하고 그 사실을 test_config에 명시. Cinebench 싱글은 단일 항목(176)이라 함께 기록
+- 실측 채움: 5종 → 8종 (나머지는 여전히 코호트·구성 일치를 확인한 뒤에만 채움)
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |

@@ -578,7 +578,13 @@ const sourceModels: Device[] = [
       source('Beetstech MacBook Pro 14 M5 Pro/Max', URL.beetstechMbpM5),
       source('Apple Newsroom M5 Pro/Max MacBook Pro', URL.newsMbpM5Pro),
     ],
-    benchmarks: bench(),
+    benchmarks: {
+      geekbench6_single: { status: 'measured', value: 4302, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-M5-Pro-15-Core-Processor-Benchmarks-and-Specs.1244350.0.html', tool_version: 'Geekbench 6.7.1', test_config: 'Notebookcheck MacBook Pro (14-inch, 2026) M5 Pro 15-core test unit (16-core GPU, 24GB RAM)' },
+      geekbench6_multi: { status: 'measured', value: 25892, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-M5-Pro-15-Core-Processor-Benchmarks-and-Specs.1244350.0.html', tool_version: 'Geekbench 6.7.1', test_config: 'Notebookcheck MacBook Pro (14-inch, 2026) M5 Pro 15-core test unit (16-core GPU, 24GB RAM)' },
+      geekbench6_metal: pending('points', REASON_GB),
+      cinebench_2024_single: pending('points', REASON_CINEBENCH),
+      cinebench_2024_multi_10min: pending('points', REASON_CINEBENCH),
+    },
     soc: {
       process_node_nm: null,
       process_node_label: null,
@@ -809,7 +815,13 @@ const sourceModels: Device[] = [
       source('Beetstech MacBook Pro 14 M4 Pro/Max', URL.beetstechMbpM4),
       source('Apple Newsroom M4 MacBook Pro', URL.newsMbpM4),
     ],
-    benchmarks: bench(),
+    benchmarks: {
+      geekbench6_single: { status: 'measured', value: 3844, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Pro-14-2024-M4-Pro-base-SKU-laptop-review-Who-needs-the-M4-Pro.932642.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck MacBook Pro 14 M4 Pro base SKU review chart (12-core CPU, 16-core GPU, 24GB RAM); chart lists two runs for this device, first-listed run recorded' },
+      geekbench6_multi: { status: 'measured', value: 20458, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Pro-14-2024-M4-Pro-base-SKU-laptop-review-Who-needs-the-M4-Pro.932642.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck MacBook Pro 14 M4 Pro base SKU review chart (12-core CPU, 16-core GPU, 24GB RAM); chart lists two runs for this device, first-listed run recorded' },
+      geekbench6_metal: pending('points', REASON_GB),
+      cinebench_2024_single: { status: 'measured', value: 176, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Pro-14-2024-M4-Pro-base-SKU-laptop-review-Who-needs-the-M4-Pro.932642.0.html', tool_version: 'Cinebench 2024', test_config: 'Notebookcheck MacBook Pro 14 M4 Pro base SKU review chart (12-core CPU, 16-core GPU, 24GB RAM); chart lists two runs for this device, first-listed run recorded' },
+      cinebench_2024_multi_10min: pending('points', REASON_CINEBENCH),
+    },
     soc: {
       process_node_nm: 3,
       process_node_label: 'TSMC 3nm (N3E)',
@@ -1472,7 +1484,13 @@ const sourceModels: Device[] = [
       source('iFixit Mac mini (2024) Fan Replacement', URL.ifixitMiniM4),
       source('Apple Newsroom M4 Mac mini', URL.newsMiniM4),
     ],
-    benchmarks: bench(),
+    benchmarks: {
+      geekbench6_single: { status: 'measured', value: 3928, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-Mac-Mini-M4-Pro-review-The-compact-and-frugal-desktop-PC-with-top-performance-and-expensive-upgrades.946883.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck Mac mini M4 Pro review unit (12-core CPU, 16-core GPU, 64GB RAM, 2TB SSD)' },
+      geekbench6_multi: { status: 'measured', value: 20617, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-Mac-Mini-M4-Pro-review-The-compact-and-frugal-desktop-PC-with-top-performance-and-expensive-upgrades.946883.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck Mac mini M4 Pro review unit (12-core CPU, 16-core GPU, 64GB RAM, 2TB SSD)' },
+      geekbench6_metal: { status: 'measured', value: 97610, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-Mac-Mini-M4-Pro-review-The-compact-and-frugal-desktop-PC-with-top-performance-and-expensive-upgrades.946883.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck Mac mini M4 Pro review unit (12-core CPU, 16-core GPU, 64GB RAM, 2TB SSD)' },
+      cinebench_2024_single: { status: 'measured', value: 174, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-Mac-Mini-M4-Pro-review-The-compact-and-frugal-desktop-PC-with-top-performance-and-expensive-upgrades.946883.0.html', tool_version: 'Cinebench 2024', test_config: 'Notebookcheck Mac mini M4 Pro review unit (12-core CPU, 16-core GPU, 64GB RAM, 2TB SSD)' },
+      cinebench_2024_multi_10min: pending('points', REASON_CINEBENCH),
+    },
     soc: {
       process_node_nm: 3,
       process_node_label: 'TSMC 3nm (N3E)',
