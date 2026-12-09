@@ -239,6 +239,14 @@ test('실측 벤치마크: 동일 스위트 출처에서 채운 모델만 measur
   const iphone16e = modelsById.get('iphone-16e')!;
   assert.equal(iphone16e.benchmarks.geekbench6_multi.status, 'measured');
   if (iphone16e.benchmarks.geekbench6_multi.status === 'measured') assert.equal(iphone16e.benchmarks.geekbench6_multi.value, 8044);
+  const ipadAir13m3 = modelsById.get('ipad-air-13-m3')!;
+  assert.equal(ipadAir13m3.benchmarks.geekbench6_single.status, 'measured');
+  if (ipadAir13m3.benchmarks.geekbench6_single.status === 'measured') assert.equal(ipadAir13m3.benchmarks.geekbench6_single.value, 2994);
+  const ipadAir11m3 = modelsById.get('ipad-air-11-m3')!;
+  assert.equal(ipadAir11m3.benchmarks.geekbench6_multi.status, 'measured');
+  if (ipadAir11m3.benchmarks.geekbench6_multi.status === 'measured') assert.equal(ipadAir11m3.benchmarks.geekbench6_multi.value, 11773);
+  // M4 페이지의 iPad Pro 13 행은 10코어·16GB라 기본 9코어 항목은 미측정 유지.
+  assert.equal(modelsById.get('ipad-pro-13-m4')!.benchmarks.geekbench6_single.status, 'unmeasured');
   const iphoneAir = modelsById.get('iphone-air')!;
   assert.equal(iphoneAir.benchmarks.geekbench6_single.status, 'measured');
   if (iphoneAir.benchmarks.geekbench6_single.status === 'measured') assert.equal(iphoneAir.benchmarks.geekbench6_single.value, 3785);
