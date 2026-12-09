@@ -365,6 +365,10 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 
 - iPhone 17e 전용 리뷰(1260530)를 찾았으나 차트에 iPhone SE·12·13 행이 없고, iPad 11 (2025) 리뷰(1006011) 차트에도 iPad 9·10세대 행이 없어 보류
 
+### 후속 조치 54 — Mac Studio M2 Ultra 리뷰 부재·M2 Max 리뷰 차트 확인 (같은 날)
+
+- Mac Studio M2 Ultra의 Notebookcheck 랩 리뷰는 찾지 못했고 관련 페이지는 뉴스뿐임. Mac Studio 2023 리뷰(752807, M2 Max 유닛)에는 Geekbench 6.7/Cinebench 2024 차트가 없어 Metal은 보류
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
