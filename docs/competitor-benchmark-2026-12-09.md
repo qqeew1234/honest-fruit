@@ -275,6 +275,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - Notebookcheck iPad Air 13 M4 2026 전용 리뷰(1279201, 유닛 M4 8코어 CPU·9코어 GPU·12GB, 2026-04-22)에서 Geekbench 6.7 싱글 3,700·멀티 13,987을 기록 (데이터 항목과 일치)
 - MacBook Air 13 M4 리뷰(1002534)의 차트에는 M2 행이 없음
 
+### 후속 조치 35 — iPad Air 11 M4 실측 (같은 날)
+
+- Notebookcheck iPad Air 11 M4 2026 전용 리뷰(1270301, 유닛 M4 8코어 CPU·9코어 GPU·12GB, 2026-04-12)에서 Geekbench 6.7 싱글 3,735·멀티 13,494를 기록 (데이터 항목과 일치)
+- iMac M4 전용 리뷰는 찾지 못해 보류
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
