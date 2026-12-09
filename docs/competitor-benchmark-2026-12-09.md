@@ -213,6 +213,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - Notebookcheck Apple M3 프로세서 페이지의 Geekbench 6.7.1 기기 행에서 iPad Air 13(싱글 2,994·멀티 11,752)·Air 11(3,019/11,773)을 기록 (M3 9코어 GPU·8GB 행, 데이터 항목과 일치). 측정일은 페이지에 없어 생략
 - iPad Air M4는 M4 9코어/10코어 양쪽 페이지 모두에 기기 행이 없음. iPad Pro 13 M4 행은 10코어·16GB 최대 구성이라 기본 9코어 항목에는 기록하지 않음. M1/M2 프로세서 페이지의 iPad 행은 Geekbench 5.5 표에만 있어 보류
 
+### 후속 조치 23 — iPhone 18 Pro 실측 (같은 날)
+
+- Notebookcheck Apple A20 Pro 프로세서 페이지의 Geekbench 6.7.1 기기 행에서 iPhone 18 Pro 싱글 4,733·멀티 12,854를 기록 (A20 Pro 7코어 GPU·12GB 행, 데이터 항목과 일치). 측정일은 페이지에 없어 생략
+- iPhone 18 Pro Max·Duo·iPad mini A20 Pro는 해당 페이지들과 5코어 페이지의 6.7.1 표에 기기 행이 없어 보류
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
