@@ -309,6 +309,10 @@ test('실측 벤치마크: 동일 스위트 출처에서 채운 모델만 measur
   assert.equal(ipadAir11m4.benchmarks.geekbench6_single.status, 'measured');
   if (ipadAir11m4.benchmarks.geekbench6_single.status === 'measured') assert.equal(ipadAir11m4.benchmarks.geekbench6_single.value, 3735);
   if (ipadAir11m4.benchmarks.geekbench6_multi.status === 'measured') assert.equal(ipadAir11m4.benchmarks.geekbench6_multi.value, 13494);
+  const ipadMiniA17 = modelsById.get('ipad-mini-a17-pro')!;
+  assert.equal(ipadMiniA17.benchmarks.geekbench6_single.status, 'measured');
+  if (ipadMiniA17.benchmarks.geekbench6_single.status === 'measured') assert.equal(ipadMiniA17.benchmarks.geekbench6_single.value, 2989);
+  if (ipadMiniA17.benchmarks.geekbench6_multi.status === 'measured') assert.equal(ipadMiniA17.benchmarks.geekbench6_multi.value, 7452);
   const iphoneAir = modelsById.get('iphone-air')!;
   assert.equal(iphoneAir.benchmarks.geekbench6_single.status, 'measured');
   if (iphoneAir.benchmarks.geekbench6_single.status === 'measured') assert.equal(iphoneAir.benchmarks.geekbench6_single.value, 3785);
