@@ -9,6 +9,20 @@
     "mac-studio": "https://support.apple.com/en-us/102231"
   },
   "models": {
+    "mbp-14-m6": {
+      "identifiers": [
+        "Mac18,1"
+      ],
+      "config": "14-inch, M6, 2026",
+      "source_url": "https://support.apple.com/en-us/108052"
+    },
+    "mac-pro-m2-ultra": {
+      "identifiers": [
+        "Mac14,8"
+      ],
+      "config": "Mac Pro (2023)",
+      "source_url": "https://support.apple.com/en-us/102887"
+    },
     "mbp-14-m1-pro": {
       "identifiers": [
         "MacBookPro18,3",

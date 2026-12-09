@@ -121,7 +121,7 @@ test('hasCpuArchitectureChange: 코어 명칭 체계 변화만 감지', () => {
 
 test('defaultPairForGroup: 실제 최신 모델을 기본쌍으로 고른다', () => {
   const expected: Record<string, string> = {
-    macbook: 'mbp-14-m5-pro',
+    macbook: 'mbp-14-m6',
     'mac-mini': 'mac-mini-m6',
     iphone: 'iphone-18-pro',
     ipad: 'ipad-mini-a20-pro',

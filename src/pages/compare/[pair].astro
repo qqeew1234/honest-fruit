@@ -4,7 +4,7 @@ import { models, modelsById, modelsInGroup, defaultPairForGroup, defaultPairForM
 import { CHECKED_AT, SITE_FALLBACK_URL } from '../../data/constants';
 import productImageIds from '../../data/image-ids.json';
 import { formatMetric, isCatalogDevice, isMacDevice, type Device, type MacDevice, type Measurement } from '../../schemas/device';
-import { buildShareMetrics, formatAsOf, hasCpuArchitectureChange, makePriceRow, pickPrice, priceCompareIssue, priceTypeLabel, sortByDifference, type ShareRow } from '../../lib/compare';
+import { buildShareMetrics, formatAsOf, formatStorage, hasCpuArchitectureChange, makePriceRow, pickPrice, priceCompareIssue, priceTypeLabel, sortByDifference, type ShareRow } from '../../lib/compare';
 import { buildVerdict, buildWorkloadNotes } from '../../lib/verdict';
 
 export const prerender = false;
@@ -26,6 +26,8 @@ const num = (value: number | null | undefined, unit = '') =>
   value == null ? '미확인' : `${value.toLocaleString('ko-KR')}${unit ? ` ${unit}` : ''}`;
 const bool = (value: boolean | null) => value == null ? '미확인' : value ? '지원' : '미지원';
 const text = (value: string | null | undefined) => value ?? '미확인';
+const storageOpts = (m: { storage_options_gb?: number[] }) =>
+  m.storage_options_gb ? m.storage_options_gb.map(formatStorage).join(' / ') : '미확인';
 const yesNo = (value: boolean) => value ? '예' : '아니오';
 const GROUP_PREFIX: Record<string, string> = {
   macbook: 'MacBook ', 'mac-mini': 'Mac mini ', 'mac-studio': 'Mac Studio ',
@@ -234,6 +236,7 @@ if (isMacDevice(deviceA) && isMacDevice(deviceB)) {
     ] },
     { title: '메모리 & 연결', eyebrow: '03 / MEMORY & PORTS', rows: [
       { label: 'RAM', a: num(A.ram_gb, 'GB'), b: num(B.ram_gb, 'GB') },
+      { label: '저장공간', a: storageOpts(A), b: storageOpts(B) },
       { label: 'USB-C 속도', a: text(A.usb_c_speed), b: text(B.usb_c_speed) },
       { label: '모뎀', a: A.modem, b: B.modem },
     ] },
@@ -254,6 +257,7 @@ if (isMacDevice(deviceA) && isMacDevice(deviceB)) {
     { label: '출시가', a: priceLabel(A), b: priceLabel(B) },
     { label: '칩', a: chipLabel(A), b: chipLabel(B) },
     { label: 'RAM', a: num(A.ram_gb, 'GB'), b: num(B.ram_gb, 'GB') },
+    { label: '저장공간', a: storageOpts(A), b: storageOpts(B) },
     { label: '주사율', a: num(A.refresh_rate_hz, 'Hz'), b: num(B.refresh_rate_hz, 'Hz') },
     { label: '망원 카메라', a: A.telephoto.available ? `${num(A.telephoto.optical_zoom_x, 'x')} 광학 줌` : '미탑재', b: B.telephoto.available ? `${num(B.telephoto.optical_zoom_x, 'x')} 광학 줌` : '미탑재' },
     { label: 'USB-C 속도', a: text(A.usb_c_speed), b: text(B.usb_c_speed) },
@@ -275,6 +279,7 @@ if (isMacDevice(deviceA) && isMacDevice(deviceB)) {
     ] },
     { title: '성능 & 확장', eyebrow: '03 / PERFORMANCE & PORTS', rows: [
       { label: 'RAM', a: num(A.ram_gb, 'GB'), b: num(B.ram_gb, 'GB') },
+      { label: '저장공간', a: storageOpts(A), b: storageOpts(B) },
       { label: 'CPU 컷칩(용량별)', a: A.cpu_binning, b: B.cpu_binning },
       { label: '커넥터', a: A.connector, b: B.connector },
       { label: '생체 인증', a: A.biometric, b: B.biometric },
@@ -291,6 +296,7 @@ if (isMacDevice(deviceA) && isMacDevice(deviceB)) {
     { label: '출시가', a: priceLabel(A), b: priceLabel(B) },
     { label: '칩', a: chipLabel(A), b: chipLabel(B) },
     { label: 'RAM', a: num(A.ram_gb, 'GB'), b: num(B.ram_gb, 'GB') },
+    { label: '저장공간', a: storageOpts(A), b: storageOpts(B) },
     { label: '패널', a: A.panel_type, b: B.panel_type },
     { label: '주사율', a: num(A.refresh_rate_hz, 'Hz'), b: num(B.refresh_rate_hz, 'Hz') },
     { label: 'SDR 최대 밝기', a: num(A.sdr_max_nits, 'nits'), b: num(B.sdr_max_nits, 'nits') },

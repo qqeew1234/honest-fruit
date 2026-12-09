@@ -273,6 +273,8 @@ const MacSpecSchema = z.object({
 const IphoneSpecSchema = z.object({
   screen_size_inch: z.number().positive(),
   ram_gb: z.number().int().positive(),
+  /** 공식 사양에 명시된 저장용량 옵션(GB). 미확인 모델은 생략한다. */
+  storage_options_gb: z.array(z.number().int().positive()).min(1).optional(),
   /** USB-C 전송 속도 급나누기. Lightning 모델은 null. */
   usb_c_speed: z.enum(['USB 2.0 (480Mbps)', 'USB 3 (10Gbps)']).nullable(),
   refresh_rate_hz: z.number().int().positive(),
@@ -294,6 +296,8 @@ const IphoneSpecSchema = z.object({
 const IpadSpecSchema = z.object({
   screen_size_inch: z.number().positive(),
   ram_gb: z.number().int().positive(),
+  /** 공식 사양에 명시된 저장용량 옵션(GB). 미확인 모델은 생략한다. */
+  storage_options_gb: z.array(z.number().int().positive()).min(1).optional(),
   /** 용량별 CPU 컷칩 여부. 예: "256/512GB 9코어 vs 1TB+ 10코어" */
   cpu_binning: z.string().min(1),
   panel_type: z.enum(['IPS LCD', 'Mini-LED', 'OLED']),
@@ -405,13 +409,18 @@ export const DeviceSchema = z.discriminatedUnion('comparison_group', [
     ...MacSpecSchema.shape,
   }),
   DeviceBaseSchema.extend({
+    comparison_group: z.literal('mac-pro'),
+    sub_lineup: z.literal('pro'),
+    ...MacSpecSchema.shape,
+  }),
+  DeviceBaseSchema.extend({
     comparison_group: z.literal('imac'),
     sub_lineup: z.literal('imac'),
     ...MacSpecSchema.shape,
   }),
   DeviceBaseSchema.extend({
     comparison_group: z.literal('iphone'),
-    sub_lineup: z.enum(['pro', 'air', 'base', 'e']),
+    sub_lineup: z.enum(['pro', 'air', 'base', 'e', 'duo']),
     ...IphoneSpecSchema.shape,
   }),
   DeviceBaseSchema.extend({
@@ -474,13 +483,14 @@ export type ComparisonGroup = Device['comparison_group'];
 /** Mac 계열 4개 그룹의 union. */
 export type MacDevice = Extract<
   Device,
-  { comparison_group: 'macbook' | 'mac-mini' | 'mac-studio' | 'imac' }
+  { comparison_group: 'macbook' | 'mac-mini' | 'mac-studio' | 'mac-pro' | 'imac' }
 >;
 
 export function isMacDevice(device: Device): device is MacDevice {
   return device.comparison_group === 'macbook'
     || device.comparison_group === 'mac-mini'
     || device.comparison_group === 'mac-studio'
+    || device.comparison_group === 'mac-pro'
     || device.comparison_group === 'imac';
 }
 
