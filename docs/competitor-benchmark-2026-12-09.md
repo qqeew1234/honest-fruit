@@ -348,6 +348,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 
 - Mac Studio M2 Ultra와 iMac M6 전용 리뷰는 찾지 못했고, iPad Pro 13 (2025)는 리뷰 컬렉션 페이지만 확인돼 보류
 
+### 후속 조치 50 — iPad Pro M5 리뷰 확인·보류 (같은 날)
+
+- iPad Pro 11 M5 전용 리뷰(1143628)를 찾았으나 유닛은 10코어 CPU·16GB라 기본 9코어 항목에는 기록하지 않음. 같은 차트의 iPad Pro 11 2024(9코어) 행 3,662/13,350은 이미 기록한 값과 일치
+- 차트에 M1/M2 행은 없음
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
