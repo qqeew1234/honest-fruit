@@ -9,6 +9,52 @@
     "mac-studio": "https://support.apple.com/en-us/102231"
   },
   "models": {
+    "mbp-14-m1-pro": {
+      "identifiers": [
+        "MacBookPro18,3",
+        "MacBookPro18,4"
+      ],
+      "config": "14-inch, 2021, M1 Pro/Max",
+      "source_url": "https://support.apple.com/en-us/108052"
+    },
+    "mbp-14-m1-max": {
+      "identifiers": [
+        "MacBookPro18,4",
+        "MacBookPro18,3"
+      ],
+      "config": "14-inch, 2021, M1 Max/Pro",
+      "source_url": "https://support.apple.com/en-us/108052"
+    },
+    "mbp-16-m1-pro": {
+      "identifiers": [
+        "MacBookPro18,1",
+        "MacBookPro18,2"
+      ],
+      "config": "16-inch, 2021, M1 Pro/Max",
+      "source_url": "https://support.apple.com/en-us/108052"
+    },
+    "mbp-16-m1-max": {
+      "identifiers": [
+        "MacBookPro18,2",
+        "MacBookPro18,1"
+      ],
+      "config": "16-inch, 2021, M1 Max/Pro",
+      "source_url": "https://support.apple.com/en-us/108052"
+    },
+    "mac-studio-m3-ultra": {
+      "identifiers": [
+        "Mac15,14"
+      ],
+      "config": "Mac Studio (2025, M3 Ultra)",
+      "source_url": "https://support.apple.com/en-us/102231"
+    },
+    "mac-studio-m5-ultra": {
+      "identifiers": [
+        "Mac17,15"
+      ],
+      "config": "Mac Studio (M5 Ultra)",
+      "source_url": "https://support.apple.com/en-us/102231"
+    },
     "mbp-14-m5": {
       "identifiers": [
         "Mac17,2"
