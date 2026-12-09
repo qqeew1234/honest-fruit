@@ -2442,7 +2442,7 @@ const sourceModels: Device[] = [
     refresh_rate_hz: 60,
     telephoto: { available: false, optical_zoom_x: null },
     prores_recording: '미지원(ProRes 녹화 없음)',
-    battery_capacity_mah: pending('mAh', REASON_MAH),
+    battery_capacity_mah: { status: 'measured', value: 4674, unit: 'mAh', source_name: 'GSMArena', source_url: 'https://www.gsmarena.com/apple_iphone_16_plus-13316.php' },
     real_battery_hours: pending('hours', REASON_BATTERY),
     modem: 'Qualcomm Snapdragon X71',
     pricing: { prices: [usLaunch(899, 'https://www.apple.com/newsroom/2024/09/apple-introduces-iphone-16-and-iphone-16-plus/')] },
