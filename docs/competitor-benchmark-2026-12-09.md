@@ -398,6 +398,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - Air 13 M3 리뷰(811129)의 CPU 값(3,026/12,034, Cinebench 싱글 141)과 MacBook Pro 14 M3 리뷰(765661)의 값(3,099/11,966, 140)이 이미 기록한 값과 일치함을 확인
 - 두 리뷰 모두 GPU 차트가 Metal/OpenCL 합쳐진 형태라 Metal은 보류 (기존 Air M5 계열과 동일한 기준)
 
+### 후속 조치 62 — MacBook Pro 16 M5 Pro 리뷰 교차 검증·Metal 보류 (같은 날)
+
+- MacBook Pro 16 M5 Pro 리뷰(1245523)의 CPU 값(4,295/28,436, Cinebench 싱글 201)이 이미 기록한 값과 일치함을 확인. GPU 차트는 Metal/OpenCL 합쳐진 형태(137,187/88,251)라 Metal은 보류
+- MacBook Pro 14 M5 Pro 전용 리뷰는 찾지 못했고 컬렉션 페이지만 확인됨
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
