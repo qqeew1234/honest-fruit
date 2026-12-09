@@ -434,6 +434,10 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 
 - Apple M4 Max(14코어)·M2 Pro(10코어) 프로세서 페이지에도 해당 기기의 Cinebench 2024 행이 없어, MacBook Pro 14 M4 Max·M2 Pro의 Cinebench 지표는 보류
 
+### 후속 조치 69 — M1 Ultra Metal 표·M2 Max Cinebench 표 부재 확인 (같은 날)
+
+- Apple M1 Ultra 프로세서 페이지에 Metal 표가 없고, M2 Max 프로세서 페이지에도 Mac Studio의 Cinebench 2024 행이 없어 보류
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
