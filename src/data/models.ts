@@ -1045,7 +1045,13 @@ const sourceModels: Device[] = [
       source('EveryMac MacBook Air M4 13-inch', URL.everymacMbaM4),
       source('Apple Newsroom M4 MacBook Air', URL.newsMbaM4),
     ],
-    benchmarks: bench(),
+    benchmarks: {
+      geekbench6_single: { status: 'measured', value: 3820, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/The-passively-cooled-M4-SoC-makes-the-competition-look-old-Apple-MacBook-Air-13-M4-base-model-review.1002534.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck MacBook Air 13 M4 base model review unit (10-core CPU, 8-core GPU, 16GB RAM)', measured_at: '2025-04-21' },
+      geekbench6_multi: { status: 'measured', value: 14903, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/The-passively-cooled-M4-SoC-makes-the-competition-look-old-Apple-MacBook-Air-13-M4-base-model-review.1002534.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck MacBook Air 13 M4 base model review unit (10-core CPU, 8-core GPU, 16GB RAM)', measured_at: '2025-04-21' },
+      geekbench6_metal: pending('points', REASON_GB),
+      cinebench_2024_single: { status: 'measured', value: 173, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/The-passively-cooled-M4-SoC-makes-the-competition-look-old-Apple-MacBook-Air-13-M4-base-model-review.1002534.0.html', tool_version: 'Cinebench 2024', test_config: 'Notebookcheck MacBook Air 13 M4 base model review unit (10-core CPU, 8-core GPU, 16GB RAM)', measured_at: '2025-04-21' },
+      cinebench_2024_multi_10min: pending('points', REASON_CINEBENCH),
+    },
     soc: {
       process_node_nm: 3,
       process_node_label: 'TSMC 3nm (N3E)',
@@ -5331,7 +5337,13 @@ const sourceModels: Device[] = [
       source('Apple MacBook Pro 모델 식별', URL.identifyMbp),
       source('Apple Newsroom M4 MacBook Pro', URL.newsMbpM4),
     ],
-    benchmarks: bench(),
+    benchmarks: {
+      geekbench6_single: { status: 'measured', value: 3836, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Pro-16-2024-review-Enormous-battery-life-and-better-performance-of-the-M4-Pro.917793.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck MacBook Pro 16 2024 M4 Pro review unit (14-core CPU, 20-core GPU, 48GB RAM, 2TB SSD)', measured_at: '2024-11-14' },
+      geekbench6_multi: { status: 'measured', value: 22509, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Pro-16-2024-review-Enormous-battery-life-and-better-performance-of-the-M4-Pro.917793.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck MacBook Pro 16 2024 M4 Pro review unit (14-core CPU, 20-core GPU, 48GB RAM, 2TB SSD)', measured_at: '2024-11-14' },
+      geekbench6_metal: pending('points', REASON_GB),
+      cinebench_2024_single: { status: 'measured', value: 178, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Pro-16-2024-review-Enormous-battery-life-and-better-performance-of-the-M4-Pro.917793.0.html', tool_version: 'Cinebench 2024', test_config: 'Notebookcheck MacBook Pro 16 2024 M4 Pro review unit (14-core CPU, 20-core GPU, 48GB RAM, 2TB SSD)', measured_at: '2024-11-14' },
+      cinebench_2024_multi_10min: pending('points', REASON_CINEBENCH),
+    },
     soc: {
       process_node_nm: 3, process_node_label: 'TSMC 3nm (N3E)', transistor_count_billion: null,
       ...cpu('10 performance + 4 efficiency', 14, null, 10, 4, 4.51),

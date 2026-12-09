@@ -149,6 +149,12 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - **실측 확장**: 16″ M5 Pro는 전용 리뷰(1245523) 유닛(18코어 CPU) 실측(4,295/28,436, Cinebench 싱글 201), 16″ M5 Max는 프로세서 페이지의 16″ 기기 행(4,335/29,256, 40코어 GPU 유닛이라 CPU 지표만) 기록. Air M3(13/15″)·Air M1·16″ M3 Pro·16″ M1 Pro는 M4 Pro 기본 SKU 리뷰(932642) 비교 차트의 Geekbench 6.7/Cinebench 2024 데이터베이스 값으로 기록 (13″ Air M3는 10코어 GPU 변형 유닛임을 test_config에 명시). 실측 모델 8종 → 15종
 - 16″ M4 Pro/Max는 전용 리뷰 차트에서 정확히 일치하는 유닛 행을 특정하지 못해 미측정 유지
 
+### 후속 조치 11 — Air M4·16인치 M4 Pro 실측 (같은 날)
+
+- MacBook Air 13 M4 리뷰(2025-04-21, 유닛: 10코어 CPU·8코어 GPU·16GB가 데이터 모델과 일치)에서 Geekbench 6.7 싱글 3,820·멀티 14,903, Cinebench 2024 싱글 173을 mba-13-m4에 기록
+- MacBook Pro 16 2024 M4 Pro 리뷰(2024-11-14, 유닛: 14코어 CPU·20코어 GPU·48GB)에서 싱글 3,836·멀티 22,509, Cinebench 싱글 178을 mbp-16-m4-pro에 기록 (차트의 GPU 지표는 Metal/OpenCL 구분이 모호해 제외)
+- Mac Studio M4 Max 전용 리뷰는 Notebookcheck에 찾지 못해(발표 뉴스만 존재) 미측정 유지. 실측 모델 15종 → 17종
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
