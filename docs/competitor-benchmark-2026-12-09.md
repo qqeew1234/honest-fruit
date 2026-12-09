@@ -124,6 +124,12 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - **Vision Air 해소**: 공식 제품이 아님을 확인 (Vision 비교 페이지 후보 URL 3종 모두 404, 제품 페이지는 Vision Pro만 존재, 뉴스룸 2025/10·2026/06·09·10 아카이브에 Vision Air 발표 없음, 지원 스펙 페이지 없음) → 스키마의 유령 서브라인업 `air` 제거
 - **GSMArena 재시도**: Playwright에 이어 내장 브라우저에서도 Cloudflare Turnstile 봇 검증("One quick check before you continue...")에 차단됨을 스크린샷으로 확인. 캡처 우회는 하지 않으며, GSMArena와의 직접 대조는 이 수단으로는 불가능한 것으로 확정 기록
 
+### 후속 조치 7 — 실측 벤치마크 부분 채움 (같은 날)
+
+- 단일 일관 출처에서만 채움: Notebookcheck MacBook Pro 14 M6 리뷰(2026-11-26)의 비교 차트에서 **Geekbench 6.7** 싱글/멀티와 **Cinebench 2024** 싱글을, 측정 단위(14인치 리뷰 유닛/비교 차트 단위)와 정확히 일치하는 모델 3종에만 기록 (mbp-14-m6, mbp-14-m5, mbp-14-m4). `tool_version`·`test_config`·`measured_at`·출처를 MeasurementSchema에 그대로 남김
+- 채우지 않은 것: GPU(Metal) 차트는 테스트명이 모호해 제외, Cinebench 2024 멀티는 10분 루프가 아니라 표준 패스라 `cinebench_2024_multi_10min`에 넣지 않음, 코어 구성(15/18코어 등)이 차트 단위와 다른 형제 모델(M5 Pro/Max, 16인치 등)은 미측정 유지
+- Ars 리뷰는 차트 데이터가 텍스트로 접근 불가(캔버스/외부 임베드), GSMArena는 봇 검증으로 끝내 비교 불가
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |

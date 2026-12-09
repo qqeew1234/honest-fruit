@@ -431,7 +431,13 @@ const sourceModels: Device[] = [
       source('Apple MacBook Pro Tech Specs', URL.mbpSpecs),
       source('Apple MacBook Pro 모델 식별', URL.identifyMbp),
     ],
-    benchmarks: bench(),
+    benchmarks: {
+      geekbench6_single: { status: 'measured', value: 4673, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Pro-14-M6-Review-No-OLED-but-the-best-single-core-performance.1458776.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck MacBook Pro 14 M6 review unit (16GB RAM, 1TB SSD)', measured_at: '2026-11-26' },
+      geekbench6_multi: { status: 'measured', value: 21247, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Pro-14-M6-Review-No-OLED-but-the-best-single-core-performance.1458776.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck MacBook Pro 14 M6 review unit (16GB RAM, 1TB SSD)', measured_at: '2026-11-26' },
+      geekbench6_metal: pending('points', REASON_GB),
+      cinebench_2024_single: { status: 'measured', value: 218, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Pro-14-M6-Review-No-OLED-but-the-best-single-core-performance.1458776.0.html', tool_version: 'Cinebench 2024', test_config: 'Notebookcheck MacBook Pro 14 M6 review unit (16GB RAM, 1TB SSD)', measured_at: '2026-11-26' },
+      cinebench_2024_multi_10min: pending('points', REASON_CINEBENCH),
+    },
     soc: {
       process_node_nm: null,
       process_node_label: null,
@@ -490,7 +496,13 @@ const sourceModels: Device[] = [
       source('EveryMac MacBook Pro M5 14-inch', URL.everymacMbpM5),
       source('Apple Newsroom M5 MacBook Pro', URL.newsMbpM5),
     ],
-    benchmarks: bench(),
+    benchmarks: {
+      geekbench6_single: { status: 'measured', value: 4326, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Pro-14-M6-Review-No-OLED-but-the-best-single-core-performance.1458776.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck MacBook Pro 14 M6 review comparison chart (Geekbench 6.7 / Cinebench 2024 suite)', measured_at: '2026-11-26' },
+      geekbench6_multi: { status: 'measured', value: 18054, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Pro-14-M6-Review-No-OLED-but-the-best-single-core-performance.1458776.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck MacBook Pro 14 M6 review comparison chart (Geekbench 6.7 / Cinebench 2024 suite)', measured_at: '2026-11-26' },
+      geekbench6_metal: pending('points', REASON_GB),
+      cinebench_2024_single: { status: 'measured', value: 200, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Pro-14-M6-Review-No-OLED-but-the-best-single-core-performance.1458776.0.html', tool_version: 'Cinebench 2024', test_config: 'Notebookcheck MacBook Pro 14 M6 review comparison chart (Geekbench 6.7 / Cinebench 2024 suite)', measured_at: '2026-11-26' },
+      cinebench_2024_multi_10min: pending('points', REASON_CINEBENCH),
+    },
     soc: {
       process_node_nm: null,
       process_node_label: null,
@@ -714,7 +726,13 @@ const sourceModels: Device[] = [
       source('Apple MacBook Pro 모델 식별', URL.identifyMbp),
       source('Apple Newsroom M4 MacBook Pro', URL.newsMbpM4),
     ],
-    benchmarks: bench(),
+    benchmarks: {
+      geekbench6_single: { status: 'measured', value: 3673, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Pro-14-M6-Review-No-OLED-but-the-best-single-core-performance.1458776.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck MacBook Pro 14 M6 review comparison chart (Geekbench 6.7 / Cinebench 2024 suite)', measured_at: '2026-11-26' },
+      geekbench6_multi: { status: 'measured', value: 15128, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Pro-14-M6-Review-No-OLED-but-the-best-single-core-performance.1458776.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck MacBook Pro 14 M6 review comparison chart (Geekbench 6.7 / Cinebench 2024 suite)', measured_at: '2026-11-26' },
+      geekbench6_metal: pending('points', REASON_GB),
+      cinebench_2024_single: { status: 'measured', value: 174, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Pro-14-M6-Review-No-OLED-but-the-best-single-core-performance.1458776.0.html', tool_version: 'Cinebench 2024', test_config: 'Notebookcheck MacBook Pro 14 M6 review comparison chart (Geekbench 6.7 / Cinebench 2024 suite)', measured_at: '2026-11-26' },
+      cinebench_2024_multi_10min: pending('points', REASON_CINEBENCH),
+    },
     soc: {
       process_node_nm: 3,
       process_node_label: 'TSMC 3nm (N3E)',

@@ -174,6 +174,20 @@ test('식별자 검색 데이터: Mac 모델 식별자와 티어 가격 메모�
   assert.equal(byId('mb-neo-a18-pro').pricing.prices[0].base_price, 599);
 });
 
+test('실측 벤치마크: 동일 스위트 출처에서 채운 모델만 measured로 기록된다', () => {
+  const m6 = modelsById.get('mbp-14-m6')!;
+  assert.equal(m6.benchmarks.geekbench6_single.status, 'measured');
+  if (m6.benchmarks.geekbench6_single.status === 'measured') {
+    assert.equal(m6.benchmarks.geekbench6_single.value, 4673);
+    assert.equal(m6.benchmarks.geekbench6_single.tool_version, 'Geekbench 6.7');
+    assert.match(m6.benchmarks.geekbench6_single.source_url, /notebookcheck\.net/);
+    assert.ok(m6.benchmarks.geekbench6_single.test_config);
+  }
+  assert.equal(m6.benchmarks.cinebench_2024_single.status, 'measured');
+  // 구성(코어 수)이 맞지 않는 형제 모델은 여전히 미측정이다.
+  assert.equal(modelsById.get('mbp-14-m5-pro')!.benchmarks.geekbench6_single.status, 'unmeasured');
+});
+
 test('데이터 무결성: 모든 모델이 고유 id와 5~8개 요약을 가진다', () => {
   assert.equal(new Set(models.map((m) => m.id)).size, models.length);
   for (const model of models) {
