@@ -361,6 +361,10 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 
 - Google 검색에서도 Mac Studio M2 Ultra의 Notebookcheck 리뷰는 나타나지 않고(YouTube 리뷰만 확인), iMac M4의 Notebookcheck 리뷰도 나타나지 않아 보류
 
+### 후속 조치 53 — iPhone 17e 리뷰 차트 확인·구형 행 부재 (같은 날)
+
+- iPhone 17e 전용 리뷰(1260530)를 찾았으나 차트에 iPhone SE·12·13 행이 없고, iPad 11 (2025) 리뷰(1006011) 차트에도 iPad 9·10세대 행이 없어 보류
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
