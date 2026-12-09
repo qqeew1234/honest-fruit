@@ -155,6 +155,13 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - MacBook Pro 16 2024 M4 Pro 리뷰(2024-11-14, 유닛: 14코어 CPU·20코어 GPU·48GB)에서 싱글 3,836·멀티 22,509, Cinebench 싱글 178을 mbp-16-m4-pro에 기록 (차트의 GPU 지표는 Metal/OpenCL 구분이 모호해 제외)
 - Mac Studio M4 Max 전용 리뷰는 Notebookcheck에 찾지 못해(발표 뉴스만 존재) 미측정 유지. 실측 모델 15종 → 17종
 
+### 후속 조치 12 — Air 15 실측·16″ M4 Max 보류 (같은 날)
+
+- MacBook Air 15 M4 전용 리뷰(976933, 유닛 10코어 CPU·10코어 GPU·16GB)에서 Geekbench 6.7 싱글 3,655·멀티 14,901·Metal 54,887, Cinebench 2024 싱글 173을 mba-15-m4에 기록
+- MacBook Air 15 M5 전용 리뷰(1244905, 유닛 10코어 CPU·10코어 GPU·32GB)에서 싱글 4,195·멀티 16,995, Cinebench 싱글 199를 mba-15-m5에 기록 (Metal 차트는 두 행으로 구분이 모호해 제외)
+- MacBook Pro 16 M4 Max 리뷰(929593)의 유닛은 16코어 CPU·40코어 GPU 최대 구성이라 데이터 모델(14코어·32GPU 기본)과 달라 미측정 유지. Mac Studio M4 Max 전용 리뷰는 찾지 못해 미측정 유지
+- 실측 모델 17종 → 19종
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |

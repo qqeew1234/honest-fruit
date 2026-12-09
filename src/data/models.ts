@@ -1123,7 +1123,13 @@ const sourceModels: Device[] = [
       source('Apple MacBook Air 모델 식별', URL.identifyMba),
       source('Apple Newsroom M5 MacBook Air', URL.newsMbaM5),
     ],
-    benchmarks: bench(),
+    benchmarks: {
+      geekbench6_single: { status: 'measured', value: 4195, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Air-15-M5-Review-Very-powerful-fanless-and-without-competition.1244905.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck MacBook Air 15 M5 review unit (10-core CPU, 10-core GPU, 32GB RAM)', measured_at: '2026-03-08' },
+      geekbench6_multi: { status: 'measured', value: 16995, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Air-15-M5-Review-Very-powerful-fanless-and-without-competition.1244905.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck MacBook Air 15 M5 review unit (10-core CPU, 10-core GPU, 32GB RAM)', measured_at: '2026-03-08' },
+      geekbench6_metal: pending('points', REASON_GB),
+      cinebench_2024_single: { status: 'measured', value: 199, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Air-15-M5-Review-Very-powerful-fanless-and-without-competition.1244905.0.html', tool_version: 'Cinebench 2024', test_config: 'Notebookcheck MacBook Air 15 M5 review unit (10-core CPU, 10-core GPU, 32GB RAM)', measured_at: '2026-03-08' },
+      cinebench_2024_multi_10min: pending('points', REASON_CINEBENCH),
+    },
     soc: {
       process_node_nm: null,
       process_node_label: null,
@@ -1194,7 +1200,13 @@ const sourceModels: Device[] = [
       source('Apple MacBook Air 모델 식별', URL.identifyMba),
       source('Apple Newsroom M4 MacBook Air', URL.newsMbaM4),
     ],
-    benchmarks: bench(),
+    benchmarks: {
+      geekbench6_single: { status: 'measured', value: 3655, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Air-15-M4-review-The-fanless-M4-SoC-is-years-ahead-of-the-competition.976933.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck MacBook Air 15 M4 review unit (10-core CPU, 10-core GPU, 16GB RAM, 1TB SSD)', measured_at: '2025-03-11' },
+      geekbench6_multi: { status: 'measured', value: 14901, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Air-15-M4-review-The-fanless-M4-SoC-is-years-ahead-of-the-competition.976933.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck MacBook Air 15 M4 review unit (10-core CPU, 10-core GPU, 16GB RAM, 1TB SSD)', measured_at: '2025-03-11' },
+      geekbench6_metal: { status: 'measured', value: 54887, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Air-15-M4-review-The-fanless-M4-SoC-is-years-ahead-of-the-competition.976933.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck MacBook Air 15 M4 review unit (10-core CPU, 10-core GPU, 16GB RAM, 1TB SSD)', measured_at: '2025-03-11' },
+      cinebench_2024_single: { status: 'measured', value: 173, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Air-15-M4-review-The-fanless-M4-SoC-is-years-ahead-of-the-competition.976933.0.html', tool_version: 'Cinebench 2024', test_config: 'Notebookcheck MacBook Air 15 M4 review unit (10-core CPU, 10-core GPU, 16GB RAM, 1TB SSD)', measured_at: '2025-03-11' },
+      cinebench_2024_multi_10min: pending('points', REASON_CINEBENCH),
+    },
     soc: {
       process_node_nm: 3,
       process_node_label: 'TSMC 3nm (N3E)',
