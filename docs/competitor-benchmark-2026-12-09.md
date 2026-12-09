@@ -385,6 +385,10 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 
 - iPhone 16 Pro 리뷰(899301) 차트에 iPhone 12·13 행이 없고, iPad Air 11 M3 리뷰(994477) 차트에도 iPad 10세대 행이 없어 보류
 
+### 후속 조치 59 — M5 Max Metal 표·Air 13 M2 행 부재 확인 (같은 날)
+
+- Apple M5 Max 프로세서 페이지에 Metal 표가 없고, MacBook Air 15 M3 리뷰(811701) 차트에도 MacBook Air 13 M2 행이 없어 보류
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
