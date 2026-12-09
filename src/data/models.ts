@@ -5912,6 +5912,9 @@ export function defaultPairForModel(model: Device): [Device, Device] | undefined
   if (predecessor) return [model, predecessor];
   const successor = slotRelative(model, 1);
   if (successor) return [model, successor];
+  // 명시된 직전 세대 체인에서 이 모델을 가리키는 후속 모델이 있으면 그 모델과 비교한다(세대가 건너뛴 경우).
+  const chainSuccessor = models.find((candidate) => candidate.predecessor_id === model.id && candidate.comparison_group === model.comparison_group);
+  if (chainSuccessor) return [model, chainSuccessor];
   if (!generationOf(model)) {
     const sibling = modelsInGroup(model.comparison_group)
       .filter((candidate) => candidate.id !== model.id && candidate.sub_lineup === model.sub_lineup && !generationOf(candidate))

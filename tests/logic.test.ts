@@ -139,6 +139,8 @@ test('기본쌍: 같은 슬롯의 다음 세대와 비교하고, 슬롯이 없�
   // 최초 세대 모델은 같은 슬롯의 다음 세대와 비교한다(이전에는 그룹 첫 모델과 임의로 비교됐다).
   assert.equal(defaultPairForModel(modelsById.get('iphone-12')!)?.[1].id, 'iphone-13');
   assert.equal(defaultPairForModel(modelsById.get('watch-series-7')!)?.[1].id, 'watch-series-8');
+  // 세대가 건너뛰어 같은 슬롯 후속이 없어도 명시 체인의 후속 모델과 비교한다.
+  assert.equal(defaultPairForModel(modelsById.get('iphone-se-2')!)?.[1].id, 'iphone-se-3');
   // 반대편 슬롯이 dataset에 없는 모델은 기본쌍이 없다(홈 링크·사이트맵에서 제외된다).
   assert.equal(defaultPairForModel(modelsById.get('mb-neo-a18-pro')!), undefined);
   assert.equal(defaultPairForModel(modelsById.get('magic-trackpad')!), undefined);
