@@ -195,7 +195,13 @@ test('실측 벤치마크: 동일 스위트 출처에서 채운 모델만 measur
   assert.equal(miniPro.benchmarks.geekbench6_metal.status, 'measured');
   if (miniPro.benchmarks.geekbench6_metal.status === 'measured') assert.equal(miniPro.benchmarks.geekbench6_metal.value, 97610);
   // 구성(코어 수)이 맞지 않는 형제 모델은 여전히 미측정이다.
-  assert.equal(modelsById.get('mbp-16-m1-pro')!.benchmarks.geekbench6_single.status, 'unmeasured');
+  assert.equal(modelsById.get('mbp-16-m2-pro')!.benchmarks.geekbench6_single.status, 'unmeasured');
+  // 신규 16인치 모델의 실측(16인치 리뷰 유닛)과 구형 Air/16인치 차트 값.
+  const m5pro16 = modelsById.get('mbp-16-m5-pro')!;
+  assert.equal(m5pro16.benchmarks.geekbench6_single.status, 'measured');
+  if (m5pro16.benchmarks.geekbench6_single.status === 'measured') assert.equal(m5pro16.benchmarks.geekbench6_single.value, 4295);
+  const air13m3 = modelsById.get('mba-13-m3')!;
+  assert.equal(air13m3.benchmarks.geekbench6_multi.status, 'measured');
   // 후속 코호트: M5 Max 리뷰 유닛(18코어 CPU)과 Mac mini M4 차트 값.
   const m5max = modelsById.get('mbp-14-m5-max')!;
   assert.equal(m5max.benchmarks.geekbench6_multi.status, 'measured');

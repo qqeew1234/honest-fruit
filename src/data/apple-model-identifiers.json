@@ -9,6 +9,38 @@
     "mac-studio": "https://support.apple.com/en-us/102231"
   },
   "models": {
+    "mbp-16-m4-pro": {
+      "identifiers": [
+        "Mac16,7",
+        "Mac16,5"
+      ],
+      "config": "16-inch, 2024, M4 Pro/Max",
+      "source_url": "https://support.apple.com/en-us/108052"
+    },
+    "mbp-16-m4-max": {
+      "identifiers": [
+        "Mac16,5",
+        "Mac16,7"
+      ],
+      "config": "16-inch, 2024, M4 Max/Pro",
+      "source_url": "https://support.apple.com/en-us/108052"
+    },
+    "mbp-16-m5-pro": {
+      "identifiers": [
+        "Mac17,6",
+        "Mac17,8"
+      ],
+      "config": "16-inch, M5 Pro, 2026",
+      "source_url": "https://support.apple.com/en-us/108052"
+    },
+    "mbp-16-m5-max": {
+      "identifiers": [
+        "Mac17,8",
+        "Mac17,6"
+      ],
+      "config": "16-inch, M5 Max, 2026",
+      "source_url": "https://support.apple.com/en-us/108052"
+    },
     "mbp-14-m6": {
       "identifiers": [
         "Mac18,1"
