@@ -146,6 +146,19 @@ test('기본쌍: 같은 슬롯의 다음 세대와 비교하고, 슬롯이 없�
   assert.equal(matchPredecessor(modelsById.get('mb-neo-a18-pro')!), undefined);
 });
 
+test('단일 모델 그룹(Mac Pro)은 같은 칩의 다른 그룹 모델과 기본쌍을 만든다', () => {
+  assert.equal(defaultPairForModel(modelsById.get('mac-pro-m2-ultra')!)?.[1].id, 'mac-studio-m2-ultra');
+  assert.equal(defaultPairForGroup('mac-pro')?.[0].id, 'mac-pro-m2-ultra');
+});
+
+test('신규 필드: 저장용량·마감·무게가 공식 스펙에서 추출된 모델에 채워져 있다', () => {
+  const iphone15 = modelsById.get('iphone-15') as unknown as { storage_options_gb?: number[]; finishes?: string[]; weight_g?: number; water_resistance?: string };
+  assert.deepEqual(iphone15.storage_options_gb, [128, 256, 512]);
+  assert.deepEqual(iphone15.finishes, ['Black', 'Blue', 'Green', 'Yellow', 'Pink']);
+  assert.equal(iphone15.weight_g, 171);
+  assert.match(iphone15.water_resistance ?? '', /IP68/);
+});
+
 test('데이터 무결성: 모든 모델이 고유 id와 5~8개 요약을 가진다', () => {
   assert.equal(new Set(models.map((m) => m.id)).size, models.length);
   for (const model of models) {

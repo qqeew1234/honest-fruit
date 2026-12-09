@@ -74,12 +74,20 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 3. 잘못된 출처 URL 3건 교정 (iPad 10세대 스펙, iPhone 16 계열·iPad mini 가격)
 4. 신규 모델 이미지 등록 (공식 OG 이미지)
 
-## 6. 잔여 백로그
+## 6. 후속 조치 (같은 날 적용)
+
+- **B-01/B-02 구현 완료**: Mac/iPhone/iPad 103종 대상 공식 스펙 페이지에서 크기·무게·방수·마감 추출
+  - 마감 87종, 무게 55종, 크기 77종, 방수 26종(iPhone)에 채움. 비교 화면 기본 식별·핵심 비교에 행 추가
+  - 추출 방식: Finish 어휘 스캔(뒤에 붙는 재질 설명 토큰 제거), Size and Weight 섹션의 Height/Width/Depth·Weight 파싱, IP68 등급 문구 파싱
+  - 제외한 것: iPhone Duo 크기(폴딩 펼침/접힘 혼재), iPad Pro 13 크기(공유 페이지에서 11형 값만 추출됨), iPhone 18 Pro 계열 마감(파싱이 부분 목록이라 제외), iPhone 12 Pro 계열 마감은 Graphite/Pacific Blue 포함해 수동 보정. iPhone 16 Pro Max 크기/무게는 Pro(무인) 페이지가 아닌 자체 페이지(121032) 값으로 교정
+- **Mac Pro 단일 모델 카드 수정**: 그룹 모델이 1개면 같은 칩 세대·등급의 타 그룹 모델(Mac Studio M2 Ultra)과 기본쌍을 만들고, 비교 페이지도 이 지정 쌍에 한해 그룹 간 조합을 허용
+
+## 7. 잔여 백로그
 
 | ID | 항목 |
 | --- | --- |
-| B-01 | 크기/무게·방수 필드 (Apple Compare·GSMArena급 스펙표) — 공식 스펙 페이지에서 추출 가능 |
-| B-02 | 색상/마감(Finish) 필드 |
+| B-01 | 크기/무게·방수 필드 잔여 커버리지 (Mac 신형·iPad Air/Pro 신형 등 마케팅 페이지 모델) |
+| B-02 | 마감 잔여 (iPhone 17 Pro 계열·16e·18 Pro 계열·iMac·Studio 신형) |
 | B-03 | 식별자(Mac17,2 등)·모델번호로 검색 |
 | B-04 | iPhone SE(2/3세대) 공식 스펙 페이지 확정 후 추가 |
 | B-05 | 용량별 가격 (현재 모델당 시작가 1개) |

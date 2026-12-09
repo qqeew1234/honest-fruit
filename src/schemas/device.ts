@@ -257,6 +257,12 @@ const BatterySchema = z.object({
 
 const MacSpecSchema = z.object({
   screen_size_inch: z.number().positive().nullable(),
+  /** 공식 사양의 마감(Finish) 목록. 미확인 모델은 생략한다. */
+  finishes: z.array(z.string().min(1)).min(1).optional(),
+  /** 공식 사양 표기 무게(그램). kg 표기는 kg×1000으로 환산한 표시값이다. */
+  weight_g: z.number().int().positive().optional(),
+  /** 공식 사양 표기 크기(높이 × 너비 × 깊이, 페이지 표기 단위 그대로). */
+  dimensions: z.string().min(1).optional(),
   /** 포트/구성별 식별자 목록. primary 항목은 model_identifier(대표값)와 일치해야 한다. */
   model_identifiers: z.array(ModelIdentifierEntrySchema).min(1),
   soc: SocSchema,
@@ -285,6 +291,14 @@ const IphoneSpecSchema = z.object({
   }),
   /** 저장용량별 ProRes 녹화 제한 등. */
   prores_recording: z.string().min(1),
+  /** 공식 사양의 마감(Finish) 목록. 미확인 모델은 생략한다. */
+  finishes: z.array(z.string().min(1)).min(1).optional(),
+  /** 공식 사양 표기 무게(그램). */
+  weight_g: z.number().int().positive().optional(),
+  /** 공식 사양 표기 크기(높이 × 너비 × 깊이, mm). */
+  dimensions: z.string().min(1).optional(),
+  /** 공식 방수 등급 표기. 예: "IP68 (6m, 30분)". */
+  water_resistance: z.string().min(1).optional(),
   battery_capacity_mah: MeasurementSchema,
   real_battery_hours: MeasurementSchema,
   /** 모뎀: Apple C시리즈 vs Qualcomm. */
@@ -307,6 +321,12 @@ const IpadSpecSchema = z.object({
   connector: z.enum(['Thunderbolt / USB4', 'USB-C (USB 3)', 'USB-C (USB 2.0)', 'Lightning']),
   biometric: z.enum(['Face ID', 'Touch ID']),
   apple_pencil: z.string().min(1),
+  /** 공식 사양의 마감(Finish) 목록. 미확인 모델은 생략한다. */
+  finishes: z.array(z.string().min(1)).min(1).optional(),
+  /** 공식 사양 표기 무게(그램). */
+  weight_g: z.number().int().positive().optional(),
+  /** 공식 사양 표기 크기(높이 × 너비 × 깊이, mm). */
+  dimensions: z.string().min(1).optional(),
 });
 
 /* ── Apple Watch 전용 스펙 ──────────────────────────────────────────────── */
