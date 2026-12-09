@@ -5,6 +5,7 @@ import {
 } from '../data/models';
 import { CHECKED_AT, SITE_FALLBACK_URL } from '../data/constants';
 import { pickPrice } from '../lib/compare';
+import { isMacDevice } from '../schemas/device';
 
 /* 정렬·표시용 가격: 비교 페이지와 같은 USD 기준(pickPrice)을 쓴다. 없으면 null(맨 아래). */
 const sortPrice = (model: Parameters<typeof pickPrice>[0]): number | null => pickPrice(model)?.base_price ?? null;
@@ -28,6 +29,9 @@ const groups = COMPARISON_GROUPS.map((group) => {
         priceText: (() => { const p = sortPrice(model); return p == null ? '가격 미확인' : `US$${p.toLocaleString('ko-KR')}`; })(),
         release: model.release_date === 'unknown' ? '미확인' : model.release_date,
         sub: model.sub_lineup,
+        // 식별자 검색용: Mac 모델 식별자(Mac17,2 등)와 대표 식별자를 영숫자만 남겨 정규화한다.
+        identifiers: [model.model_identifier, ...(isMacDevice(model) ? model.model_identifiers.map((e) => e.identifier) : [])]
+          .map((s) => s.toLowerCase().replace(/[^a-z0-9]/g, '')).join(' '),
         href: modelPair ? `/compare/${modelPair[0].id}-vs-${modelPair[1].id}` : null,
       };
     }),
@@ -67,7 +71,7 @@ const modelCount = groups.reduce((sum, group) => sum + group.models.length, 0);
           <label class="visually-hidden" for="model-search">모델 검색</label>
           <div class="search-field">
             <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="9" r="6"></circle><path d="m13.5 13.5 3 3"></path></svg>
-            <input id="model-search" type="search" placeholder="모델명·칩 검색 (예: M5 Pro, iPhone 17)" autocomplete="off" />
+            <input id="model-search" type="search" placeholder="모델명·칩·식별자 검색 (예: M5 Pro, Mac17,2)" autocomplete="off" />
             <button id="search-clear" class="search-clear" type="button" aria-label="검색어 지우기" hidden>×</button>
           </div>
           <span id="search-count" class="subtle" aria-live="polite"></span>
@@ -92,8 +96,8 @@ const modelCount = groups.reduce((sum, group) => sum + group.models.length, 0);
               <div class="home-grid">
                 {subGroup.models.map((model) => (
                   model.href
-                    ? <a class="home-link" href={model.href}><span class="home-link-name">{model.name}<small class="home-link-chip">{model.chip}</small></span><span class="home-link-meta"><small>{model.release}</small><small>{model.priceText}</small></span></a>
-                    : <span class="home-link disabled" aria-disabled="true"><span class="home-link-name">{model.name}<small class="home-link-chip">{model.chip}</small></span></span>
+                    ? <a class="home-link" href={model.href} data-identifiers={model.identifiers}><span class="home-link-name">{model.name}<small class="home-link-chip">{model.chip}</small></span><span class="home-link-meta"><small>{model.release}</small><small>{model.priceText}</small></span></a>
+                    : <span class="home-link disabled" aria-disabled="true" data-identifiers={model.identifiers}><span class="home-link-name">{model.name}<small class="home-link-chip">{model.chip}</small></span></span>
                 ))}
               </div>
             </div>
@@ -121,13 +125,20 @@ const modelCount = groups.reduce((sum, group) => sum + group.models.length, 0);
         const phrase = terms.join(' ');
         const allCards = [...document.querySelectorAll<HTMLElement>('.home-link')];
         const haystack = (card: HTMLElement) => (card.textContent ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+        const identifiersOf = (card: HTMLElement) => card.dataset.identifiers ?? '';
         const phrasePresent = phrase.includes(' ') && allCards.some((card) => haystack(card).includes(phrase));
         let visibleCount = 0;
         document.querySelectorAll<HTMLElement>('.home-subgroup').forEach((subgroup) => {
           let subgroupVisible = 0;
           subgroup.querySelectorAll<HTMLElement>('.home-link').forEach((card) => {
             const text = haystack(card);
-            const matches = phrasePresent ? text.includes(phrase) : terms.every((term) => text.includes(term));
+            const ids = identifiersOf(card);
+            const termMatches = (term: string) => {
+              if (text.includes(term)) return true;
+              const alnum = term.replace(/[^a-z0-9]/g, '');
+              return alnum.length >= 2 && ids.includes(alnum);
+            };
+            const matches = phrasePresent ? text.includes(phrase) : terms.every(termMatches);
             card.style.display = matches ? '' : 'none';
             if (matches) subgroupVisible++;
           });

@@ -161,6 +161,19 @@ test('신규 필드: 저장용량·마감·무게가 공식 스펙에서 추출�
   assert.match(iphone15.water_resistance ?? '', /IP68/);
 });
 
+test('식별자 검색 데이터: Mac 모델 식별자와 티어 가격 메모가 채워져 있다', () => {
+  const byId = (id: string) => modelsById.get(id) as unknown as {
+    model_identifier: string;
+    model_identifiers?: { identifier: string }[];
+    pricing: { prices: { base_price: number; price_note?: string }[] };
+  };
+  assert.equal(byId('mbp-14-m6').model_identifier, 'Mac18,1');
+  assert.ok(byId('mac-pro-m2-ultra').model_identifiers?.some((e) => e.identifier === 'Mac14,8'));
+  assert.equal(byId('mbp-14-m1-max').pricing.prices[0].base_price, 3099);
+  assert.match(byId('mbp-14-m1-max').pricing.prices[0].price_note ?? '', /명시되어 있지 않습니다/);
+  assert.equal(byId('mb-neo-a18-pro').pricing.prices[0].base_price, 599);
+});
+
 test('데이터 무결성: 모든 모델이 고유 id와 5~8개 요약을 가진다', () => {
   assert.equal(new Set(models.map((m) => m.id)).size, models.length);
   for (const model of models) {
