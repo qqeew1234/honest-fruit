@@ -265,6 +265,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - 같은 Mac mini M4 Pro 리뷰(946883) Metal 차트에서 MacBook Pro 14 M4 Pro Entry(16코어 GPU) Metal 99,055를 mbp-14-m4-pro에, MacBook Air 15 M3(10코어 GPU) Metal 47,699를 mba-15-m3에 기록
 - Air 15 M4 리뷰(976933)의 CPU 차트에는 Air 13·MacBook Pro 13·iMac 행이 없음
 
+### 후속 조치 33 — MacBook Neo 실측 (같은 날)
+
+- Notebookcheck MacBook Neo 전용 리뷰(1247679, 유닛 A18 Pro 5코어 GPU·8GB, 2026-03-14)에서 Geekbench 6.7 싱글 3,589·멀티 9,140·Metal 31,469와 Cinebench 2024 싱글 147을 기록 (데이터 항목과 정확히 일치)
+- iPhone 16 Pro·17 Pro 리뷰 차트에는 구형 iPhone 행이 없고, iPad Air M4 전용 리뷰는 찾지 못해 보류
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |

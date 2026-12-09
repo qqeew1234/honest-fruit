@@ -365,7 +365,13 @@ const sourceModels: Device[] = [
       source('Apple MacBook Neo Buy', URL.macbookNeoBuy),
       source('Apple Newsroom MacBook Neo', URL.newsMacbookNeo),
     ],
-    benchmarks: bench(),
+    benchmarks: {
+      geekbench6_single: { status: 'measured', value: 3589, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Neo-Review-Surprisingly-good-and-capable-laptop-for-599-with-one-big-flaw.1247679.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck MacBook Neo review unit (A18 Pro 5-core GPU, 8GB RAM)', measured_at: '2026-03-14' },
+      geekbench6_multi: { status: 'measured', value: 9140, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Neo-Review-Surprisingly-good-and-capable-laptop-for-599-with-one-big-flaw.1247679.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck MacBook Neo review unit (A18 Pro 5-core GPU, 8GB RAM)', measured_at: '2026-03-14' },
+      geekbench6_metal: { status: 'measured', value: 31469, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Neo-Review-Surprisingly-good-and-capable-laptop-for-599-with-one-big-flaw.1247679.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck MacBook Neo review unit (A18 Pro 5-core GPU, 8GB RAM)', measured_at: '2026-03-14' },
+      cinebench_2024_single: { status: 'measured', value: 147, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-MacBook-Neo-Review-Surprisingly-good-and-capable-laptop-for-599-with-one-big-flaw.1247679.0.html', tool_version: 'Cinebench 2024', test_config: 'Notebookcheck MacBook Neo review unit (A18 Pro 5-core GPU, 8GB RAM)', measured_at: '2026-03-14' },
+      cinebench_2024_multi_10min: pending('points', REASON_CINEBENCH),
+    },
     soc: {
       process_node_nm: null,
       process_node_label: null,
