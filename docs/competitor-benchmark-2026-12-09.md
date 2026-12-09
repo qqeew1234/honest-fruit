@@ -403,6 +403,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - MacBook Pro 16 M5 Pro 리뷰(1245523)의 CPU 값(4,295/28,436, Cinebench 싱글 201)이 이미 기록한 값과 일치함을 확인. GPU 차트는 Metal/OpenCL 합쳐진 형태(137,187/88,251)라 Metal은 보류
 - MacBook Pro 14 M5 Pro 전용 리뷰는 찾지 못했고 컬렉션 페이지만 확인됨
 
+### 후속 조치 63 — 결합형 GPU 차트 순서 불일치 확인·Metal 보류 유지 (같은 날)
+
+- MacBook Pro 14 M4 리뷰(923443)의 결합형 Geekbench 차트에서는 OpenCL로 보이는 행(38,291)이 먼저 오고 Metal로 보이는 행(57,998)이 뒤에 와, 리뷰마다 행 순서가 일정하지 않음을 확인. 합쳐진 차트에서는 Metal 귀속이 불가능해 기존 보류 기준을 유지
+- iPad Pro 11 2024 리뷰(842302)에는 CPU 차트만 있음
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
