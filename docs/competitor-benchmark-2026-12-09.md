@@ -413,6 +413,10 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - MacBook Air 15 M4 리뷰(976933)의 명시적 'Geekbench 6.7 / GPU Metal' 차트 행에서 MacBook Pro 14 2024 M4(10코어 GPU) Metal 57,998을 기록. 같은 차트의 Air 15 M3 행(47,699)은 이미 기록한 값과 일치
 - MacBook Pro 16 M4 Pro 리뷰(917793)에는 명시적 Metal 차트 없이 결합형 차트만 있어 보류
 
+### 후속 조치 64 — iPad Pro 13 M5 리뷰 부재 확인 (같은 날)
+
+- iPad Pro 13 (2025, M5)의 Notebookcheck 전용 리뷰는 찾지 못했고 리뷰 컬렉션 페이지만 확인됨. iPad Pro 11 M5 리뷰(1143628)는 10코어 유닛이라 기본 항목 보류 유지
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
