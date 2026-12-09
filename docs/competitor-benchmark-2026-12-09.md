@@ -421,6 +421,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 
 - Google 검색 스냅샷 전수 확인에서도 Mac mini M5 Pro 전용 Notebookcheck 리뷰는 나타나지 않고 Mac mini 2026(M6) 리뷰만 확인됨
 
+### 후속 조치 66 — Mac Studio M4 Max 리뷰 부재·iMac M6 유닛 불일치 확인 (같은 날)
+
+- Mac Studio M4 Max의 Notebookcheck 리뷰는 Google 검색에서도 나타나지 않음
+- iMac 2026(M6) 전용 리뷰(1466618)를 찾았으나 유닛은 12코어 GPU·32GB라 기본 항목(10코어·16GB)과 달라 보류. 같은 리뷰 차트에 iMac M3/M4 행도 없음
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
