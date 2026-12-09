@@ -14,6 +14,7 @@
     "test": "tsx --test tests/*.test.ts",
     "test:vitest": "vitest run",
     "generate:og": "tsx scripts/generate-og.ts",
+    "generate:icons": "tsx scripts/generate-icons.ts",
     "fetch:images": "node scripts/fetch-images.mjs",
     "update:identifiers": "tsx scripts/update-identifier-snapshot.ts",
     "preview": "astro preview",
