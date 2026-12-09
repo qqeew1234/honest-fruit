@@ -260,6 +260,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - Notebookcheck Mac mini M4 Pro 리뷰(946883)의 Geekbench 6.7 GPU Metal 차트 행에서 Mac Mini M2 Metal 45,946을 mac-mini-m2에, Mac Mini M4 Metal 57,948을 mac-mini-m4에 기록 (각 10코어 GPU 행). CPU 지표는 앞서 프로세서 페이지 행으로 기록됨. 차트 데이터베이스 행이라 측정일은 생략
 - MacBook Pro 16 M4 Pro 리뷰(917793)·Air 15 M4 리뷰(976933)의 차트에는 M2 세대 Mac 행이 없어 해당 모델들은 보류
 
+### 후속 조치 32 — MacBook Pro 14 M4 Pro·Air 15 M3 Metal 실측 (같은 날)
+
+- 같은 Mac mini M4 Pro 리뷰(946883) Metal 차트에서 MacBook Pro 14 M4 Pro Entry(16코어 GPU) Metal 99,055를 mbp-14-m4-pro에, MacBook Air 15 M3(10코어 GPU) Metal 47,699를 mba-15-m3에 기록
+- Air 15 M4 리뷰(976933)의 CPU 차트에는 Air 13·MacBook Pro 13·iMac 행이 없음
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |

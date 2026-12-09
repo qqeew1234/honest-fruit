@@ -191,6 +191,7 @@ test('실측 벤치마크: 동일 스위트 출처에서 채운 모델만 measur
   const m4pro = modelsById.get('mbp-14-m4-pro')!;
   assert.equal(m4pro.benchmarks.geekbench6_multi.status, 'measured');
   if (m4pro.benchmarks.geekbench6_multi.status === 'measured') assert.equal(m4pro.benchmarks.geekbench6_multi.value, 20458);
+  if (m4pro.benchmarks.geekbench6_metal.status === 'measured') assert.equal(m4pro.benchmarks.geekbench6_metal.value, 99055);
   const miniPro = modelsById.get('mac-mini-m4-pro')!;
   assert.equal(miniPro.benchmarks.geekbench6_metal.status, 'measured');
   if (miniPro.benchmarks.geekbench6_metal.status === 'measured') assert.equal(miniPro.benchmarks.geekbench6_metal.value, 97610);
@@ -293,6 +294,8 @@ test('실측 벤치마크: 동일 스위트 출처에서 채운 모델만 measur
   if (mba15m2.benchmarks.geekbench6_single.status === 'measured') assert.equal(mba15m2.benchmarks.geekbench6_single.value, 2593);
   if (mba15m2.benchmarks.cinebench_2024_single.status === 'measured') assert.equal(mba15m2.benchmarks.cinebench_2024_single.value, 121);
   if (macMiniM2.benchmarks.geekbench6_metal.status === 'measured') assert.equal(macMiniM2.benchmarks.geekbench6_metal.value, 45946);
+  const mba15m3 = modelsById.get('mba-15-m3')!;
+  if (mba15m3.benchmarks.geekbench6_metal.status === 'measured') assert.equal(mba15m3.benchmarks.geekbench6_metal.value, 47699);
   const iphoneAir = modelsById.get('iphone-air')!;
   assert.equal(iphoneAir.benchmarks.geekbench6_single.status, 'measured');
   if (iphoneAir.benchmarks.geekbench6_single.status === 'measured') assert.equal(iphoneAir.benchmarks.geekbench6_single.value, 3785);
