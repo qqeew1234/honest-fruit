@@ -456,7 +456,7 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
         ))}
       </nav>
 
-      <div class="compare-bar" aria-label="비교 빠른 이동">
+      <div class="compare-bar">
         <div class="cb-devices">
           <span class="cb-device" title={deviceA.name}><span class="cb-chip" aria-hidden="true">A</span>{shortName(deviceA.name, deviceA.comparison_group)}</span>
           <a class="cb-swap" href={`/compare/${deviceB.id}-vs-${deviceA.id}`} aria-label="기기 A와 B 순서 바꾸기" title="A↔B 순서 바꾸기">⇄</a>
