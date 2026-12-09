@@ -156,6 +156,7 @@ const modelCount = groups.reduce((sum, group) => sum + group.models.length, 0);
         if (searchEmpty) searchEmpty.hidden = !(query && visibleCount === 0);
       };
       searchInput?.addEventListener('input', applySearch);
+      searchInput?.addEventListener('change', applySearch);
       // 그룹 탭이 끝에 닿으면 오른쪽 페이드(스크롤 가능 표시)를 해제한다.
       const updateTabsFade = () => {
         if (!groupTabs) return;
