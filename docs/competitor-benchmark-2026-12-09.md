@@ -389,6 +389,10 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 
 - Apple M5 Max 프로세서 페이지에 Metal 표가 없고, MacBook Air 15 M3 리뷰(811701) 차트에도 MacBook Air 13 M2 행이 없어 보류
 
+### 후속 조치 60 — Mac 프로세서 페이지 Metal 표 부재 확인 (같은 날)
+
+- Apple M3 Pro(11코어)·M2 프로세서 페이지에도 Metal 표가 없어, MacBook Pro 14 M3 Pro와 MacBook Air 15 M2의 Metal 지표는 보류 (Mac 프로세서 페이지는 CPU 표만 제공)
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
