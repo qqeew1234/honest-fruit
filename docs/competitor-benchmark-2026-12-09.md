@@ -373,6 +373,10 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 
 - MacBook Pro 14 M4 리뷰(923443) 차트에 MacBook Pro 13 행이 없고, iPad Air 11 M4 리뷰(1270301) 차트에도 iPad 10세대 행이 없어 보류
 
+### 후속 조치 56 — iMac M4 리뷰 부재 재확인 (같은 날)
+
+- Google 검색에서도 iMac M4의 Notebookcheck 리뷰는 나타나지 않음 (검색어가 Mac M4 리뷰로 교정될 정도). iMac M1/M3 행도 각 프로세서 페이지에서 찾지 못해 보류
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
