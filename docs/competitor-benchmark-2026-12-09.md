@@ -334,6 +334,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - Apple A20 Pro 5코어 프로세서 페이지에 iPad mini 행이 없고, Apple M5 Ultra 프로세서 페이지(1445843)에도 Mac Studio 행이 없어 보류
 - iPad Pro 11 (2025, M5) 전용 리뷰도 찾지 못함
 
+### 후속 조치 47 — Air 13 M5 리뷰 교차 검증·Metal 보류 (같은 날)
+
+- MacBook Air 13 M5 전용 리뷰(1242707)의 Geekbench 6.7 싱글 4,185·멀티 17,072, Cinebench 2024 싱글 200이 M5 프로세서 페이지 행으로 이미 기록한 값과 일치함을 확인 (신규 기록 없음)
+- 같은 리뷰의 GPU 차트는 Metal/OpenCL 두 행이 합쳐진 형태라 구분이 모호해 Metal은 보류 (Air 15 M5와 동일한 기준). MacBook Pro 14 M5 전용 리뷰는 찾지 못함
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
