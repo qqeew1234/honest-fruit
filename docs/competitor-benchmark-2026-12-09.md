@@ -339,6 +339,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - MacBook Air 13 M5 전용 리뷰(1242707)의 Geekbench 6.7 싱글 4,185·멀티 17,072, Cinebench 2024 싱글 200이 M5 프로세서 페이지 행으로 이미 기록한 값과 일치함을 확인 (신규 기록 없음)
 - 같은 리뷰의 GPU 차트는 Metal/OpenCL 두 행이 합쳐진 형태라 구분이 모호해 Metal은 보류 (Air 15 M5와 동일한 기준). MacBook Pro 14 M5 전용 리뷰는 찾지 못함
 
+### 후속 조치 48 — iPad Pro 13 M4 리뷰 차트 교차 검증·나머지 부재 확인 (같은 날)
+
+- iPad Pro 13 2024 리뷰(863481) 차트의 iPad Pro 11 2024 행(3,662/13,350)이 M4 프로세서 페이지 행으로 이미 기록한 값과 일치함을 확인 (신규 기록 없음). 같은 차트에 M1/M2 행은 없음
+- MacBook Pro 16 M3 Max 리뷰(766414) 차트에 M2 Pro/Max 행이 없고, iPad Pro 13 M5 전용 리뷰는 찾지 못함. Mac Studio M2 Ultra 리뷰 탐색 중 브라우저 연결이 끊겨 중단
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
