@@ -319,6 +319,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 
 - MacBook Pro 16 M3 Pro 전용 리뷰와 Mac mini M5 Pro 전용 리뷰를 DuckDuckGo·Google 검색에서 찾지 못해, M2 Pro/Max 행과 Mac mini M5 Pro 실측은 보류
 
+### 후속 조치 44 — iPad Pro M5 9코어 행 귀속 불명·Studio M4 행 부재 (같은 날)
+
+- Apple M5(9코어) 프로세서 페이지에 'iPad Pro M5' 9코어 행(싱글 4,133·멀티 15,437)이 있으나 11인치/13인치 구분이 없어 어느 항목에도 귀속하지 않음. M5(10코어) 페이지에는 iPad Pro 13 행이 없음
+- Apple M4 Max(14코어) 페이지에 Mac Studio 행이 없어 보류
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
