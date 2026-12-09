@@ -1030,4 +1030,20 @@ export const summaries: Record<string, SummaryItem[]> = {
     { label: "배터리", value: "Apple 미공개" },
     { label: "ProRes", value: "ProRes (최대 4K 120fps, 외장 녹화)" },
   ],
+  "iphone-se-2": [
+    { label: "칩셋·모뎀", value: "A13 Bionic · Intel XMM7660" },
+    { label: "카메라", value: "12MP 싱글" },
+    { label: "디스플레이", value: "4.7\" LCD 60Hz" },
+    { label: "USB-C", value: "Lightning" },
+    { label: "배터리", value: "Apple 미공개" },
+    { label: "ProRes", value: "미지원(ProRes 녹화 없음)" },
+  ],
+  "iphone-se-3": [
+    { label: "칩셋·모뎀", value: "A15 Bionic · Qualcomm Snapdragon X57" },
+    { label: "카메라", value: "12MP 싱글" },
+    { label: "디스플레이", value: "4.7\" LCD 60Hz" },
+    { label: "USB-C", value: "Lightning" },
+    { label: "배터리", value: "Apple 미공개" },
+    { label: "ProRes", value: "미지원(ProRes 녹화 없음)" },
+  ],
 };
