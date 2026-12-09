@@ -305,6 +305,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - Apple M3 프로세서 페이지에 iMac 행이 없고, MacBook Pro 16 M5 Pro(1245523)·M4 Max(929593) 리뷰 차트에 M2 Pro/Max 행이 없으며, Mac Studio M1 Max 리뷰(628537) 차트에 Mac mini M1 행이 없어 보류
 - iPad Pro 13 2024 리뷰(863481) 차트 행(3,715/14,690)은 스펙 표기가 없는 10코어 유닛 행이라 기본 9코어 항목에는 기록하지 않음. iPad Air 13 M4 리뷰 차트에 iPad Pro 행이 없고, Mac mini M5 Pro 전용 리뷰도 찾지 못함
 
+### 후속 조치 41 — iPad(A16) 실측 (같은 날)
+
+- Notebookcheck iPad 11 (2025) 전용 리뷰(1006011, 유닛 A16 GPU 4코어·6GB, 2025-04-29)에서 Geekbench 6.7 싱글 2,566·멀티 5,939를 기록 (데이터 항목과 일치)
+- iPhone 18 Pro Max는 A20 Pro 프로세서 페이지와 전용 리뷰에서 행을 찾지 못했고, iPad mini A20 Pro 전용 리뷰도 찾지 못해 보류
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
