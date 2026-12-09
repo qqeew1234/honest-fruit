@@ -277,6 +277,10 @@ test('실측 벤치마크: 동일 스위트 출처에서 채운 모델만 measur
   if (mbp14m3max.benchmarks.geekbench6_multi.status === 'measured') assert.equal(mbp14m3max.benchmarks.geekbench6_multi.value, 17576);
   // iMac M6 행은 12코어 GPU·32GB라 기본 10코어·16GB 항목은 미측정 유지.
   assert.equal(modelsById.get('imac-24-m6')!.benchmarks.geekbench6_single.status, 'unmeasured');
+  const mbp14m4max = modelsById.get('mbp-14-m4-max')!;
+  assert.equal(mbp14m4max.benchmarks.geekbench6_single.status, 'measured');
+  if (mbp14m4max.benchmarks.geekbench6_single.status === 'measured') assert.equal(mbp14m4max.benchmarks.geekbench6_single.value, 4004);
+  if (mbp14m4max.benchmarks.geekbench6_multi.status === 'measured') assert.equal(mbp14m4max.benchmarks.geekbench6_multi.value, 23384);
   const iphoneAir = modelsById.get('iphone-air')!;
   assert.equal(iphoneAir.benchmarks.geekbench6_single.status, 'measured');
   if (iphoneAir.benchmarks.geekbench6_single.status === 'measured') assert.equal(iphoneAir.benchmarks.geekbench6_single.value, 3785);

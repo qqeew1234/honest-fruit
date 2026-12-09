@@ -239,6 +239,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - Notebookcheck Apple M3 Max(14코어) 프로세서 페이지의 Geekbench 6.7.1 기기 행에서 MacBook Pro 14 M3 Max 싱글 2,847·멀티 17,576을 기록 (30코어 GPU·36GB, 데이터 항목과 정확히 일치)
 - Apple M6 페이지의 iMac M6 행(12코어 GPU·32GB)은 기본 항목(10코어 GPU·16GB)과 달라 보류하고 테스트에 명시. M5 Pro(18코어) 페이지에는 Mac mini 행이 없음
 
+### 후속 조치 28 — MacBook Pro 14 M4 Max 실측 (같은 날)
+
+- Notebookcheck Apple M4 Max(14코어) 프로세서 페이지의 Geekbench 6.7.1 기기 행에서 MacBook Pro 14 M4 Max 싱글 4,004·멀티 23,384를 기록 (32코어 GPU·36GB, 데이터 항목과 정확히 일치)
+- M3 Ultra 프로세서 페이지는 검색에서 찾지 못했고, Mac mini M5 Pro 전용 리뷰도 찾지 못해 보류
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |

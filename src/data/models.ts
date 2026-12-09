@@ -895,7 +895,13 @@ const sourceModels: Device[] = [
       source('Beetstech MacBook Pro 14 M4 Pro/Max', URL.beetstechMbpM4),
       source('Ars Technica M4/M4 Pro/M4 Max 비교', URL.arsM4),
     ],
-    benchmarks: bench(),
+    benchmarks: {
+      geekbench6_single: { status: 'measured', value: 4004, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-M4-Max-14-cores-Processor-Benchmarks-and-Specs.920365.0.html', tool_version: 'Geekbench 6.7.1', test_config: 'Notebookcheck Apple M4 Max processor page device entry (MacBook Pro 14 2024 M4 Max 14-core, M4 Max 32-core GPU, 36GB RAM)' },
+      geekbench6_multi: { status: 'measured', value: 23384, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-M4-Max-14-cores-Processor-Benchmarks-and-Specs.920365.0.html', tool_version: 'Geekbench 6.7.1', test_config: 'Notebookcheck Apple M4 Max processor page device entry (MacBook Pro 14 2024 M4 Max 14-core, M4 Max 32-core GPU, 36GB RAM)' },
+      geekbench6_metal: pending('points', REASON_GB),
+      cinebench_2024_single: pending('points', REASON_CINEBENCH),
+      cinebench_2024_multi_10min: pending('points', REASON_CINEBENCH),
+    },
     soc: {
       process_node_nm: 3,
       process_node_label: 'TSMC 3nm (N3E)',
