@@ -310,6 +310,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - Notebookcheck iPad 11 (2025) 전용 리뷰(1006011, 유닛 A16 GPU 4코어·6GB, 2025-04-29)에서 Geekbench 6.7 싱글 2,566·멀티 5,939를 기록 (데이터 항목과 일치)
 - iPhone 18 Pro Max는 A20 Pro 프로세서 페이지와 전용 리뷰에서 행을 찾지 못했고, iPad mini A20 Pro 전용 리뷰도 찾지 못해 보류
 
+### 후속 조치 42 — 구형 iPhone/Mac 행 부재 확인 (같은 날)
+
+- iPhone 16e 리뷰(1009234) 차트에 iPhone SE·12·13 행이 없고, MacBook Pro 14 M3 Pro 리뷰(779538) 차트에 MacBook Pro 13 행이 없으며, iPad 11 (2025) 리뷰(1006011) 차트에 iPad 10세대 행이 없어 보류
+- Mac Studio M2 Max 전용 리뷰는 찾지 못함. 남은 미측정 모델은 대부분 6.7 이전 버전 데이터나 최대 구성 행만 존재하는 경우임
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
