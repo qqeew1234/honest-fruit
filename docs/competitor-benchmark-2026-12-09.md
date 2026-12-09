@@ -452,6 +452,10 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 
 - 사용자 지시에 따라 iPhone 16 Plus의 배터리 용량(mAh)을 GSMArena 스펙 페이지 출처로 4,674로 기록 (Apple은 mAh를 공식 문서화하지 않으므로 GSMArena를 출처로 명시). 가격은 출시가 정책 유지, 모델번호 식별자는 미지원 방침 유지
 
+### 후속 조치 73 — 전 iPhone 배터리 용량 채움 (같은 날, 사용자 지시)
+
+- 사용자 지시에 따라 iPhone 전 모델(31종)의 배터리 용량(mAh)을 GSMArena 스펙 페이지 출처로 기록. 시장별 버전이 다른 모델(iPhone 17 Pro/Pro Max, 18 Pro/Pro Max)은 Nano SIM 모델 값을 기록하고 eSIM 전용 모델 값을 test_config에 병기
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |

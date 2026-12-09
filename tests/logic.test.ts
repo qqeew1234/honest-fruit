@@ -334,6 +334,11 @@ test('실측 벤치마크: 동일 스위트 출처에서 채운 모델만 measur
   const ip16plusBattery = (modelsById.get('iphone-16-plus')! as { battery_capacity_mah: { status: string; value: number | null } }).battery_capacity_mah;
   assert.equal(ip16plusBattery.status, 'measured');
   assert.equal(ip16plusBattery.value, 4674);
+  for (const [bid, bmah] of [['iphone-17-pro-max', 4823], ['iphone-se-2', 1821], ['iphone-duo', 4883], ['iphone-12-mini', 2227]] as const) {
+    const bb = (modelsById.get(bid)! as unknown as { battery_capacity_mah: { status: string; value: number | null } }).battery_capacity_mah;
+    assert.equal(bb.status, 'measured', bid);
+    assert.equal(bb.value, bmah, bid);
+  }
   const iphoneAir = modelsById.get('iphone-air')!;
   assert.equal(iphoneAir.benchmarks.geekbench6_single.status, 'measured');
   if (iphoneAir.benchmarks.geekbench6_single.status === 'measured') assert.equal(iphoneAir.benchmarks.geekbench6_single.value, 3785);
