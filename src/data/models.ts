@@ -1283,7 +1283,13 @@ const sourceModels: Device[] = [
       source('Apple Mac mini 모델 식별', URL.identifyMini),
       source('Apple Newsroom M6 Mac mini', URL.newsMiniM6),
     ],
-    benchmarks: bench(),
+    benchmarks: {
+      geekbench6_single: { status: 'measured', value: 4698, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Compact-powerhouse-with-the-2-nm-M6-SoC-Apple-Mac-mini-2026-Review.1401148.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck Mac mini 2026 M6 review unit (12-core CPU, 12-core GPU, 24GB RAM, 512GB SSD)', measured_at: '2026-09-21' },
+      geekbench6_multi: { status: 'measured', value: 21302, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Compact-powerhouse-with-the-2-nm-M6-SoC-Apple-Mac-mini-2026-Review.1401148.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck Mac mini 2026 M6 review unit (12-core CPU, 12-core GPU, 24GB RAM, 512GB SSD)', measured_at: '2026-09-21' },
+      geekbench6_metal: { status: 'measured', value: 101981, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Compact-powerhouse-with-the-2-nm-M6-SoC-Apple-Mac-mini-2026-Review.1401148.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck Mac mini 2026 M6 review unit (12-core CPU, 12-core GPU, 24GB RAM, 512GB SSD)', measured_at: '2026-09-21' },
+      cinebench_2024_single: { status: 'measured', value: 221, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Compact-powerhouse-with-the-2-nm-M6-SoC-Apple-Mac-mini-2026-Review.1401148.0.html', tool_version: 'Cinebench 2024', test_config: 'Notebookcheck Mac mini 2026 M6 review unit (12-core CPU, 12-core GPU, 24GB RAM, 512GB SSD)', measured_at: '2026-09-21' },
+      cinebench_2024_multi_10min: pending('points', REASON_CINEBENCH),
+    },
     soc: {
       process_node_nm: null,
       process_node_label: null,

@@ -167,6 +167,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - Notebookcheck Apple M5 프로세서 페이지의 기기별 행에서 MacBook Air 13 M5(10코어 CPU·8코어 GPU·16GB) Geekbench 6.7 싱글 4,185·멀티 17,072, Cinebench 2024 싱글 200을 기록. 같은 페이지의 Air 15 M5 행(4,195/16,995/199)이 앞서 채운 리뷰 차트 값과 일치해 교차 검증됨. 측정일은 페이지에 없어 생략
 - Mac Studio M4 Max·MacBook Pro 16 M4 Max는 전용 리뷰/프로세서 페이지에서 14코어 기본 구성 행을 찾지 못해(16코어 최대 구성 행만 존재) 미측정 유지. 실측 모델 19종 → 20종
 
+### 후속 조치 14 — Mac mini M6 실측 (같은 날)
+
+- Notebookcheck Mac mini 2026 리뷰(1401148, 유닛: M6 12코어 CPU·12코어 GPU·24GB)에서 Geekbench 6.7 싱글 4,698·멀티 21,302·Metal 101,981, Cinebench 2024 싱글 221을 mac-mini-m6에 기록. Metal 차트는 같은 리뷰의 두 번째 GPU 차트(OpenCL)와 행 순서·크기로 구분해 확정 (Mac mini M4의 Metal 57,948이 같은 차트에 있어 대조 확인)
+- Mac Studio M4 Max 전용 리뷰는 Notebookcheck에 찾지 못해 미측정 유지. 실측 모델 20종 → 21종
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
