@@ -393,6 +393,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 
 - Apple M3 Pro(11코어)·M2 프로세서 페이지에도 Metal 표가 없어, MacBook Pro 14 M3 Pro와 MacBook Air 15 M2의 Metal 지표는 보류 (Mac 프로세서 페이지는 CPU 표만 제공)
 
+### 후속 조치 61 — Air 13 M3·MacBook Pro 14 M3 리뷰 교차 검증·Metal 보류 (같은 날)
+
+- Air 13 M3 리뷰(811129)의 CPU 값(3,026/12,034, Cinebench 싱글 141)과 MacBook Pro 14 M3 리뷰(765661)의 값(3,099/11,966, 140)이 이미 기록한 값과 일치함을 확인
+- 두 리뷰 모두 GPU 차트가 Metal/OpenCL 합쳐진 형태라 Metal은 보류 (기존 Air M5 계열과 동일한 기준)
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
