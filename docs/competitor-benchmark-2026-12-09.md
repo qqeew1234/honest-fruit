@@ -223,6 +223,12 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - Notebookcheck Apple M2 프로세서 페이지의 Geekbench 6.7.1 기기 행에서 Mac mini M2 싱글 2,650·멀티 10,034를 기록 (M2 10코어 GPU·16GB 행; 데이터 항목의 GPU 구성과 일치, RAM 차이는 test_config에 명시). 같은 페이지에 Air 13/15 M2·MacBook Pro 13 M2 행은 6.7.1 표에 없음
 - Apple M3 프로세서 페이지에서 MacBook Pro 14 2023 M3(10코어 GPU·16GB) Geekbench 6.7.1 싱글 3,099·멀티 11,966과 Cinebench 2024 싱글 140을 기록. GPU 정보가 없는 별도 행(3,076/11,863)은 구성 특정이 어려워 제외. iMac M3 행은 찾지 못함
 
+### 후속 조치 25 — MacBook Pro 14 M2 Pro·M3 Pro 실측 (같은 날)
+
+- Notebookcheck Apple M2 Pro(10코어) 프로세서 페이지의 Geekbench 6.7.1 기기 행에서 MacBook Pro 14 M2 Pro 싱글 2,668·멀티 12,943을 기록 (16코어 GPU·32GB 행; GPU 구성 일치, RAM 차이는 test_config에 명시)
+- Apple M3 Pro(11코어) 페이지에서 MacBook Pro 14 M3 Pro Geekbench 6.7.1 싱글 3,113·멀티 14,412와 Cinebench 2024 싱글 144를 기록 (11코어 CPU·14코어 GPU·18GB, 데이터 항목과 정확히 일치)
+- Apple M1 Pro(8코어) 페이지에는 MacBook Pro 14 행이 식별된 표에 없어 보류
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
