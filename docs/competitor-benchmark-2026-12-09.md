@@ -197,6 +197,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 
 - Apple A14 프로세서 페이지의 Geekbench 6.7.1 테이블에서 특정되는 기기 행은 iPhone 12 Pro Max뿐이라(싱글 2,171·멀티 5,064) 그 모델만 기록. 나머지 12 시리즈는 스위트 버전이 명시되지 않은 구형 테이블만 있어 보류. A15 페이지의 구형 테이블도 스위트 특정이 어려워 13 mini/Pro/Max·SE 3세대는 보류. 실측 모델 24종 → 25종
 
+### 후속 조치 20 — iPhone 17 Pro 실측·iPad Pro 11 M5 보류 (같은 날)
+
+- iPhone 17 Pro 전용 리뷰(1140998, 유닛 A19 Pro 6코어 GPU·12GB, 2025-10-19)에서 Geekbench 6.7 싱글 3,803·멀티 10,097을 iphone-17-pro에 기록
+- Apple M5 프로세서 페이지의 iPad Pro 11 2025 행은 10코어 CPU·16GB 구성(Geekbench 6.7.1 싱글 4,128·멀티 16,544)만 있어, 기본 9코어·12GB 항목(ipad-pro-11-m5)에는 기록하지 않고 미측정 유지로 테스트에 명시
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
