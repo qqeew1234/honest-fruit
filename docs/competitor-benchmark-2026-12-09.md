@@ -162,6 +162,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - MacBook Pro 16 M4 Max 리뷰(929593)의 유닛은 16코어 CPU·40코어 GPU 최대 구성이라 데이터 모델(14코어·32GPU 기본)과 달라 미측정 유지. Mac Studio M4 Max 전용 리뷰는 찾지 못해 미측정 유지
 - 실측 모델 17종 → 19종
 
+### 후속 조치 13 — Air 13 M5 실측 (같은 날)
+
+- Notebookcheck Apple M5 프로세서 페이지의 기기별 행에서 MacBook Air 13 M5(10코어 CPU·8코어 GPU·16GB) Geekbench 6.7 싱글 4,185·멀티 17,072, Cinebench 2024 싱글 200을 기록. 같은 페이지의 Air 15 M5 행(4,195/16,995/199)이 앞서 채운 리뷰 차트 값과 일치해 교차 검증됨. 측정일은 페이지에 없어 생략
+- Mac Studio M4 Max·MacBook Pro 16 M4 Max는 전용 리뷰/프로세서 페이지에서 14코어 기본 구성 행을 찾지 못해(16코어 최대 구성 행만 존재) 미측정 유지. 실측 모델 19종 → 20종
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |

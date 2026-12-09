@@ -200,6 +200,9 @@ test('실측 벤치마크: 동일 스위트 출처에서 채운 모델만 measur
   const air15m4 = modelsById.get('mba-15-m4')!;
   assert.equal(air15m4.benchmarks.geekbench6_single.status, 'measured');
   if (air15m4.benchmarks.geekbench6_single.status === 'measured') assert.equal(air15m4.benchmarks.geekbench6_single.value, 3655);
+  const air13m5 = modelsById.get('mba-13-m5')!;
+  assert.equal(air13m5.benchmarks.geekbench6_single.status, 'measured');
+  if (air13m5.benchmarks.geekbench6_single.status === 'measured') assert.equal(air13m5.benchmarks.geekbench6_single.value, 4185);
   // 신규 16인치 모델의 실측(16인치 리뷰 유닛)과 구형 Air/16인치 차트 값.
   const m5pro16 = modelsById.get('mbp-16-m5-pro')!;
   assert.equal(m5pro16.benchmarks.geekbench6_single.status, 'measured');

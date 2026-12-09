@@ -967,7 +967,13 @@ const sourceModels: Device[] = [
       source('EveryMac MacBook Air M5 13-inch', URL.everymacMbaM5),
       source('Apple Newsroom M5 MacBook Air', URL.newsMbaM5),
     ],
-    benchmarks: bench(),
+    benchmarks: {
+      geekbench6_single: { status: 'measured', value: 4185, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-M5-10-Cores-Processor-Benchmarks-and-Specs.1139129.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck Apple M5 processor page device entry (MacBook Air 13 M5, 10-core CPU, 8-core GPU, 16GB RAM)' },
+      geekbench6_multi: { status: 'measured', value: 17072, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-M5-10-Cores-Processor-Benchmarks-and-Specs.1139129.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck Apple M5 processor page device entry (MacBook Air 13 M5, 10-core CPU, 8-core GPU, 16GB RAM)' },
+      geekbench6_metal: pending('points', REASON_GB),
+      cinebench_2024_single: { status: 'measured', value: 200, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-M5-10-Cores-Processor-Benchmarks-and-Specs.1139129.0.html', tool_version: 'Cinebench 2024', test_config: 'Notebookcheck Apple M5 processor page device entry (MacBook Air 13 M5, 10-core CPU, 8-core GPU, 16GB RAM)' },
+      cinebench_2024_multi_10min: pending('points', REASON_CINEBENCH),
+    },
     soc: {
       process_node_nm: null,
       process_node_label: null,
