@@ -281,6 +281,13 @@ test('실측 벤치마크: 동일 스위트 출처에서 채운 모델만 measur
   assert.equal(mbp14m4max.benchmarks.geekbench6_single.status, 'measured');
   if (mbp14m4max.benchmarks.geekbench6_single.status === 'measured') assert.equal(mbp14m4max.benchmarks.geekbench6_single.value, 4004);
   if (mbp14m4max.benchmarks.geekbench6_multi.status === 'measured') assert.equal(mbp14m4max.benchmarks.geekbench6_multi.value, 23384);
+  const studioM1Ultra = modelsById.get('mac-studio-m1-ultra')!;
+  assert.equal(studioM1Ultra.benchmarks.geekbench6_single.status, 'measured');
+  if (studioM1Ultra.benchmarks.geekbench6_single.status === 'measured') assert.equal(studioM1Ultra.benchmarks.geekbench6_single.value, 2455);
+  const studioM2Ultra = modelsById.get('mac-studio-m2-ultra')!;
+  assert.equal(studioM2Ultra.benchmarks.geekbench6_multi.status, 'measured');
+  if (studioM2Ultra.benchmarks.geekbench6_multi.status === 'measured') assert.equal(studioM2Ultra.benchmarks.geekbench6_multi.value, 22660);
+  if (studioM2Ultra.benchmarks.cinebench_2024_single.status === 'measured') assert.equal(studioM2Ultra.benchmarks.cinebench_2024_single.value, 130);
   const iphoneAir = modelsById.get('iphone-air')!;
   assert.equal(iphoneAir.benchmarks.geekbench6_single.status, 'measured');
   if (iphoneAir.benchmarks.geekbench6_single.status === 'measured') assert.equal(iphoneAir.benchmarks.geekbench6_single.value, 3785);

@@ -244,6 +244,12 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - Notebookcheck Apple M4 Max(14코어) 프로세서 페이지의 Geekbench 6.7.1 기기 행에서 MacBook Pro 14 M4 Max 싱글 4,004·멀티 23,384를 기록 (32코어 GPU·36GB, 데이터 항목과 정확히 일치)
 - M3 Ultra 프로세서 페이지는 검색에서 찾지 못했고, Mac mini M5 Pro 전용 리뷰도 찾지 못해 보류
 
+### 후속 조치 29 — Mac Studio M1 Ultra·M2 Ultra 실측 (같은 날)
+
+- Notebookcheck Apple M1 Ultra 프로세서 페이지의 기기 행에서 Mac Studio(Mac13,2) Geekbench 6.7.1 싱글 2,455·멀티 19,403과 Cinebench 2024 싱글 113을 기록 (64GB 행)
+- Apple M2 Ultra 프로세서 페이지에서 Mac Studio(2023, Mac14,14) Geekbench 6.7.1 싱글 2,741·멀티 22,660과 Cinebench 2024 싱글 130을 기록 (128GB 행이라 RAM을 test_config에 명시; CPU 지표만 해당)
+- Apple M5 Max 페이지에는 Mac Studio 행이 없음
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |

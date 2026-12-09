@@ -4465,7 +4465,13 @@ const sourceModels: Device[] = [
       source('Apple Newsroom M1 Ultra', URL.newsM1Ultra),
       source('Apple Newsroom Mac Studio', URL.newsStudioM1),
     ],
-    benchmarks: bench(),
+    benchmarks: {
+      geekbench6_single: { status: 'measured', value: 2455, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-M1-Ultra-Processor-Benchmarks-and-Specs.1457874.0.html', tool_version: 'Geekbench 6.7.1', test_config: 'Notebookcheck Apple M1 Ultra processor page device entry (Mac Studio Mac13,2 M1 Ultra, 64GB RAM)' },
+      geekbench6_multi: { status: 'measured', value: 19403, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-M1-Ultra-Processor-Benchmarks-and-Specs.1457874.0.html', tool_version: 'Geekbench 6.7.1', test_config: 'Notebookcheck Apple M1 Ultra processor page device entry (Mac Studio Mac13,2 M1 Ultra, 64GB RAM)' },
+      geekbench6_metal: pending('points', REASON_GB),
+      cinebench_2024_single: { status: 'measured', value: 113, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-M1-Ultra-Processor-Benchmarks-and-Specs.1457874.0.html', tool_version: 'Cinebench 2024', test_config: 'Notebookcheck Apple M1 Ultra processor page device entry (Mac Studio Mac13,2 M1 Ultra, 64GB RAM)' },
+      cinebench_2024_multi_10min: pending('points', REASON_CINEBENCH),
+    },
     soc: {
       process_node_nm: 5,
       process_node_label: 'TSMC 5nm (N5)',
@@ -5139,7 +5145,13 @@ const sourceModels: Device[] = [
       source('Apple Mac Studio 모델 식별', URL.identifyStudio),
       source('Apple Newsroom M2 Ultra', URL.newsM2Ultra),
     ],
-    benchmarks: bench(),
+    benchmarks: {
+      geekbench6_single: { status: 'measured', value: 2741, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-M2-Ultra-Processor-Benchmarks-and-Specs.1429008.0.html', tool_version: 'Geekbench 6.7.1', test_config: 'Notebookcheck Apple M2 Ultra processor page device entry (Mac Studio 2023 Mac14,14 M2 Ultra, 128GB RAM)' },
+      geekbench6_multi: { status: 'measured', value: 22660, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-M2-Ultra-Processor-Benchmarks-and-Specs.1429008.0.html', tool_version: 'Geekbench 6.7.1', test_config: 'Notebookcheck Apple M2 Ultra processor page device entry (Mac Studio 2023 Mac14,14 M2 Ultra, 128GB RAM)' },
+      geekbench6_metal: pending('points', REASON_GB),
+      cinebench_2024_single: { status: 'measured', value: 130, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-M2-Ultra-Processor-Benchmarks-and-Specs.1429008.0.html', tool_version: 'Cinebench 2024', test_config: 'Notebookcheck Apple M2 Ultra processor page device entry (Mac Studio 2023 Mac14,14 M2 Ultra, 128GB RAM)' },
+      cinebench_2024_multi_10min: pending('points', REASON_CINEBENCH),
+    },
     soc: {
       process_node_nm: 5, process_node_label: 'TSMC 5nm (N5P)', transistor_count_billion: 134,
       ...cpu('24-core', 24, null, 16, 8, 3.49),
