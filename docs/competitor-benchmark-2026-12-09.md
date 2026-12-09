@@ -353,6 +353,10 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - iPad Pro 11 M5 전용 리뷰(1143628)를 찾았으나 유닛은 10코어 CPU·16GB라 기본 9코어 항목에는 기록하지 않음. 같은 차트의 iPad Pro 11 2024(9코어) 행 3,662/13,350은 이미 기록한 값과 일치
 - 차트에 M1/M2 행은 없음
 
+### 후속 조치 51 — Mac mini M5 Pro 리뷰 부재 재확인 (같은 날)
+
+- Google 검색에서도 Mac mini M5 Pro 전용 Notebookcheck 리뷰는 찾지 못했고, Mac mini 2026(M6) 리뷰만 확인됨 (mac-mini-m6 실측은 기존 기록 유지)
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
