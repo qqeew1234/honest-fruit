@@ -329,6 +329,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - Apple M5(9코어) 페이지의 'iPad Pro M5' 행 링크는 칩/GPU 페이지만 가리켜 11인치/13인치 귀속 정보를 주지 않음을 확인 (보류 유지)
 - iPhone Duo 관련 Notebookcheck 페이지는 랩 리뷰가 아닌 뉴스 기사(1430224)뿐이고, iPad Pro 11 M5 전용 리뷰도 찾지 못해 보류
 
+### 후속 조치 46 — iPad mini A20 Pro·Mac Studio M5 Ultra 행 부재 확인 (같은 날)
+
+- Apple A20 Pro 5코어 프로세서 페이지에 iPad mini 행이 없고, Apple M5 Ultra 프로세서 페이지(1445843)에도 Mac Studio 행이 없어 보류
+- iPad Pro 11 (2025, M5) 전용 리뷰도 찾지 못함
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
