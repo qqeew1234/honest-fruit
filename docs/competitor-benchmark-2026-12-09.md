@@ -442,6 +442,12 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 
 - Apple M3 Max(14코어) 프로세서 페이지에도 MacBook Pro 14의 Metal·Cinebench 2024 행이 없어 보류
 
+### 후속 조치 71 — GSMArena 스펙 페이지 직접 대조 개시: iPhone 16 Plus (같은 날)
+
+- 검색 결과 페이지(results.php3)는 Turnstile에 막히지만, 스펙 페이지 직접 URL(apple_iphone_16_plus-13316.php)은 챌린지 없이 열려 GSMArena 스펙 표를 1:1로 추출·대조함
+- 대조 결과 저장 필드 전부 일치: 크기 160.9×77.8×7.8mm, 무게 199g, 화면 6.7인치, 칩 A18(5코어 GPU), RAM 8GB, 저장용량 128/256/512GB, 색상 5종, IP68(6m·30분), USB-C 2.0, 전화 없음(망원 미지원)
+- 의도적 차이(오류 아님): 배터리 mAh는 GSMArena 4,674이나 Apple 비공개 정책으로 미측정 유지, 가격은 GSMArena 현행가($436.99) vs 데이터 출시가(US$899), 모델번호(A3290/iPhone17,4)는 식별자 미지원 방침(B-03)
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
