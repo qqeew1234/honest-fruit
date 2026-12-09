@@ -255,6 +255,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - Notebookcheck Apple M2 프로세서 페이지의 기기 행에서 MacBook Air 15 M2 Geekbench 6.7.1 싱글 2,593·멀티 10,093과 Cinebench 2024 싱글 121을 기록 (10코어 GPU·16GB 행; GPU 구성 일치, RAM 차이는 test_config에 명시)
 - 같은 페이지와 MacBook Pro 13 M2 전용 리뷰(631003, 2022년)에서는 Air 13 M2·MacBook Pro 13 M2의 Geekbench 6.7 행을 찾지 못해 보류
 
+### 후속 조치 31 — Mac mini M2 Metal 실측 (같은 날)
+
+- Notebookcheck Mac mini M4 Pro 리뷰(946883)의 Geekbench 6.7 GPU Metal 차트 행에서 Mac Mini M2 Metal 45,946을 mac-mini-m2에 기록 (M2 10코어 GPU 행). CPU 지표는 앞서 M2 프로세서 페이지 행으로 기록됨. 차트 데이터베이스 행이라 측정일은 생략
+- MacBook Pro 16 M4 Pro 리뷰(917793)·Air 15 M4 리뷰(976933)의 차트에는 M2 세대 Mac 행이 없어 해당 모델들은 보류
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |

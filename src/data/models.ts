@@ -5016,7 +5016,7 @@ const sourceModels: Device[] = [
     benchmarks: {
       geekbench6_single: { status: 'measured', value: 2650, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-M2-Processor-Benchmarks-and-Specs.632312.0.html', tool_version: 'Geekbench 6.7.1', test_config: 'Notebookcheck Apple M2 processor page device entry (Mac mini M2, M2 10-core GPU, 16GB RAM)' },
       geekbench6_multi: { status: 'measured', value: 10034, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-M2-Processor-Benchmarks-and-Specs.632312.0.html', tool_version: 'Geekbench 6.7.1', test_config: 'Notebookcheck Apple M2 processor page device entry (Mac mini M2, M2 10-core GPU, 16GB RAM)' },
-      geekbench6_metal: pending('points', REASON_GB),
+      geekbench6_metal: { status: 'measured', value: 45946, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-Mac-Mini-M4-Pro-review-The-compact-and-frugal-desktop-PC-with-top-performance-and-expensive-upgrades.946883.0.html', tool_version: 'Geekbench 6.7', test_config: 'Notebookcheck Mac mini M4 Pro review comparison chart (Mac Mini M2, M2 10-core GPU)' },
       cinebench_2024_single: pending('points', REASON_CINEBENCH),
       cinebench_2024_multi_10min: pending('points', REASON_CINEBENCH),
     },
