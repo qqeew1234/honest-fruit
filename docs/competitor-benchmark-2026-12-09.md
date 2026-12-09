@@ -377,6 +377,10 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 
 - Google 검색에서도 iMac M4의 Notebookcheck 리뷰는 나타나지 않음 (검색어가 Mac M4 리뷰로 교정될 정도). iMac M1/M3 행도 각 프로세서 페이지에서 찾지 못해 보류
 
+### 후속 조치 57 — Ultra/Max 프로세서 페이지 Metal 표 부재 확인 (같은 날)
+
+- Apple M2 Ultra·M4 Max(14코어)·M2 Max 프로세서 페이지에는 CPU 표만 있고 Metal 표가 없어, 해당 모델들의 Metal 지표는 보류
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
