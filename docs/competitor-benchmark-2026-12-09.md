@@ -250,6 +250,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - Apple M2 Ultra 프로세서 페이지에서 Mac Studio(2023, Mac14,14) Geekbench 6.7.1 싱글 2,741·멀티 22,660과 Cinebench 2024 싱글 130을 기록 (128GB 행이라 RAM을 test_config에 명시; CPU 지표만 해당)
 - Apple M5 Max 페이지에는 Mac Studio 행이 없음
 
+### 후속 조치 30 — MacBook Air 15 M2 실측 (같은 날)
+
+- Notebookcheck Apple M2 프로세서 페이지의 기기 행에서 MacBook Air 15 M2 Geekbench 6.7.1 싱글 2,593·멀티 10,093과 Cinebench 2024 싱글 121을 기록 (10코어 GPU·16GB 행; GPU 구성 일치, RAM 차이는 test_config에 명시)
+- 같은 페이지와 MacBook Pro 13 M2 전용 리뷰(631003, 2022년)에서는 Air 13 M2·MacBook Pro 13 M2의 Geekbench 6.7 행을 찾지 못해 보류
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
