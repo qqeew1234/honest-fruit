@@ -188,6 +188,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - Notebookcheck Apple A19 프로세서 페이지의 기기 행에서 iPhone 17 Geekbench 6.7.1 싱글 3,732·멀티 9,456을 기록 (요약 통계의 min/median/max와 행 값 대조로 테이블 특정). A18 Pro 프로세서 페이지에서 iPhone 16 Pro Max 싱글 3,479·멀티 8,568을 기록. 측정일은 페이지에 없어 생략하고 유닛 구성을 test_config에 명시
 - MacBook Pro 16 M4 Max(14코어)는 해당 프로세서 페이지에 16인치 기기 행이 없고 14인치 유닛 대표값만 있어 보류. Mac Studio M4 Max 전용 리뷰는 끝내 찾지 못함. 실측 모델 22종 → 24종
 
+### 후속 조치 18 — iPhone 프로세서 페이지 실측 (같은 날)
+
+- Notebookcheck A17 Pro/A16/A15 프로세서 페이지의 기기 행에서 Geekbench 6.7.1 싱글/멀티를 기록: iPhone 15 Pro(2,900/7,200)·15 Pro Max(2,930/7,244), iPhone 15(2,465/6,019)·15 Plus(2,644/6,673)·14 Pro(2,556/6,688)·14 Pro Max(2,639/6,923), iPhone 13(2,332/5,661). 요약 통계(min/median/max)와의 대조로 테이블을 특정했고, 측정일은 페이지에 없어 생략
+- 13 mini/Pro/Max·SE 3세대는 해당 페이지에 구버전(6.0) 값만 있어 보류. 실측 모델 24종 → 31종
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
