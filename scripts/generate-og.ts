@@ -3,7 +3,8 @@
  * 소셜 크롤러는 JS를 실행하지 않으므로 클라이언트 캔버스 대신 서버에서 PNG를 만든다.
  * 생성 결과는 public/og/pairs/ 에 저장되고, 해당하지 않는 조합은 og-default.png 로 폴백한다.
  */
-import { mkdirSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -121,8 +122,36 @@ for (const name of readdirSync(outDir)) {
   }
 }
 
+// 증분 생성: 쌍별 SVG 해시를 매니페스트에 기록해 내용이 같은 PNG는 다시 만들지 않는다.
+// pairs 디렉터리는 gitignore 대상이라 CI에서는 actions/cache로 재사용한다(deploy.yml 참조).
+const manifestPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), './og-manifest.json');
+const loadManifest = (): Record<string, string> => {
+  try {
+    return JSON.parse(readFileSync(manifestPath, 'utf8')) as Record<string, string>;
+  } catch {
+    return {};
+  }
+};
+const manifest = loadManifest();
+const startedAt = Date.now();
+let generated = 0;
+let skipped = 0;
 await Promise.all([...pairs.entries()].map(async ([key, [a, b]]) => {
-  await sharp(Buffer.from(svgFor(a, b))).png({ compressionLevel: 9 }).toFile(path.join(outDir, `${key}.png`));
+  const svg = svgFor(a, b);
+  const hash = createHash('sha256').update(svg).digest('hex');
+  const outPath = path.join(outDir, `${key}.png`);
+  if (manifest[key] === hash && existsSync(outPath)) {
+    skipped += 1;
+    return;
+  }
+  await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(outPath);
+  manifest[key] = hash;
+  generated += 1;
 }));
+for (const key of Object.keys(manifest)) {
+  if (!pairs.has(key)) delete manifest[key];
+}
+const sortedManifest = Object.fromEntries(Object.entries(manifest).sort(([x], [y]) => x.localeCompare(y)));
+writeFileSync(manifestPath, `${JSON.stringify(sortedManifest, null, 2)}\n`);
 
-console.log(`✓ OG 이미지 ${pairs.size}개 생성: public/og/pairs/`);
+console.log(`✓ OG 이미지 ${generated}개 생성, ${skipped}개 건너뜀 (${Date.now() - startedAt}ms): public/og/pairs/`);

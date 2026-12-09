@@ -1,5 +1,6 @@
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 
 const modelsJsonPath = fileURLToPath(new URL('../dist/client/models.json', import.meta.url));
 const json = JSON.parse(await readFile(modelsJsonPath, 'utf8'));
@@ -33,8 +34,10 @@ for (const m of json.models) {
       continue;
     }
     const buf = Buffer.from(await img.arrayBuffer());
-    await writeFile(`${dir}/${m.id}.jpg`, buf);
-    results.push(`${m.id}\tOK\t${buf.length}`);
+    // 표시 크기(220px CSS)의 2배 여유인 최대폭 880px로 줄여 저장한다(확장자는 .jpg 유지).
+    const processed = await sharp(buf).rotate().resize({ width: 880, withoutEnlargement: true }).jpeg({ quality: 84 }).toBuffer();
+    await writeFile(`${dir}/${m.id}.jpg`, processed);
+    results.push(`${m.id}\tOK\t${buf.length}->${processed.length}`);
   } catch (e) {
     results.push(`${m.id}\tERR\t${e.message}`);
   }

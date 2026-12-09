@@ -1,0 +1,21 @@
+---
+interface Props {
+  title: string;
+  aName: string;
+  bName: string;
+}
+
+const { title, aName, bName } = Astro.props;
+---
+
+<div class="spec-table">
+  <table role="table">
+    <caption>{title}</caption>
+    <thead role="rowgroup">
+      <tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" role="columnheader">{aName}</th><th scope="col" role="columnheader">{bName}</th></tr>
+    </thead>
+    <tbody role="rowgroup">
+      <slot />
+    </tbody>
+  </table>
+</div>

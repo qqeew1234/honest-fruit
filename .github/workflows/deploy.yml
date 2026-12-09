@@ -35,6 +35,15 @@ jobs:
         run: npm run validate:data
       - name: Test comparison logic
         run: npm test
+      - name: Test endpoints and SSR rendering
+        run: npm run test:vitest
+      - name: Restore generated OG image cache
+        uses: actions/cache@v4
+        with:
+          path: public/og/pairs
+          key: og-pairs-${{ hashFiles('scripts/og-manifest.json') }}
+          restore-keys: |
+            og-pairs-
       - name: Build for Cloudflare Workers
         env:
           # 변수 미설정 환경(포크 PR)에서도 엄격 모드 빌드가 실패하지 않도록 기본 도메인으로 폴백한다.

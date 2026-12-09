@@ -1,18 +1,22 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import SpecTable from '../../components/SpecTable.astro';
 import { models, modelsById, modelsInGroup, defaultPairForGroup, defaultPairForModel, COMPARISON_GROUPS, GROUP_LABEL, subLineupLabel } from '../../data/models';
 import { CHECKED_AT, SITE_FALLBACK_URL } from '../../data/constants';
 import productImageIds from '../../data/image-ids.json';
-import { formatMetric, isCatalogDevice, isMacDevice, type Device, type MacDevice, type Measurement } from '../../schemas/device';
-import { buildShareMetrics, formatAsOf, formatStorage, hasCpuArchitectureChange, makePriceRow, pickPrice, priceCompareIssue, priceTypeLabel, sortByDifference, type ShareRow } from '../../lib/compare';
+import { formatMetric, isMacDevice } from '../../schemas/device';
+import { buildShareMetrics, hasCpuArchitectureChange, makePriceRow, pickPrice, priceCompareIssue, sortByDifference } from '../../lib/compare';
 import { buildVerdict, buildWorkloadNotes } from '../../lib/verdict';
+import { buildNewestReleaseByGroup, eyebrowFor, priceLabel, shortName } from '../../lib/format';
+import { buildCompareSpecs, type Row } from '../../lib/spec-builders';
 
 export const prerender = false;
 
 const [aId, bId] = Astro.params.pair?.split('-vs-') ?? [];
 const deviceA = aId ? modelsById.get(aId) : undefined;
 const deviceB = bId ? modelsById.get(bId) : undefined;
-if (!deviceA || !deviceB) return Astro.redirect('/', 302);
+// 없는 모델 id를 포함한 쌍은 존재하지 않는 페이지로 처리한다(홈 302 아님).
+if (!deviceA || !deviceB) return Astro.rewrite('/404');
 // 자기 자신 비교, 그룹 간 비교는 의미가 없으므로 기본쌍으로 돌려보낸다.
 // 예외: 그룹에 모델이 1개뿐인 경우의 지정 기본쌍(예: Mac Pro ↔ Mac Studio)은 허용한다.
 const allowedCrossPair = (() => {
@@ -24,106 +28,13 @@ if (aId === bId || (deviceA.comparison_group !== deviceB.comparison_group && !al
   return Astro.redirect(fallback ? `/compare/${fallback[0].id}-vs-${fallback[1].id}` : '/', 302);
 }
 
-const TIER_LABEL: Record<string, string> = { base: '기본', pro: 'Pro', max: 'Max', ultra: 'Ultra', se: 'SE' };
-const DESKTOP_GROUPS = new Set(['mac-mini', 'mac-studio', 'mac-pro', 'imac']);
-
-const num = (value: number | null | undefined, unit = '') =>
-  value == null ? '미확인' : `${value.toLocaleString('ko-KR')}${unit ? ` ${unit}` : ''}`;
-const bool = (value: boolean | null) => value == null ? '미확인' : value ? '지원' : '미지원';
-const text = (value: string | null | undefined) => value ?? '미확인';
-const storageOpts = (m: { storage_options_gb?: number[] }) =>
-  m.storage_options_gb ? m.storage_options_gb.map(formatStorage).join(' / ') : '미확인';
-const finishesText = (m: { finishes?: string[] }) => m.finishes ? m.finishes.join(', ') : '미확인';
-const weightText = (m: { weight_g?: number }) => m.weight_g ? `${m.weight_g.toLocaleString('ko-KR')} g` : '미확인';
-const yesNo = (value: boolean) => value ? '예' : '아니오';
-const GROUP_PREFIX: Record<string, string> = {
-  macbook: 'MacBook ', 'mac-mini': 'Mac mini ', 'mac-studio': 'Mac Studio ',
-  imac: 'iMac ', iphone: 'iPhone ', ipad: 'iPad ', watch: 'Apple Watch ', silicon: 'Apple ', vision: 'Apple ',
-};
-const shortName = (name: string, group: string) => {
-  const prefix = GROUP_PREFIX[group];
-  return prefix && name.startsWith(prefix) ? name.slice(prefix.length) : name;
-};
-const eyebrowFor = (eyebrow: string, n: number) =>
-  `${String(n).padStart(2, '0')} / ${eyebrow.replace(/^\d+\s*\/\s*/, '')}`;
-
-type Row = { label: string; a: string; b: string };
-type SpecGroup = { title: string; eyebrow: string; rows: Row[] };
-type MetricGroup = { title: string; eyebrow: string; rows: { label: string; a: Measurement; b: Measurement }[] };
-
-const specGroups: SpecGroup[] = [];
-const metricGroups: MetricGroup[] = [];
-let keyRows: Row[] = [];
-let shareRows: ShareRow[] = [];
-
-const monthIndex = (value: string) => {
-  const [year, month] = value.split('-').map(Number);
-  return year * 12 + (month - 1);
-};
-const monthIndexOrNull = (value: string | undefined) => value && value !== 'unknown' ? monthIndex(value) : null;
-const knownDate = (value: string) => value === 'unknown' ? '미확인' : value;
-
-const newestReleaseByGroup = new Map<string, string>();
-for (const model of models) {
-  if (model.release_date === 'unknown') continue;
-  const current = newestReleaseByGroup.get(model.comparison_group);
-  if (!current || current === 'unknown' || model.release_date > current) newestReleaseByGroup.set(model.comparison_group, model.release_date);
-}
-
-/**
- * 단종일이 데이터에 없을 때 "현행"으로 단정하지 않는다.
- * 같은 슬롯(그룹·라인업·칩 등급·Mac은 화면 크기)의 후속 모델이 없고
- * 그룹 최신 출시일과 24개월 이내일 때만 현행으로 표시한다.
- */
-const statusLabel = (model: Device) => {
-  if (model.discontinued_date) return model.discontinued_date;
-  if (model.release_date === 'unknown') return '단종 여부 미확인';
-  const newerInSlot = models.some((other) => {
-    if (other.id === model.id || other.comparison_group !== model.comparison_group) return false;
-    if (other.sub_lineup !== model.sub_lineup || other.chip_tier !== model.chip_tier) return false;
-    if (other.release_date === 'unknown') return false;
-    if (isMacDevice(model)) {
-      if (!isMacDevice(other) || other.screen_size_inch !== model.screen_size_inch) return false;
-    }
-    return other.release_date > model.release_date;
-  });
-  const newest = newestReleaseByGroup.get(model.comparison_group) ?? model.release_date;
-  const recent = (monthIndexOrNull(newest) ?? monthIndex(model.release_date)) - monthIndex(model.release_date) <= 24;
-  if (!newerInSlot && recent) return '현행';
-  return model.discontinued_date == null && !recent ? '단종 여부 미확인' : '미확인';
-};
-
-const identityRows = (a: Device, b: Device): Row[] => [
-  { label: '모델 식별자', a: a.model_identifier, b: b.model_identifier },
-  { label: '폼팩터', a: `${GROUP_LABEL[a.comparison_group]} ${subLineupLabel(a.comparison_group, a.sub_lineup)}`, b: `${GROUP_LABEL[b.comparison_group]} ${subLineupLabel(b.comparison_group, b.sub_lineup)}` },
-  { label: '칩', a: `${a.chip_name} (${TIER_LABEL[a.chip_tier] ?? a.chip_tier})`, b: `${b.chip_name} (${TIER_LABEL[b.chip_tier] ?? b.chip_tier})` },
-  { label: '컷칩(빈닝)', a: yesNo(a.is_binned), b: yesNo(b.is_binned) },
-  { label: '출시', a: knownDate(a.release_date), b: knownDate(b.release_date) },
-  { label: '단종', a: statusLabel(a), b: statusLabel(b) },
-  { label: '직전 모델', a: a.predecessor_id ? (modelsById.get(a.predecessor_id)?.name ?? a.predecessor_id) : '미지정', b: b.predecessor_id ? (modelsById.get(b.predecessor_id)?.name ?? b.predecessor_id) : '미지정' },
-];
-
-const benchmarkRows = (a: Device, b: Device): { label: string; a: Measurement; b: Measurement }[] => [
-  { label: 'Geekbench 6 싱글', a: a.benchmarks.geekbench6_single, b: b.benchmarks.geekbench6_single },
-  { label: 'Geekbench 6 멀티', a: a.benchmarks.geekbench6_multi, b: b.benchmarks.geekbench6_multi },
-  { label: 'Geekbench 6 Metal', a: a.benchmarks.geekbench6_metal, b: b.benchmarks.geekbench6_metal },
-  { label: 'Cinebench 2024 싱글', a: a.benchmarks.cinebench_2024_single, b: b.benchmarks.cinebench_2024_single },
-  { label: 'Cinebench 2024 멀티 (10분)', a: a.benchmarks.cinebench_2024_multi_10min, b: b.benchmarks.cinebench_2024_multi_10min },
-];
-
-const priceLabel = (m: Device) => {
-  const price = pickPrice(m);
-  if (!price) return '미확인';
-  const symbol = price.currency === 'USD' ? 'US$' : '₩';
-  return `${symbol}${price.base_price.toLocaleString('ko-KR')} · ${priceTypeLabel(price)} (${price.region} · ${formatAsOf(price.as_of_date)})`;
-};
+const newestReleaseByGroup = buildNewestReleaseByGroup(models);
+const builtSpecs = buildCompareSpecs(deviceA, deviceB, newestReleaseByGroup);
+const { specGroups, metricGroups, keyRows } = builtSpecs;
+let shareRows = builtSpecs.shareRows;
 
 const priceA = pickPrice(deviceA);
 const priceB = pickPrice(deviceB);
-
-const chipLabel = (m: Device) => `${m.chip_name} (${TIER_LABEL[m.chip_tier] ?? m.chip_tier})`;
-const displaySummary = (m: MacDevice) =>
-  m.screen_size_inch == null ? '데스크톱' : `${m.screen_size_inch}" · ${text(m.display.resolution_px)} · ${num(m.display.refresh_rate_hz, 'Hz')}`;
 
 const summaryA = deviceA.summary ?? [];
 const summaryB = deviceB.summary ?? [];
@@ -133,268 +44,6 @@ const summaryRows = summaryLabels.map((label) => ({
   a: summaryA.find((s) => s.label === label)?.value ?? '—',
   b: summaryB.find((s) => s.label === label)?.value ?? '—',
 }));
-
-if (isMacDevice(deviceA) && isMacDevice(deviceB)) {
-  const A: MacDevice = deviceA;
-  const B: MacDevice = deviceB;
-  const row = (label: string, fn: (m: MacDevice) => string): Row => ({ label, a: fn(A), b: fn(B) });
-  specGroups.push(
-    { title: '기본 식별', eyebrow: '01 / IDENTITY', rows: [
-      ...identityRows(A, B),
-      { label: '화면 크기', a: A.screen_size_inch == null ? '데스크톱' : `${A.screen_size_inch}"`, b: B.screen_size_inch == null ? '데스크톱' : `${B.screen_size_inch}"` },
-      { label: '크기', a: text(A.dimensions), b: text(B.dimensions) },
-      { label: '무게', a: weightText(A), b: weightText(B) },
-      { label: '마감', a: finishesText(A), b: finishesText(B) },
-    ] },
-    { title: '칩셋 & 아키텍처', eyebrow: '02 / SoC', rows: [
-      row('제조 공정', (m) => text(m.soc.process_node_label)),
-      row('CPU 구성', (m) => `${m.soc.cpu_cores_label} · ${m.soc.cpu_cores_total}코어`),
-      row('최대 부스트', (m) => num(m.soc.cpu_boost_clock_ghz, 'GHz')),
-      row('GPU 코어', (m) => num(m.soc.gpu_cores, '코어')),
-      row('하드웨어 레이트레이싱', (m) => bool(m.soc.hardware_ray_tracing)),
-      row('Neural Engine', (m) => `${num(m.soc.npu_cores, '코어')}${m.soc.npu_tops == null ? '' : ` · ${m.soc.npu_tops} TOPS`}${m.soc.npu_note ? ` · ${m.soc.npu_note}` : ''}`),
-      row('미디어 엔진', (m) => `인코더 ${m.soc.video_encode_engines} · ProRes ${m.soc.prores_engines}`),
-      row('AV1 하드웨어 디코드', (m) => bool(m.soc.av1_hardware_decode)),
-    ] },
-    { title: '통합 메모리', eyebrow: '03 / MEMORY', rows: [
-      row('메모리 규격', (m) => text(m.memory.memory_type)),
-      row('메모리 대역폭', (m) => num(m.memory.memory_bandwidth_gbps, 'GB/s')),
-      row('기본 RAM', (m) => num(m.memory.base_ram_gb, 'GB')),
-      row('최대 RAM', (m) => num(m.memory.max_ram_gb, 'GB')),
-      row('RAM 선택지', (m) => m.memory.available_ram_options_gb.map((g) => `${g}GB`).join(' / ')),
-      row('메모리 구성 유의', (m) => m.memory.memory_note ?? '—'),
-      row('최대 wired VRAM 비율', (m) => num(m.memory.max_wired_vram_pct, '%')),
-    ] },
-    { title: '스토리지 & 낸드', eyebrow: '04 / STORAGE', rows: [
-      row('기본 SSD', (m) => num(m.storage.base_ssd_gb, 'GB')),
-      row('최대 SSD', (m) => num(m.storage.max_ssd_gb, 'GB')),
-      row('기본 모델 NAND 칩 수', (m) => num(m.storage.base_ssd_nand_count, '개')),
-      row('사용자 교체', (m) => m.storage.is_user_replaceable == null ? '미확인' : bool(m.storage.is_user_replaceable)),
-      row('스토리지 유의', (m) => m.storage.storage_note ?? '—'),
-    ] },
-    { title: '디스플레이', eyebrow: '05 / DISPLAY', rows: [
-      row('패널', (m) => m.display.panel_type ?? (DESKTOP_GROUPS.has(m.comparison_group) && m.screen_size_inch == null ? '해당 없음' : '미확인')),
-      row('해상도', (m) => text(m.display.resolution_px)),
-      row('픽셀 밀도', (m) => num(m.display.ppi, 'ppi')),
-      row('주사율', (m) => num(m.display.refresh_rate_hz, 'Hz')),
-      row('SDR 최대 밝기', (m) => num(m.display.sdr_max_nits, 'nits')),
-      row('HDR 피크 밝기', (m) => num(m.display.hdr_peak_nits, 'nits')),
-      row('PWM 플리커', (m) => m.display.has_pwm_flicker == null ? '미확인' : m.display.has_pwm_flicker ? '있음' : '없음'),
-      row('나노 텍스처 옵션', (m) => m.display.nano_texture_option.available ? `지원${m.display.nano_texture_option.add_price_usd ? ` (+US$${m.display.nano_texture_option.add_price_usd})` : ''}` : '미지원'),
-    ] },
-    { title: '포트 & 확장성', eyebrow: '06 / PORTS', rows: [
-      row('최대 외장 디스플레이', (m) => num(m.ports.max_external_displays, '대')),
-      row('최대 대수에 클램쉘 필요', (m) => DESKTOP_GROUPS.has(m.comparison_group) ? '해당 없음' : m.ports.clamshell_required_for_max_displays == null ? '미확인' : yesNo(m.ports.clamshell_required_for_max_displays)),
-      row('Thunderbolt', (m) => m.ports.thunderbolt_version ? `${m.ports.thunderbolt_version} · ${m.ports.thunderbolt_port_count}포트` : '미확인'),
-      row('HDMI', (m) => text(m.ports.hdmi_version)),
-      row('SDXC 슬롯', (m) => bool(m.ports.has_sdxc_slot)),
-      row('MagSafe', (m) => bool(m.ports.has_magsafe)),
-      row('이더넷', (m) => m.comparison_group === 'macbook' && m.ports.ethernet_spec == null ? '해당 없음' : text(m.ports.ethernet_spec)),
-      row('Wi-Fi', (m) => text(m.ports.wifi_version)),
-      row('Bluetooth', (m) => text(m.ports.bluetooth_version)),
-    ] },
-  );
-  metricGroups.push(
-    { title: '발열 · 지속 성능 · SSD', eyebrow: '07 / COOLING & STORAGE', rows: [
-      { label: '최대 팬 소음', a: A.thermals.max_fan_noise_dba, b: B.thermals.max_fan_noise_dba },
-      ...benchmarkRows(A, B),
-      { label: '지속 부하 유지율', a: A.thermals.sustained_throttle_retention_pct, b: B.thermals.sustained_throttle_retention_pct },
-      { label: 'LLM 토큰 생성 (8B Q4_K_M)', a: A.thermals.llm_token_gen_tps, b: B.thermals.llm_token_gen_tps },
-      { label: 'SoC 최대 소비전력', a: A.thermals.soc_max_power_w, b: B.thermals.soc_max_power_w },
-      { label: 'SSD 순차 읽기', a: A.storage.ssd_seq_read_mbps, b: B.storage.ssd_seq_read_mbps },
-      { label: 'SSD 순차 쓰기', a: A.storage.ssd_seq_write_mbps, b: B.storage.ssd_seq_write_mbps },
-    ] },
-    { title: '배터리 & 전원', eyebrow: '08 / BATTERY', rows: [
-      { label: '배터리 용량', a: A.battery.battery_capacity_wh, b: B.battery.battery_capacity_wh },
-      { label: '동봉 어댑터', a: A.battery.bundled_adapter_w, b: B.battery.bundled_adapter_w },
-      { label: '실측 Wi-Fi 배터리', a: A.battery.real_battery_wifi_hours, b: B.battery.real_battery_wifi_hours },
-    ] },
-  );
-  const bwA = A.memory.memory_bandwidth_gbps, bwB = B.memory.memory_bandwidth_gbps;
-  shareRows = [
-    { label: 'CPU 코어', a: A.soc.cpu_cores_total, b: B.soc.cpu_cores_total, unit: '코어', polarity: 'higher' },
-    { label: 'GPU 코어', a: A.soc.gpu_cores, b: B.soc.gpu_cores, unit: '코어', polarity: 'higher' },
-    { label: '메모리 대역폭', a: bwA, b: bwB, unit: 'GB/s', polarity: 'higher' },
-    { label: '최대 RAM', a: A.memory.max_ram_gb, b: B.memory.max_ram_gb, unit: 'GB', polarity: 'higher' },
-    { label: '기본 SSD', a: A.storage.base_ssd_gb, b: B.storage.base_ssd_gb, unit: 'GB', polarity: 'higher', format: 'storage' },
-  ];
-  keyRows = [
-    { label: '출시가', a: priceLabel(A), b: priceLabel(B) },
-    { label: '칩', a: chipLabel(A), b: chipLabel(B) },
-    { label: 'CPU', a: `${A.soc.cpu_cores_label} · ${A.soc.cpu_cores_total}코어`, b: `${B.soc.cpu_cores_label} · ${B.soc.cpu_cores_total}코어` },
-    { label: 'GPU', a: num(A.soc.gpu_cores, '코어'), b: num(B.soc.gpu_cores, '코어') },
-    { label: '메모리 대역폭', a: num(A.memory.memory_bandwidth_gbps, 'GB/s'), b: num(B.memory.memory_bandwidth_gbps, 'GB/s') },
-    { label: 'RAM', a: `${num(A.memory.base_ram_gb, 'GB')} / 최대 ${num(A.memory.max_ram_gb, 'GB')}`, b: `${num(B.memory.base_ram_gb, 'GB')} / 최대 ${num(B.memory.max_ram_gb, 'GB')}` },
-    { label: 'SSD', a: `${num(A.storage.base_ssd_gb, 'GB')} / 최대 ${num(A.storage.max_ssd_gb, 'GB')}`, b: `${num(B.storage.base_ssd_gb, 'GB')} / 최대 ${num(B.storage.max_ssd_gb, 'GB')}` },
-    { label: '디스플레이', a: displaySummary(A), b: displaySummary(B) },
-    { label: '배터리', a: formatMetric(A.battery.battery_capacity_wh), b: formatMetric(B.battery.battery_capacity_wh) },
-    { label: '무게', a: weightText(A), b: weightText(B) },
-    { label: '마감', a: finishesText(A), b: finishesText(B) },
-    { label: '최대 외장 디스플레이', a: num(A.ports.max_external_displays, '대'), b: num(B.ports.max_external_displays, '대') },
-    { label: 'Thunderbolt', a: A.ports.thunderbolt_version ? `${A.ports.thunderbolt_version} · ${A.ports.thunderbolt_port_count}포트` : '미확인', b: B.ports.thunderbolt_version ? `${B.ports.thunderbolt_version} · ${B.ports.thunderbolt_port_count}포트` : '미확인' },
-    { label: '지속 성능 유지율', a: formatMetric(A.thermals.sustained_throttle_retention_pct), b: formatMetric(B.thermals.sustained_throttle_retention_pct) },
-  ];
-} else if (deviceA.comparison_group === 'iphone' && deviceB.comparison_group === 'iphone') {
-  const A = deviceA, B = deviceB;
-  specGroups.push(
-    { title: '기본 식별', eyebrow: '01 / IDENTITY', rows: [
-      ...identityRows(A, B),
-      { label: '화면 크기', a: `${A.screen_size_inch}"`, b: `${B.screen_size_inch}"` },
-      { label: '크기', a: text(A.dimensions), b: text(B.dimensions) },
-      { label: '무게', a: weightText(A), b: weightText(B) },
-      { label: '방수', a: text(A.water_resistance), b: text(B.water_resistance) },
-      { label: '마감', a: finishesText(A), b: finishesText(B) },
-    ] },
-    { title: '디스플레이 & 카메라', eyebrow: '02 / DISPLAY & CAMERA', rows: [
-      { label: '주사율', a: num(A.refresh_rate_hz, 'Hz'), b: num(B.refresh_rate_hz, 'Hz') },
-      { label: '망원 카메라', a: A.telephoto.available ? `${num(A.telephoto.optical_zoom_x, 'x')} 광학 줌` : '미탑재', b: B.telephoto.available ? `${num(B.telephoto.optical_zoom_x, 'x')} 광학 줌` : '미탑재' },
-      { label: 'ProRes 녹화', a: A.prores_recording, b: B.prores_recording },
-    ] },
-    { title: '메모리 & 연결', eyebrow: '03 / MEMORY & PORTS', rows: [
-      { label: 'RAM', a: num(A.ram_gb, 'GB'), b: num(B.ram_gb, 'GB') },
-      { label: '저장공간', a: storageOpts(A), b: storageOpts(B) },
-      { label: 'USB-C 속도', a: text(A.usb_c_speed), b: text(B.usb_c_speed) },
-      { label: '모뎀', a: A.modem, b: B.modem },
-    ] },
-  );
-  metricGroups.push(
-    { title: '벤치마크 & 배터리', eyebrow: '04 / MEASURED', rows: [
-      ...benchmarkRows(A, B),
-      { label: '배터리 용량 (mAh)', a: A.battery_capacity_mah, b: B.battery_capacity_mah },
-      { label: '실측 배터리 시간', a: A.real_battery_hours, b: B.real_battery_hours },
-    ] },
-  );
-  shareRows = [
-    { label: 'RAM', a: A.ram_gb, b: B.ram_gb, unit: 'GB', polarity: 'higher' },
-    { label: '주사율', a: A.refresh_rate_hz, b: B.refresh_rate_hz, unit: 'Hz', polarity: 'higher' },
-    { label: '망원 줌', a: A.telephoto.optical_zoom_x, b: B.telephoto.optical_zoom_x, unit: 'x', polarity: 'higher' },
-  ];
-  keyRows = [
-    { label: '출시가', a: priceLabel(A), b: priceLabel(B) },
-    { label: '칩', a: chipLabel(A), b: chipLabel(B) },
-    { label: 'RAM', a: num(A.ram_gb, 'GB'), b: num(B.ram_gb, 'GB') },
-    { label: '저장공간', a: storageOpts(A), b: storageOpts(B) },
-    { label: '주사율', a: num(A.refresh_rate_hz, 'Hz'), b: num(B.refresh_rate_hz, 'Hz') },
-    { label: '무게', a: weightText(A), b: weightText(B) },
-    { label: '방수', a: text(A.water_resistance), b: text(B.water_resistance) },
-    { label: '마감', a: finishesText(A), b: finishesText(B) },
-    { label: '망원 카메라', a: A.telephoto.available ? `${num(A.telephoto.optical_zoom_x, 'x')} 광학 줌` : '미탑재', b: B.telephoto.available ? `${num(B.telephoto.optical_zoom_x, 'x')} 광학 줌` : '미탑재' },
-    { label: 'USB-C 속도', a: text(A.usb_c_speed), b: text(B.usb_c_speed) },
-    { label: '모뎀', a: A.modem, b: B.modem },
-    { label: '배터리 용량', a: formatMetric(A.battery_capacity_mah), b: formatMetric(B.battery_capacity_mah) },
-    { label: '실측 배터리 시간', a: formatMetric(A.real_battery_hours), b: formatMetric(B.real_battery_hours) },
-  ];
-} else if (deviceA.comparison_group === 'ipad' && deviceB.comparison_group === 'ipad') {
-  const A = deviceA, B = deviceB;
-  specGroups.push(
-    { title: '기본 식별', eyebrow: '01 / IDENTITY', rows: [
-      ...identityRows(A, B),
-      { label: '화면 크기', a: `${A.screen_size_inch}"`, b: `${B.screen_size_inch}"` },
-      { label: '크기', a: text(A.dimensions), b: text(B.dimensions) },
-      { label: '무게', a: weightText(A), b: weightText(B) },
-      { label: '마감', a: finishesText(A), b: finishesText(B) },
-    ] },
-    { title: '디스플레이', eyebrow: '02 / DISPLAY', rows: [
-      { label: '패널', a: A.panel_type, b: B.panel_type },
-      { label: '주사율', a: num(A.refresh_rate_hz, 'Hz'), b: num(B.refresh_rate_hz, 'Hz') },
-      { label: 'SDR 최대 밝기', a: num(A.sdr_max_nits, 'nits'), b: num(B.sdr_max_nits, 'nits') },
-    ] },
-    { title: '성능 & 확장', eyebrow: '03 / PERFORMANCE & PORTS', rows: [
-      { label: 'RAM', a: num(A.ram_gb, 'GB'), b: num(B.ram_gb, 'GB') },
-      { label: '저장공간', a: storageOpts(A), b: storageOpts(B) },
-      { label: 'CPU 컷칩(용량별)', a: A.cpu_binning, b: B.cpu_binning },
-      { label: '커넥터', a: A.connector, b: B.connector },
-      { label: '생체 인증', a: A.biometric, b: B.biometric },
-      { label: 'Apple Pencil', a: A.apple_pencil, b: B.apple_pencil },
-    ] },
-  );
-  metricGroups.push({ title: '벤치마크', eyebrow: '04 / MEASURED', rows: benchmarkRows(A, B) });
-  shareRows = [
-    { label: 'RAM', a: A.ram_gb, b: B.ram_gb, unit: 'GB', polarity: 'higher' },
-    { label: '주사율', a: A.refresh_rate_hz, b: B.refresh_rate_hz, unit: 'Hz', polarity: 'higher' },
-    { label: 'SDR 밝기', a: A.sdr_max_nits, b: B.sdr_max_nits, unit: 'nits', polarity: 'higher' },
-  ];
-  keyRows = [
-    { label: '출시가', a: priceLabel(A), b: priceLabel(B) },
-    { label: '칩', a: chipLabel(A), b: chipLabel(B) },
-    { label: 'RAM', a: num(A.ram_gb, 'GB'), b: num(B.ram_gb, 'GB') },
-    { label: '저장공간', a: storageOpts(A), b: storageOpts(B) },
-    { label: '무게', a: weightText(A), b: weightText(B) },
-    { label: '마감', a: finishesText(A), b: finishesText(B) },
-    { label: '패널', a: A.panel_type, b: B.panel_type },
-    { label: '주사율', a: num(A.refresh_rate_hz, 'Hz'), b: num(B.refresh_rate_hz, 'Hz') },
-    { label: 'SDR 최대 밝기', a: num(A.sdr_max_nits, 'nits'), b: num(B.sdr_max_nits, 'nits') },
-    { label: 'CPU 컷칩(용량별)', a: A.cpu_binning, b: B.cpu_binning },
-    { label: '커넥터', a: A.connector, b: B.connector },
-    { label: '생체 인증', a: A.biometric, b: B.biometric },
-    { label: 'Apple Pencil', a: A.apple_pencil, b: B.apple_pencil },
-  ];
-} else if (deviceA.comparison_group === 'watch' && deviceB.comparison_group === 'watch') {
-  const A = deviceA, B = deviceB;
-  specGroups.push(
-    { title: '기본 식별', eyebrow: '01 / IDENTITY', rows: identityRows(A, B) },
-    { title: '디스플레이 & 케이스', eyebrow: '02 / DISPLAY & CASE', rows: [
-      { label: 'SiP', a: A.sip_chip, b: B.sip_chip },
-      { label: '케이스 소재', a: A.case_materials.join(' / '), b: B.case_materials.join(' / ') },
-      { label: '케이스 크기', a: A.case_sizes_mm.map((s) => `${s}mm`).join(' / '), b: B.case_sizes_mm.map((s) => `${s}mm`).join(' / ') },
-      { label: 'LTPO 주사율', a: num(A.ltpO_refresh_hz, 'Hz'), b: num(B.ltpO_refresh_hz, 'Hz') },
-      { label: '최대 밝기', a: num(A.max_brightness_nits, 'nits'), b: num(B.max_brightness_nits, 'nits') },
-      { label: '고속 충전', a: bool(A.fast_charge_supported), b: bool(B.fast_charge_supported) },
-      { label: '센서 삭감', a: A.sensor_cuts.length ? A.sensor_cuts.join(', ') : '없음', b: B.sensor_cuts.length ? B.sensor_cuts.join(', ') : '없음' },
-    ] },
-  );
-  metricGroups.push({ title: '벤치마크 & 배터리', eyebrow: '03 / MEASURED', rows: [
-    ...benchmarkRows(A, B),
-    { label: '실측 배터리 시간', a: A.real_battery_hours, b: B.real_battery_hours },
-  ] });
-  shareRows = [
-    { label: '최대 밝기', a: A.max_brightness_nits, b: B.max_brightness_nits, unit: 'nits', polarity: 'higher' },
-    { label: '주사율', a: A.ltpO_refresh_hz, b: B.ltpO_refresh_hz, unit: 'Hz', polarity: 'higher' },
-  ];
-  keyRows = [
-    { label: '출시가', a: priceLabel(A), b: priceLabel(B) },
-    { label: 'SiP', a: A.sip_chip, b: B.sip_chip },
-    { label: '케이스 소재', a: A.case_materials.join(' / '), b: B.case_materials.join(' / ') },
-    { label: '케이스 크기', a: A.case_sizes_mm.map((s) => `${s}mm`).join(' / '), b: B.case_sizes_mm.map((s) => `${s}mm`).join(' / ') },
-    { label: 'LTPO 주사율', a: num(A.ltpO_refresh_hz, 'Hz'), b: num(B.ltpO_refresh_hz, 'Hz') },
-    { label: '최대 밝기', a: num(A.max_brightness_nits, 'nits'), b: num(B.max_brightness_nits, 'nits') },
-    { label: '고속 충전', a: bool(A.fast_charge_supported), b: bool(B.fast_charge_supported) },
-    { label: '센서 삭감', a: A.sensor_cuts.length ? A.sensor_cuts.join(', ') : '없음', b: B.sensor_cuts.length ? B.sensor_cuts.join(', ') : '없음' },
-    { label: '실측 배터리 시간', a: formatMetric(A.real_battery_hours), b: formatMetric(B.real_battery_hours) },
-  ];
-} else if (isCatalogDevice(deviceA) && isCatalogDevice(deviceB)) {
-  const A = deviceA, B = deviceB;
-  const val = (value: string | number | null | undefined) => value == null || value === '' ? '미확인' : String(value);
-  const numUnit = (value: number | null, unit: string) => value == null ? '미확인' : `${value.toLocaleString('ko-KR')} ${unit}`;
-  const catalogRows: Row[] = [
-    { label: '카테고리', a: A.category_label, b: B.category_label },
-    { label: '칩', a: val(A.chip), b: val(B.chip) },
-    { label: '연결', a: val(A.connectivity), b: val(B.connectivity) },
-    { label: '오디오/미디어', a: val(A.audio), b: val(B.audio) },
-    { label: '디스플레이', a: val(A.display), b: val(B.display) },
-    { label: '해상도', a: val(A.resolution), b: val(B.resolution) },
-    { label: '밝기', a: numUnit(A.brightness_nits, 'nits'), b: numUnit(B.brightness_nits, 'nits') },
-    { label: '주사율', a: numUnit(A.refresh_hz, 'Hz'), b: numUnit(B.refresh_hz, 'Hz') },
-    { label: '배터리/청취', a: numUnit(A.battery_hours, 'h'), b: numUnit(B.battery_hours, 'h') },
-    { label: '무게', a: numUnit(A.weight_g, 'g'), b: numUnit(B.weight_g, 'g') },
-    { label: '메모리 대역폭', a: numUnit(A.memory_bandwidth_gbps, 'GB/s'), b: numUnit(B.memory_bandwidth_gbps, 'GB/s') },
-    { label: '포트', a: val(A.ports), b: val(B.ports) },
-    { label: '내구성', a: val(A.water_resistance), b: val(B.water_resistance) },
-    { label: '호환성', a: val(A.compatibility), b: val(B.compatibility) },
-  ];
-  specGroups.push(
-    { title: '기본 식별', eyebrow: '01 / IDENTITY', rows: identityRows(A, B) },
-    { title: '핵심 사양', eyebrow: '02 / SPECS', rows: catalogRows },
-  );
-  metricGroups.push({ title: '벤치마크', eyebrow: '03 / MEASURED', rows: benchmarkRows(A, B) });
-  shareRows = [];
-  if (A.brightness_nits != null || B.brightness_nits != null) shareRows.push({ label: '최대 밝기', a: A.brightness_nits, b: B.brightness_nits, unit: 'nits', polarity: 'higher' });
-  if (A.refresh_hz != null || B.refresh_hz != null) shareRows.push({ label: '주사율', a: A.refresh_hz, b: B.refresh_hz, unit: 'Hz', polarity: 'higher' });
-  if (A.battery_hours != null || B.battery_hours != null) shareRows.push({ label: '배터리/청취', a: A.battery_hours, b: B.battery_hours, unit: 'h', polarity: 'higher' });
-  if (A.weight_g != null || B.weight_g != null) shareRows.push({ label: '무게', a: A.weight_g, b: B.weight_g, unit: 'g', polarity: 'lower' });
-  if (A.memory_bandwidth_gbps != null || B.memory_bandwidth_gbps != null) shareRows.push({ label: '메모리 대역폭', a: A.memory_bandwidth_gbps, b: B.memory_bandwidth_gbps, unit: 'GB/s', polarity: 'higher' });
-  keyRows = [];
-}
 
 const pricingNumber = specGroups.length + metricGroups.length + 1;
 const flagsNumber = pricingNumber + 1;
@@ -436,6 +85,19 @@ const debunks = [
   ...deviceA.marketing_debunks.map((item) => ({ ...item, model: deviceA.name })),
   ...deviceB.marketing_debunks.map((item) => ({ ...item, model: deviceB.name })),
 ];
+// 모델별 공식 사양 출처를 모두 보여준다(URL 기준 중복 제거).
+const sourceRefs = (() => {
+  const seen = new Set<string>();
+  const refs: { model: string; label: string; url: string; checked_at: string }[] = [];
+  for (const device of [deviceA, deviceB]) {
+    for (const source of device.sources) {
+      if (seen.has(source.url)) continue;
+      seen.add(source.url);
+      refs.push({ ...source, model: device.name });
+    }
+  }
+  return refs;
+})();
 
 // 상단 요약과 핵심 스펙 시트의 중복 항목을 하나로 합친다.
 const summaryLabelSet = new Set(summaryRows.map((row) => row.label));
@@ -454,10 +116,11 @@ const subLabel = (sub: string) => subLineupLabel(deviceA.comparison_group, sub);
 
 const pageTitle = `${deviceA.name} vs ${deviceB.name} | HonestFruit`;
 const siteBase = Astro.site ?? new URL(SITE_FALLBACK_URL);
-const canonicalUrl = new URL(Astro.url.pathname, siteBase).href;
 // 기본 비교쌍은 빌드 시 생성한 전용 OG 이미지를 쓰고, 나머지는 공통 이미지로 폴백한다.
 const pairOg = [defaultPairForModel(deviceA), defaultPairForModel(deviceB)].find((pair) =>
   pair && ((pair[0].id === aId && pair[1].id === bId) || (pair[0].id === bId && pair[1].id === aId)));
+// 역순 URL(B-vs-A)로 열려도 페이지는 그대로 서빙하되 canonical은 기본 순서(A-vs-B)로 모은다.
+const canonicalUrl = new URL(pairOg ? `/compare/${pairOg[0].id}-vs-${pairOg[1].id}` : Astro.url.pathname, siteBase).href;
 const ogImage = new URL(pairOg ? `/og/pairs/${pairOg[0].id}-vs-${pairOg[1].id}.png` : '/og-default.png', siteBase).href;
 const pageDescription = `${deviceA.name} vs ${deviceB.name} — 공식 사양과 출처가 확인된 실측값을 비교합니다. 확인되지 않은 값은 0으로 채우지 않습니다.`;
 const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 확인되지 않은 값은 미측정으로 표시합니다.`;
@@ -472,7 +135,6 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
   ogImageWidth="1200"
   ogImageHeight="630"
 >
-    <div class="scroll-progress" aria-hidden="true"><span></span></div>
     <main id="main" class="wrap page">
       <section class="intro compare-intro">
         <h1>{deviceA.name} <span class="h1-vs">vs</span> {deviceB.name}</h1>
@@ -500,6 +162,7 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
           <a href="#sec-pricing">가격</a>
           <a href="#sec-flags">플래그</a>
           <a href="#sec-marketing">마케팅</a>
+          <a href="#sec-sources">출처</a>
         </nav>
         <button class="cb-toggle" id="diff-toggle" type="button" aria-pressed="false">차이점만</button>
       </div>
@@ -525,6 +188,7 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
           <button class="image-button" id="download-card" type="button">PNG 저장</button>
           <span id="share-status" class="visually-hidden" role="status"></span>
         </div>
+        <noscript><p class="empty-note">기기 선택은 JavaScript가 켜져 있어야 동작합니다. 홈에서 모델을 선택해 비교를 시작할 수 있습니다.</p></noscript>
 
         <section class="verdict" id="sec-verdict" aria-label="핵심 판정">
           <span class="verdict-label">자동 요약</span>
@@ -613,23 +277,15 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
               <div><p class="eyebrow">{eyebrowFor(group.eyebrow, index + 1)}</p><h2>{group.title}</h2></div>
               {index === 0 && <span class="subtle">공식 출처 확인 {CHECKED_AT}</span>}
             </div>
-            <div class="spec-table">
-              <table role="table">
-                <caption>{group.title}</caption>
-                <thead role="rowgroup">
-                  <tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" role="columnheader">{deviceA.name}</th><th scope="col" role="columnheader">{deviceB.name}</th></tr>
-                </thead>
-                <tbody role="rowgroup">
-                  {group.rows.map((row) => (
-                    <tr role="row" data-diff={row.a !== row.b ? 'true' : 'false'}>
-                      <th scope="row" role="rowheader">{row.label}</th>
-                      <td role="cell" data-device={deviceA.name}><span class="cell-device">{deviceA.name}</span><span class="value">{row.a}</span></td>
-                      <td role="cell" data-device={deviceB.name}><span class="cell-device">{deviceB.name}</span><span class="value">{row.b}</span></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <SpecTable title={group.title} aName={deviceA.name} bName={deviceB.name}>
+              {group.rows.map((row) => (
+                <tr role="row" data-diff={row.a !== row.b ? 'true' : 'false'}>
+                  <th scope="row" role="rowheader">{row.label}</th>
+                  <td role="cell" data-device={deviceA.name}><span class="cell-device">{deviceA.name}</span><span class="value">{row.a}</span></td>
+                  <td role="cell" data-device={deviceB.name}><span class="cell-device">{deviceB.name}</span><span class="value">{row.b}</span></td>
+                </tr>
+              ))}
+            </SpecTable>
           </>
         ))}
 
@@ -648,34 +304,26 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
                     : `실측값 포함 · ${group.rows.length}개 항목 — 접기/펼치기`}
                 </summary>
                 {allUnmeasured && <p class="accordion-note">동일 도구·구성·반복 조건이 확인된 1차 출처만 measured로 표시합니다. 아래 항목은 아직 측정값이 없습니다.</p>}
-                <div class="spec-table">
-                  <table role="table">
-                    <caption>{group.title}</caption>
-                    <thead role="rowgroup">
-                      <tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" role="columnheader">{deviceA.name}</th><th scope="col" role="columnheader">{deviceB.name}</th></tr>
-                    </thead>
-                    <tbody role="rowgroup">
-                      {group.rows.map((row) => {
-                        const aText = formatMetric(row.a);
-                        const bText = formatMetric(row.b);
-                        return (
-                          <tr role="row" data-diff={aText !== bText ? 'true' : 'false'}>
-                            <th scope="row" role="rowheader">{row.label}</th>
-                            {[row.a, row.b].map((metric, i) => (
-                              <td role="cell" data-device={i === 0 ? deviceA.name : deviceB.name}>
-                                <span class="cell-device">{i === 0 ? deviceA.name : deviceB.name}</span>
-                                <span class:list={['value', metric.status !== 'measured' && 'unknown']}>{formatMetric(metric)}</span>
-                                {metric.status === 'measured'
-                                  ? <a class="source" href={metric.source_url} target="_blank" rel="noreferrer">{metric.source_name}{metric.tool_version ? ` · ${metric.tool_version}` : ''} ↗</a>
-                                  : <small class="reason">{metric.reason}</small>}
-                              </td>
-                            ))}
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                <SpecTable title={group.title} aName={deviceA.name} bName={deviceB.name}>
+                  {group.rows.map((row) => {
+                    const aText = formatMetric(row.a);
+                    const bText = formatMetric(row.b);
+                    return (
+                      <tr role="row" data-diff={aText !== bText ? 'true' : 'false'}>
+                        <th scope="row" role="rowheader">{row.label}</th>
+                        {[row.a, row.b].map((metric, i) => (
+                          <td role="cell" data-device={i === 0 ? deviceA.name : deviceB.name}>
+                            <span class="cell-device">{i === 0 ? deviceA.name : deviceB.name}</span>
+                            <span class:list={['value', metric.status !== 'measured' && 'unknown']}>{formatMetric(metric)}</span>
+                            {metric.status === 'measured'
+                              ? <a class="source" href={metric.source_url} target="_blank" rel="noreferrer">{metric.source_name}{metric.tool_version ? ` · ${metric.tool_version}` : ''} ↗</a>
+                              : <small class="reason">{metric.reason}</small>}
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  })}
+                </SpecTable>
               </details>
             </>
           );
@@ -685,13 +333,7 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
           <div><p class="eyebrow">{eyebrowFor('PRICING', pricingNumber)}</p><h2>가격 & CTO</h2></div>
           <span class="badge">공식 출고가</span>
         </div>
-        <div class="spec-table">
-          <table role="table">
-            <caption>가격 &amp; CTO</caption>
-            <thead role="rowgroup">
-              <tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" role="columnheader">{deviceA.name}</th><th scope="col" role="columnheader">{deviceB.name}</th></tr>
-            </thead>
-            <tbody role="rowgroup">
+        <SpecTable title="가격 & CTO" aName={deviceA.name} bName={deviceB.name}>
               <tr role="row" data-diff={priceLabel(deviceA) !== priceLabel(deviceB) ? 'true' : 'false'}>
                 <th scope="row" role="rowheader">출시가</th>
                 <td role="cell" data-device={deviceA.name}><span class="cell-device">{deviceA.name}</span><span class="value">{priceLabel(deviceA)}</span>{priceA?.source_url && <a class="source" href={priceA.source_url} target="_blank" rel="noreferrer">가격 출처 ↗</a>}</td>
@@ -707,9 +349,7 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
                 <td role="cell" data-device={deviceA.name}><span class="cell-device">{deviceA.name}</span><small class="reason">{priceA?.price_note ?? '—'}</small></td>
                 <td role="cell" data-device={deviceB.name}><span class="cell-device">{deviceB.name}</span><small class="reason">{priceB?.price_note ?? '—'}</small></td>
               </tr>
-            </tbody>
-          </table>
-        </div>
+        </SpecTable>
         {priceIssue && <p class="accordion-note price-note">{priceIssue} 수치 차이 카드에는 가격을 포함하지 않습니다.</p>}
 
         <div class="section-heading table-heading" id="sec-flags">
@@ -744,6 +384,21 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
             </article>
           ))}
         </div>
+
+        <div class="section-heading table-heading" id="sec-sources">
+          <div><p class="eyebrow">{eyebrowFor('SOURCES', marketingNumber + 1)}</p><h2>출처</h2></div>
+          <span class="subtle">공식 사양 출처와 확인일</span>
+        </div>
+        <div class="debunk-list">
+          {sourceRefs.map((source) => (
+            <article class="debunk-card">
+              <p class="debunk-model">{source.model}</p>
+              <h3>{source.label}</h3>
+              <p>확인일 {source.checked_at}</p>
+              <a href={source.url} target="_blank" rel="noreferrer">원문 보기 ↗</a>
+            </article>
+          ))}
+        </div>
       </section>
 
       <footer class="footer">
@@ -752,191 +407,9 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
       </footer>
     </main>
 
-    <script>
-      const diffToggle = document.querySelector<HTMLButtonElement>('#diff-toggle');
-      const applyDiffVisibility = (active: boolean) => {
-        const hiddenEls: HTMLElement[] = [];
-        const hideWithHeading = (el: HTMLElement) => {
-          el.style.display = 'none';
-          hiddenEls.push(el);
-          const heading = el.previousElementSibling as HTMLElement | null;
-          if (heading?.classList.contains('section-heading')) {
-            heading.style.display = 'none';
-            hiddenEls.push(heading);
-          }
-        };
-        if (!active) return;
-        document.querySelectorAll<HTMLElement>('.compare-shell .spec-table').forEach((table) => {
-          const hasVisibleRow = [...table.querySelectorAll<HTMLElement>('tbody tr')].some(
-            (row) => getComputedStyle(row).display !== 'none',
-          );
-          if (!hasVisibleRow) hideWithHeading(table.closest<HTMLElement>('.spec-accordion') ?? table);
-        });
-        document.querySelectorAll<HTMLElement>('.metric-section').forEach((section) => {
-          const hasVisibleCard = [...section.querySelectorAll<HTMLElement>('.metric-card')].some(
-            (card) => getComputedStyle(card).display !== 'none',
-          );
-          if (!hasVisibleCard) hideWithHeading(section);
-        });
-        document.querySelectorAll<HTMLElement>('.summary').forEach((summary) => {
-          const hasVisibleRow = [...summary.querySelectorAll<HTMLElement>('.summary-row')].some(
-            (row) => getComputedStyle(row).display !== 'none',
-          );
-          if (!hasVisibleRow) hideWithHeading(summary);
-        });
-      };
-      diffToggle?.addEventListener('click', () => {
-        const active = document.body.classList.toggle('diff-only');
-        diffToggle.setAttribute('aria-pressed', String(active));
-        if (!active) {
-          document.querySelectorAll<HTMLElement>('.compare-shell [style]').forEach((el) => {
-            if (el.style.display === 'none') el.style.display = '';
-          });
-        } else {
-          applyDiffVisibility(true);
-        }
-      });
+    <script src="../../scripts/compare.ts"></script>
 
-      const selectA = document.querySelector<HTMLSelectElement>('#device-a');
-      const selectB = document.querySelector<HTMLSelectElement>('#device-b');
-      const predecessors = JSON.parse(document.querySelector<HTMLElement>('.compare-shell')?.dataset.predecessors ?? '{}') as Record<string, string>;
-      let lastB = selectB?.value ?? '';
-      const goToPair = () => {
-        if (!selectA?.value || !selectB?.value) return;
-        if (selectA.value === selectB.value) {
-          // 자기 자신 비교는 의미가 없으므로 이전 B 또는 다른 모델로 되돌린다.
-          const alternative = lastB && lastB !== selectA.value
-            ? lastB
-            : [...(selectB.options ?? [])].find((option) => option.value !== selectA.value)?.value;
-          if (!alternative) return;
-          selectB.value = alternative;
-        }
-        lastB = selectB.value;
-        window.location.assign(`/compare/${selectA.value}-vs-${selectB.value}`);
-      };
-      selectA?.addEventListener('change', () => {
-        const next = predecessors[selectA.value];
-        if (next && selectB && [...selectB.options].some((o) => o.value === next)) selectB.value = next;
-        goToPair();
-      });
-      selectB?.addEventListener('change', goToPair);
-      document.querySelector<HTMLButtonElement>('#share')?.addEventListener('click', async (event) => {
-        const button = event.currentTarget as HTMLButtonElement;
-        const status = document.querySelector<HTMLElement>('#share-status');
-        try {
-          await navigator.clipboard.writeText(window.location.href);
-          button.textContent = '복사 완료';
-          if (status) status.textContent = '링크를 클립보드에 복사했습니다.';
-          window.setTimeout(() => { button.textContent = '링크 복사'; }, 1800);
-        } catch {
-          button.textContent = '주소창에서 복사';
-          if (status) status.textContent = '자동 복사에 실패했습니다. 주소창에서 복사하세요.';
-        }
-      });
-      document.querySelector<HTMLButtonElement>('#download-card')?.addEventListener('click', () => {
-        const shell = document.querySelector<HTMLElement>('.compare-shell');
-        if (!shell?.dataset.share) return;
-        const data = JSON.parse(shell.dataset.share) as {
-          a: string; b: string;
-          rows: { label: string; aText: string; bText: string; aRatio: number; bRatio: number; winner: 'a' | 'b' | 'tie' | null; deltaText: string }[];
-        };
-        const canvas = document.createElement('canvas');
-        canvas.width = 1200;
-        canvas.height = 675;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-        // 캔버스 색도 CSS 토큰에서 읽어 테마/토큰 변경과 어긋나지 않게 한다.
-        const rootStyle = getComputedStyle(document.documentElement);
-        const token = (name: string, fallback: string) => rootStyle.getPropertyValue(name).trim() || fallback;
-        const color = {
-          canvas: token('--color-canvas', '#101310'),
-          accent: token('--color-accent-strong', '#c9e39d'),
-          ink: token('--color-ink', '#f2f2e9'),
-          muted: token('--color-ink-subtle', '#9aa391'),
-          line: token('--color-line-strong', '#394137'),
-          track: token('--color-bar-track', '#2b3328'),
-          win: token('--color-bar-win-to', '#acd17f'),
-          lose: token('--color-bar-lose-from', '#6d8760'),
-        };
-        ctx.fillStyle = color.canvas; ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = color.accent; ctx.font = '700 22px sans-serif'; ctx.fillText('HONESTFRUIT', 72, 68);
-        ctx.fillStyle = color.ink; ctx.font = '700 34px sans-serif';
-        ctx.fillText(data.a, 72, 138, 500); ctx.fillText(data.b, 628, 138, 500);
-        ctx.fillStyle = color.muted; ctx.font = '700 20px sans-serif'; ctx.fillText('VS', 578, 138);
-        ctx.strokeStyle = color.line; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(72, 170); ctx.lineTo(1128, 170); ctx.stroke();
-        let y = 220;
-        for (const row of data.rows) {
-          ctx.fillStyle = color.accent; ctx.font = '700 16px sans-serif'; ctx.fillText(row.label, 72, y);
-          ctx.fillStyle = color.track; ctx.fillRect(72, y + 14, 500, 8); ctx.fillRect(628, y + 14, 500, 8);
-          ctx.fillStyle = row.winner === 'b' ? color.lose : color.win;
-          ctx.fillRect(72, y + 14, Math.max(1, row.aRatio * 500), 8);
-          ctx.fillStyle = row.winner === 'a' ? color.lose : color.win;
-          ctx.fillRect(628, y + 14, Math.max(1, row.bRatio * 500), 8);
-          ctx.fillStyle = color.ink; ctx.font = '600 17px sans-serif';
-          ctx.fillText(row.aText, 72, y + 44); ctx.fillText(row.bText, 628, y + 44);
-          y += 68;
-        }
-        ctx.fillStyle = color.muted; ctx.font = '13px sans-serif';
-        ctx.fillText('공식 사양 기준 · 미측정 값은 0으로 표시하지 않습니다.', 72, 630, 1056);
-        const slug = (value: string) => value.toLowerCase().replace(/[^a-z0-9가-힣]+/g, '-').replace(/^-+|-+$/g, '');
-        const fileName = slug(data.a) && slug(data.b) ? `${slug(data.a)}-vs-${slug(data.b)}.png` : 'honestfruit-fact-check.png';
-        const link = document.createElement('a'); link.download = fileName; link.href = canvas.toDataURL('image/png'); link.click();
-      });
-
-      const progressBar = document.querySelector<HTMLElement>('.scroll-progress > span');
-      const updateProgress = () => {
-        if (!progressBar) return;
-        const doc = document.documentElement;
-        const max = doc.scrollHeight - doc.clientHeight;
-        const ratio = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
-        progressBar.style.transform = `scaleX(${ratio})`;
-      };
-      window.addEventListener('scroll', updateProgress, { passive: true });
-      window.addEventListener('resize', updateProgress);
-      updateProgress();
-
-      // 누락된 제품 이미지는 조용히 숨기고 이름 텍스트만 남긴다(인라인 핸들러 미사용).
-      document.querySelectorAll<HTMLImageElement>('.key-device img').forEach((img) => {
-        const hide = () => { img.style.display = 'none'; };
-        img.addEventListener('error', hide, { once: true });
-        if (img.complete && img.naturalWidth === 0) hide();
-      });
-    </script>
-
-    <script>
-      const versionUrl = '/version.json';
-      let buildVersion: string | null = null;
-      let notified = false;
-      const showUpdateToast = () => {
-        if (notified) return;
-        notified = true;
-        const toast = document.createElement('div');
-        toast.className = 'update-toast';
-        toast.setAttribute('role', 'status');
-        const message = document.createElement('span');
-        message.textContent = '새로운 데이터가 배포되었습니다.';
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.textContent = '새로고침';
-        button.addEventListener('click', () => window.location.reload());
-        toast.append(message, button);
-        document.body.appendChild(toast);
-        requestAnimationFrame(() => toast.classList.add('show'));
-      };
-      const checkVersion = () =>
-        fetch(versionUrl, { cache: 'no-store' })
-          .then((res) => res.json())
-          .then((data) => {
-            if (buildVersion == null) buildVersion = data.version;
-            else if (data.version !== buildVersion) showUpdateToast();
-          })
-          .catch(() => {});
-      checkVersion();
-      window.setInterval(checkVersion, 60000);
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') checkVersion();
-      });
-    </script>
+    <script src="../../scripts/version-toast.ts"></script>
 
     <!-- 외부 허브 내비게이션: SRI로 해시를 고정한다. 로컬 개발에서는 로드하지 않는다. 원격 스크립트 변경 시 해시도 갱신해야 한다. -->
     {import.meta.env.PROD && <script src="https://yunyun.page/nav.js" integrity="sha384-jEVZJ/5PV2eoSJaQY1fabNEt8mTFDQfMkkcqtCBaWG0IjhUSeiCfq3cgYYI0mo5V" crossorigin="anonymous" referrerpolicy="no-referrer" data-position="bottom-right" defer></script>}

@@ -38,4 +38,12 @@ export default defineConfig({
   site,
   output: 'server',
   adapter: cloudflare({ imageService: 'passthrough' }),
+  vite: {
+    build: {
+      // 페이지 스크립트를 인라인하지 않고 항상 외부 번들 파일로 낸다(CSP script-src에 'unsafe-inline' 불필요).
+      assetsInlineLimit: 0,
+      // 번들 소스맵을 만들지 않는다(dist 비대화 방지).
+      sourcemap: false,
+    },
+  },
 });

@@ -48,9 +48,6 @@ const fakeDevice = (
       as_of_date: CHECKED_AT,
       base_price: 1000,
       source_url: 'https://example.com',
-      cto_ram_upgrades: [],
-      cto_ssd_upgrades: [],
-      cto_chip_upgrades: [],
     })),
   },
 }) as unknown as Device;

@@ -18,7 +18,7 @@ const source = (label: string, url: string) => ({ label, url, checked_at: CHECKE
 
 const price = (basePrice: number, sourceUrl: string, priceType: 'launch_msrp' | 'current_msrp' = 'launch_msrp') => ({
   region: 'US' as const, currency: 'USD' as const, price_type: priceType, as_of_date: CHECKED_AT,
-  base_price: basePrice, source_url: sourceUrl, cto_ram_upgrades: [], cto_ssd_upgrades: [], cto_chip_upgrades: [],
+  base_price: basePrice, source_url: sourceUrl,
 });
 
 function facts(rows: [string, string][]): SummaryItem[] {
@@ -80,10 +80,10 @@ const AIRPODS_COMPARE = 'https://www.apple.com/airpods/compare/';
 function addAirPods(
   id: string, name: string, subLineup: CatalogSubFor<'airpods'>, chipName: string, chipGeneration: string, releaseDate: string,
   predecessorId: string | null, sourceUrl: string, rows: [string, string][], fields: Partial<CatalogSpec> = {},
-  chipTier: Device['chip_tier'] = 'base', priceUsd?: number,
+  chipTier: Device['chip_tier'] = 'base', priceUsd?: number, priceSourceUrl?: string,
 ) {
   catalogModels.push(device(id, name, 'airpods', subLineup, chipName, chipGeneration, releaseDate, sourceUrl,
-    spec('AirPods', rows, fields), { predecessorId, chipTier, prices: priceUsd ? [price(priceUsd, sourceUrl)] : [] }));
+    spec('AirPods', rows, fields), { predecessorId, chipTier, prices: priceUsd ? [price(priceUsd, priceSourceUrl ?? sourceUrl)] : [] }));
 }
 
 addAirPods('airpods-1st-gen', 'AirPods (1st generation)', 'base', 'Apple W1', 'W1', '2016-12', null, 'https://www.apple.com/newsroom/2016/09/apple-reinvents-the-wireless-headphones-with-airpods/', [
@@ -101,11 +101,11 @@ addAirPods('airpods-3rd-gen', 'AirPods (3rd generation)', 'base', 'Apple H1', 'H
 addAirPods('airpods-4', 'AirPods 4', 'base', 'Apple H2', 'H2', '2024-09', 'airpods-3rd-gen', 'https://www.apple.com/airpods-4/specs/', [
   ['칩', 'H2'], ['드라이버', 'Custom high-excursion Apple driver'], ['배터리', '이어폰 최대 4시간 · 케이스 포함 20시간'],
   ['내구성', 'IP57'], ['무게', '이어폰 개당 4.3g'], ['오디오', 'Adaptive EQ · Spatial Audio'], ['케이스', 'USB-C Charging Case'],
-], { connectivity: 'Bluetooth 5.3', audio: 'Adaptive EQ · Personalized Spatial Audio', battery_hours: 4, weight_g: 4.3, water_resistance: 'IP57', ports: 'USB-C', compatibility: 'Apple 기기' }, 'base', 129);
+], { connectivity: 'Bluetooth 5.3', audio: 'Adaptive EQ · Personalized Spatial Audio', battery_hours: 4, weight_g: 4.3, water_resistance: 'IP57', ports: 'USB-C', compatibility: 'Apple 기기' }, 'base', 129, 'https://www.apple.com/newsroom/2024/09/apple-introduces-airpods-4-and-a-hearing-health-experience-with-airpods-pro-2/');
 addAirPods('airpods-4-anc', 'AirPods 4 with Active Noise Cancellation', 'base', 'Apple H2', 'H2', '2024-09', 'airpods-4', 'https://www.apple.com/airpods-4/specs/', [
   ['칩', 'H2'], ['노이즈 캔슬링', 'Active Noise Cancellation'], ['투명도', 'Transparency'], ['배터리', '이어폰 최대 4.5시간(ANC) · 케이스 포함 22시간'],
   ['내구성', 'IP57'], ['오디오', 'Adaptive Audio · Voice Isolation'], ['케이스', 'USB-C Charging Case'],
-], { connectivity: 'Bluetooth 5.3', audio: 'ANC · Adaptive Audio · Transparency', battery_hours: 4.5, weight_g: 4.3, water_resistance: 'IP57', ports: 'USB-C', compatibility: 'Apple 기기' }, 'base', 179);
+], { connectivity: 'Bluetooth 5.3', audio: 'ANC · Adaptive Audio · Transparency', battery_hours: 4.5, weight_g: 4.3, water_resistance: 'IP57', ports: 'USB-C', compatibility: 'Apple 기기' }, 'base', 179, 'https://www.apple.com/newsroom/2024/09/apple-introduces-airpods-4-and-a-hearing-health-experience-with-airpods-pro-2/');
 addAirPods('airpods-5', 'AirPods 5', 'base', 'Apple H2', 'H2', '2026-09', 'airpods-4-anc', 'https://www.apple.com/newsroom/2026/09/apple-introduces-airpods-5-with-best-in-class-open-ear-active-noise-cancellation/', [
   ['칩', 'H2'], ['노이즈 캔슬링', 'open-ear Active Noise Cancellation'], ['오디오', 'Custom high-excursion Apple driver · Vent system'], ['배터리', '이어폰 최대 4시간(ANC) · 케이스 포함 20시간'],
   ['내구성', 'IP57'], ['무게', '이어폰 개당 4.3g'], ['케이스', 'USB-C · Wireless Charging Case'], ['요금', '싱글 $129 · 무선 케이스 $149'],
@@ -117,7 +117,7 @@ addAirPods('airpods-pro-1', 'AirPods Pro', 'pro', 'Apple H1', 'H1', '2019-10', n
 addAirPods('airpods-pro-2', 'AirPods Pro (2nd generation)', 'pro', 'Apple H2', 'H2', '2022-09', 'airpods-pro-1', 'https://www.apple.com/newsroom/2022/09/apple-announces-the-next-generation-of-airpods-pro/', [
   ['칩', 'Apple H2'], ['노이즈 캔슬링', 'Active Noise Cancellation · Adaptive Transparency'], ['센서', 'Force · accelerometer · speech accelerometer · optical'],
   ['배터리', '이어폰 최대 4.5시간(ANC) · 케이스 포함 24시간'], ['내구성', 'IP54'], ['오디오', 'Personalized Spatial Audio'], ['케이스', 'MagSafe · USB-C'],
-], { connectivity: 'Bluetooth 5.3', audio: 'Conversation Awareness · Personalized Volume', battery_hours: 4.5, water_resistance: 'IP54', ports: 'USB-C · MagSafe', compatibility: 'Apple 기기' }, 'pro', 249);
+], { connectivity: 'Bluetooth 5.3', audio: 'Conversation Awareness · Personalized Volume', battery_hours: 4.5, water_resistance: 'IP54', ports: 'USB-C · MagSafe', compatibility: 'Apple 기기' }, 'pro', 249, 'https://www.apple.com/newsroom/2024/09/apple-introduces-airpods-4-and-a-hearing-health-experience-with-airpods-pro-2/');
 addAirPods('airpods-pro-3', 'AirPods Pro 3', 'pro', 'Apple H2', 'H2', '2025-09', 'airpods-pro-2', 'https://www.apple.com/newsroom/2025/09/introducing-airpods-pro-3-the-ultimate-audio-experience/', [
   ['칩', 'Apple H2'], ['노이즈 캔슬링', 'ANC · Adaptive Audio · Transparency'], ['센서', 'heart rate · inward mic · accelerometer · speech accelerometer · skin detect'],
   ['배터리', '이어폰 최대 8시간(ANC) · 케이스 포함 24시간'], ['내구성', 'IP57'], ['오디오', 'Personalized Spatial Audio · Live Translation'], ['케이스', 'MagSafe Charging Case (USB-C)'],
@@ -182,19 +182,9 @@ catalogModels.push(device('apple-tv-4k-1st-gen', 'Apple TV 4K (1st generation)',
 catalogModels.push(device('apple-tv-hd', 'Apple TV HD', 'tv', 'hd', 'Apple A8', 'A8', '2015-10', 'https://www.apple.com/apple-tv-4k/', spec('TV', [
   ['해상도', '1080p'], ['비디오', 'H.264 · H.263'], ['오디오', 'Dolby Digital 5.1'], ['포트', 'HDMI · Ethernet'], ['Wi-Fi', 'Wi-Fi 4'],
   ['리모트', 'Siri Remote'], ['용량', '32GB'], ['출처', 'Apple 공식'],
-], { display: '1080p', ports: 'HDMI · Ethernet', connectivity: 'Wi-Fi 4 · Bluetooth · Ethernet' }), { prices: [price(149, 'https://www.apple.com/newsroom/2021/04/apple-unveils-the-next-generation-of-apple-tv-4k/')] }));
-// 가격 출처는 스펙 페이지가 아니라 가격을 명시한 Apple 뉴스룸 발표로 연결한다.
-for (const [id, sourceUrl] of [
-  ['airpods-4', 'https://www.apple.com/newsroom/2024/09/apple-introduces-airpods-4-and-a-hearing-health-experience-with-airpods-pro-2/'],
-  ['airpods-4-anc', 'https://www.apple.com/newsroom/2024/09/apple-introduces-airpods-4-and-a-hearing-health-experience-with-airpods-pro-2/'],
-  ['airpods-pro-2', 'https://www.apple.com/newsroom/2024/09/apple-introduces-airpods-4-and-a-hearing-health-experience-with-airpods-pro-2/'],
-] as const) {
-  const model = catalogModels.find((m) => m.id === id);
-  if (model?.pricing.prices[0]) model.pricing.prices[0].source_url = sourceUrl;
-}
-// Apple TV HD 출시 가격 근거는 2021년 지원 문서가 아니라 Apple 뉴스룸 동시 발표 기준으로 분리 검증한다.
-const appleTvHd = catalogModels.find((m) => m.id === 'apple-tv-hd');
-if (appleTvHd) appleTvHd.pricing.prices = [];
+], { display: '1080p', ports: 'HDMI · Ethernet', connectivity: 'Wi-Fi 4 · Bluetooth · Ethernet' })));
+// 가격 출처는 스펙 페이지가 아니라 가격을 명시한 Apple 뉴스룸 발표로 연결한다(생성 시점에 명시).
+// Apple TV HD 출시 가격은 2021년 지원 문서가 아닌 Apple 뉴스룸 동시 발표 기준으로 분리 검증 중이라 등록하지 않는다.
 
 /* ── HomePod ─────────────────────────────────────────────────────────────── */
 catalogModels.push(device('homepod-mini-1st-gen', 'HomePod mini', 'home', 'mini', 'Apple S5', 'S5', '2020-11', 'https://www.apple.com/newsroom/2020/10/apple-introduces-homepod-mini-a-powerful-smart-speaker-with-amazing-sound/', spec('HomePod', [
@@ -225,23 +215,16 @@ catalogModels.push(device('vision-pro-m5', 'Apple Vision Pro (M5)', 'vision', 'p
 ], { chip: 'Apple M5 + R1', display: '3D', refresh_hz: 120, battery_hours: 2.5, weight_g: 600, audio: 'Spatial Audio', connectivity: 'Wi-Fi · Bluetooth' }), { chipTier: 'pro', predecessorId: 'vision-pro-m3', prices: [price(3499, 'https://www.apple.com/newsroom/2025/10/apple-vision-pro-upgraded-with-the-m5-chip-and-dual-knit-band/')] }));
 
 /* ── AirTag ──────────────────────────────────────────────────────────────── */
-catalogModels.push(device('airtag-1st-gen', 'AirTag', 'airtag', 'base', 'Apple U1', 'U1', '2021-04', 'https://www.apple.com/newsroom/2021/04/apple-introduces-airtag/', spec('AirTag', [
+// AirTag(1세대) chip은 U1이 아니라 H1이다.
+catalogModels.push(device('airtag-1st-gen', 'AirTag', 'airtag', 'base', 'Apple H1', 'H1', '2021-04', 'https://www.apple.com/newsroom/2021/04/apple-introduces-airtag/', spec('AirTag', [
   ['무게', '11.8g'], ['배터리', 'CR2032 · 일반 사용 1년+'], ['내구성', 'IP67 (1m·30min)'], ['범위', 'Find My 네트워크'],
   ['찾기', 'Precision Finding · Play Sound'], ['가격', '$29 · 4-pack $99'], ['Bluetooth', 'Bluetooth proximity'], ['UWB', 'Ultra Wideband'],
 ], { weight_g: 11.8, water_resistance: 'IP67', connectivity: 'Bluetooth · Ultra Wideband · Find My', ports: 'CR2032 교체' }), { prices: [price(29, 'https://www.apple.com/newsroom/2021/04/apple-introduces-airtag/')] }));
-// AirTag(1세대) chip은 U1이 아니라 H1이다. 정확성을 위해 수정한다.
-{
-  const firstAirTag = catalogModels.find((m) => m.id === 'airtag-1st-gen');
-  if (firstAirTag) { firstAirTag.chip_name = 'Apple H1'; firstAirTag.chip_generation = 'H1'; }
-}
-catalogModels.push(device('airtag-2nd-gen', 'AirTag (2nd generation)', 'airtag', 'base', 'Apple silicon', 'UNKNOWN', '2026-01', 'https://www.apple.com/newsroom/2026/01/apple-introduces-new-airtag-with-expanded-range-and-improved-findability/', spec('AirTag', [
+// 2세대 칩은 공식 사양에서 확인되지 않으면 추측하지 않는다. 현재 뉴스룸은 Ultra Wideband 향상을 밝힌다.
+catalogModels.push(device('airtag-2nd-gen', 'AirTag (2nd generation)', 'airtag', 'base', '칩명 미공개', 'UNKNOWN', '2026-01', 'https://www.apple.com/newsroom/2026/01/apple-introduces-new-airtag-with-expanded-range-and-improved-findability/', spec('AirTag', [
   ['무게', '11.8g'], ['배터리', 'CR2032 · 일반 사양 약 1년+'], ['내구성', 'IP67 (1m·30min)'], ['범위', '확장된 Find My 범위'],
   ['찾기', '향상된 findability · Precision Finding'], ['가격', '$29 · 4-pack $99'], ['UWB', 'Ultra Wideband'], ['Bluetooth', 'Bluetooth proximity'],
 ], { weight_g: 11.8, water_resistance: 'IP67', connectivity: 'Bluetooth · Ultra Wideband · Find My', ports: 'CR2032 교체' }), { predecessorId: 'airtag-1st-gen', prices: [price(29, 'https://www.apple.com/newsroom/2026/01/apple-introduces-new-airtag-with-expanded-range-and-improved-findability/')] }));
-// 2세대 칩은 공식 사양에서 확인되지 않으면 추측하지 않는다. 현재 뉴스룸은 Ultra Wideband 향상을 밝힌다.
-const airTag2 = catalogModels.find((m) => m.id === 'airtag-2nd-gen');
-if (airTag2) { airTag2.chip_name = '칩명 미공개'; airTag2.chip_generation = 'UNKNOWN'; }
-
 /* ── 액세서리 ────────────────────────────────────────────────────────────── */
 function addAccessory(
   id: string, name: string, subLineup: CatalogSubFor<'accessories'>, priceUsd: number, productUrl: string, rows: [string, string][], fields: Partial<CatalogSpec> = {}, releaseDate = 'unknown',
@@ -278,7 +261,11 @@ function addSilicon(
   rows: [string, string][], fields: Partial<CatalogSpec> = {}, chipTier: Device['chip_tier'] = 'base', subLineup: CatalogSubFor<'silicon'> = 'm', sourceUrl: string = SILICON_URL,
 ) {
   catalogModels.push(device(id, name, 'silicon', subLineup, name, chipGeneration, releaseDate, sourceUrl,
-    spec('Apple Silicon', rows, fields), { predecessorId, chipTier }));
+    spec('Apple Silicon', rows, fields), {
+      predecessorId, chipTier,
+      // 출처 URL을 따로 지정하지 않은 실리콘은 Apple 공식 실리콘 페이지를 출처로 표시한다.
+      ...(sourceUrl === SILICON_URL ? { sources: [source(`${name} - Apple Silicon`, 'https://www.apple.com/mac/')] } : {}),
+    }));
 }
 
 addSilicon('silicon-m1', 'Apple M1', 'M1', '2020-11', null, [['칩', 'M1'], ['CPU', '8-core'], ['GPU', 'up to 16-core'], ['Neural Engine', '16-core'], ['메모리 대역폭', '68 GB/s'], ['메모리', 'Unified'], ['적용', 'Mac · iPad']], { chip: 'M1', memory_bandwidth_gbps: 68 });
@@ -330,11 +317,6 @@ addSilicon('silicon-u1', 'Apple U1', 'U1', '2019-09', null, [['칩', 'U1'], ['�
 addSilicon('silicon-c1', 'Apple C1', 'C1', '2025-02', null, [['칩', 'C1'], ['연결', '5G (sub-6 GHz)'], ['적용', 'iPhone 16e'], ['출시', '2025'], ['세대', 'Apple 첫 자체 5G 모뎀']], { chip: 'C1', connectivity: '5G (sub-6 GHz)' }, 'base', 'wireless', 'https://www.apple.com/iphone-16e/specs');
 addSilicon('silicon-c1x', 'Apple C1X', 'C1X', '2025-09', 'silicon-c1', [['칩', 'C1X'], ['연결', '5G'], ['적용', 'iPhone Air · iPhone 17e'], ['출시', '2025'], ['세대', 'C1 후속']], { chip: 'C1X', connectivity: '5G' }, 'base', 'wireless', 'https://www.apple.com/iphone-air/specs/');
 addSilicon('silicon-c2', 'Apple C2', 'C2', '2026-09', 'silicon-c1x', [['칩', 'C2'], ['연결', '5G (sub-6 GHz 및 mmWave)'], ['적용', 'iPhone 18 Pro · iPhone Duo'], ['출시', '2026'], ['세대', 'C1X 후속']], { chip: 'C2', connectivity: '5G (sub-6 GHz 및 mmWave)' }, 'base', 'wireless', 'https://support.apple.com/en-us/148590');
-
-// 출처 URL을 따로 지정하지 않은 실리콘은 Apple 공식 실리콘 페이지로 연결한다.
-for (const model of catalogModels) {
-  if (model.comparison_group === 'silicon' && model.sources[0]?.url === SILICON_URL) model.sources = [source(`${model.name} - Apple Silicon`, 'https://www.apple.com/mac/')];
-}
 
 export { source as catalogSource };
 

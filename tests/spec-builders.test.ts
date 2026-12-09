@@ -1,0 +1,76 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { models, modelsById } from '../src/data/models';
+import { buildCompareSpecs } from '../src/lib/spec-builders';
+import { buildNewestReleaseByGroup } from '../src/lib/format';
+
+const newest = buildNewestReleaseByGroup(models);
+const build = (aId: string, bId: string) =>
+  buildCompareSpecs(modelsById.get(aId)!, modelsById.get(bId)!, newest);
+
+test('Mac 빌더: 스펙 그룹·실측 그룹·공유 지표·핵심 행 구성', () => {
+  const built = build('mbp-14-m6', 'mbp-14-m5');
+  assert.deepEqual(built.specGroups.map((g) => g.title), [
+    '기본 식별', '칩셋 & 아키텍처', '통합 메모리', '스토리지 & 낸드', '디스플레이', '포트 & 확장성',
+  ]);
+  assert.deepEqual(built.metricGroups.map((g) => `${g.title}(${g.rows.length})`), [
+    '발열 · 지속 성능 · SSD(11)', '배터리 & 전원(3)',
+  ]);
+  assert.deepEqual(built.shareRows.map((r) => r.label), ['CPU 코어', 'GPU 코어', '메모리 대역폭', '최대 RAM', '기본 SSD']);
+  assert.deepEqual(built.keyRows.map((r) => r.label), [
+    '출시가', '칩', 'CPU', 'GPU', '메모리 대역폭', 'RAM', 'SSD', '디스플레이', '배터리', '무게', '마감', '최대 외장 디스플레이', 'Thunderbolt', '지속 성능 유지율',
+  ]);
+  const cpu = built.specGroups.flatMap((g) => g.rows).find((r) => r.label === 'CPU 구성');
+  assert.equal(cpu?.a, '2 super + 4 performance + 6 efficiency · 12코어');
+  assert.equal(cpu?.b, '4 super + 6 efficiency · 10코어');
+  const ram = built.keyRows.find((r) => r.label === 'RAM');
+  assert.equal(ram?.a, '16 GB / 최대 32 GB');
+  assert.deepEqual(built.specGroups[0].rows.slice(0, 7).map((r) => r.label), [
+    '모델 식별자', '폼팩터', '칩', '컷칩(빈닝)', '출시', '단종', '직전 모델',
+  ]);
+});
+
+test('iPhone 빌더: 디스플레이·카메라·메모리 그룹과 핵심 행', () => {
+  const built = build('iphone-18-pro', 'iphone-17-pro');
+  assert.deepEqual(built.specGroups.map((g) => g.title), ['기본 식별', '디스플레이 & 카메라', '메모리 & 연결']);
+  assert.deepEqual(built.metricGroups.map((g) => `${g.title}(${g.rows.length})`), ['벤치마크 & 배터리(7)']);
+  assert.deepEqual(built.shareRows.map((r) => r.label), ['RAM', '주사율', '망원 줌']);
+  assert.deepEqual(built.keyRows.map((r) => r.label), [
+    '출시가', '칩', 'RAM', '저장공간', '주사율', '무게', '방수', '마감', '망원 카메라', 'USB-C 속도', '모뎀', '배터리 용량', '실측 배터리 시간',
+  ]);
+});
+
+test('iPad 빌더: 패널·성능 그룹과 핵심 행', () => {
+  const built = build('ipad-mini-a20-pro', 'ipad-mini-a17-pro');
+  assert.deepEqual(built.specGroups.map((g) => g.title), ['기본 식별', '디스플레이', '성능 & 확장']);
+  assert.deepEqual(built.metricGroups.map((g) => `${g.title}(${g.rows.length})`), ['벤치마크(5)']);
+  assert.deepEqual(built.shareRows.map((r) => r.label), ['RAM', '주사율', 'SDR 밝기']);
+  assert.deepEqual(built.keyRows.map((r) => r.label), [
+    '출시가', '칩', 'RAM', '저장공간', '무게', '마감', '패널', '주사율', 'SDR 최대 밝기', 'CPU 컷칩(용량별)', '커넥터', '생체 인증', 'Apple Pencil',
+  ]);
+});
+
+test('Watch 빌더: SiP·케이스 핵심 행', () => {
+  const built = build('watch-ultra-3', 'watch-series-10');
+  assert.deepEqual(built.specGroups.map((g) => g.title), ['기본 식별', '디스플레이 & 케이스']);
+  assert.deepEqual(built.shareRows.map((r) => r.label), ['최대 밝기', '주사율']);
+  assert.deepEqual(built.keyRows.map((r) => r.label), [
+    '출시가', 'SiP', '케이스 소재', '케이스 크기', 'LTPO 주사율', '최대 밝기', '고속 충전', '센서 삭감', '실측 배터리 시간',
+  ]);
+  const sip = built.keyRows.find((r) => r.label === 'SiP');
+  const a = modelsById.get('watch-ultra-3')!;
+  if ('sip_chip' in a) assert.equal(sip?.a, a.sip_chip);
+});
+
+test('Catalog 빌더: 핵심 행 없이 핵심 사양 14행, 공유 지표는 있는 값만', () => {
+  const built = build('airpods-5', 'airpods-4-anc');
+  assert.deepEqual(built.specGroups.map((g) => `${g.title}(${g.rows.length})`), ['기본 식별(7)', '핵심 사양(14)']);
+  assert.deepEqual(built.metricGroups.map((g) => `${g.title}(${g.rows.length})`), ['벤치마크(5)']);
+  assert.deepEqual(built.keyRows, []);
+  assert.deepEqual(built.shareRows.map((r) => r.label), ['배터리/청취', '무게']);
+});
+
+test('대응 패밀리가 없는 조합은 빈 묶음을 반환한다', () => {
+  const built = build('mbp-14-m6', 'iphone-17-pro');
+  assert.deepEqual(built, { specGroups: [], metricGroups: [], shareRows: [], keyRows: [] });
+});
