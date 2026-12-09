@@ -178,6 +178,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - iPhone Air 전용 리뷰(1152091, 유닛 A19 Pro 5코어 GPU·12GB)에서 싱글 3,785·멀티 9,509을 iphone-air에 기록
 - Mac Studio M3 Ultra는 Notebookcheck 뉴스 기사에서 Geekbench Browser 단일 제출 수치(6.4 싱글 3,262·멀티 28,333·Metal 259,277)만 확인돼 랩 통제 코호트가 아니라 보류. Studio M4 Max 전용 리뷰는 찾지 못함. 실측 모델 21종 → 23종
 
+### 후속 조치 16 — iPhone 16 Pro 실측·나머지 보류 사유 (같은 날)
+
+- iPhone 16 Pro 전용 리뷰(899301, 유닛 A18 Pro·8GB)에서 Geekbench 6.7 싱글 3,443·멀티 8,524을 iphone-16-pro에 기록 (실측 21종)
+- iPhone 17 기본형은 전용 리뷰를 찾지 못해 보류 (컬렉션 페이지만 확인). MacBook Pro 16 M4 Max는 리뷰 차트에 16코어 최대 구성 행만 있어 보류. Mac Studio M4 Max는 전용 리뷰를 찾지 못해 보류
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
