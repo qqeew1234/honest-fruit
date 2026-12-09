@@ -105,4 +105,7 @@ const modelCount = groups.reduce((sum, group) => sum + group.models.length, 0);
     </main>
 
     <script src="../scripts/home.ts"></script>
+
+    <!-- 외부 허브 내비게이션: SRI로 해시를 고정한다. 로컬 개발에서는 로드하지 않는다. 원격 스크립트 변경 시 해시도 갱신해야 한다. -->
+    {import.meta.env.PROD && <script src="https://yunyun.page/nav.js" integrity="sha384-109lyb8DPmoDAmX4CU7+/5C6v8PvtfZsCkTKG6mMLQ56C0TVhfxXPGfbahr77kmZ" crossorigin="anonymous" referrerpolicy="no-referrer" data-position="bottom-right" defer></script>}
 </BaseLayout>
