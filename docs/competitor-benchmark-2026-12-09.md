@@ -218,6 +218,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - Notebookcheck Apple A20 Pro 프로세서 페이지의 Geekbench 6.7.1 기기 행에서 iPhone 18 Pro 싱글 4,733·멀티 12,854를 기록 (A20 Pro 7코어 GPU·12GB 행, 데이터 항목과 일치). 측정일은 페이지에 없어 생략
 - iPhone 18 Pro Max·Duo·iPad mini A20 Pro는 해당 페이지들과 5코어 페이지의 6.7.1 표에 기기 행이 없어 보류
 
+### 후속 조치 24 — Mac mini M2·MacBook Pro 14 M3 실측 (같은 날)
+
+- Notebookcheck Apple M2 프로세서 페이지의 Geekbench 6.7.1 기기 행에서 Mac mini M2 싱글 2,650·멀티 10,034를 기록 (M2 10코어 GPU·16GB 행; 데이터 항목의 GPU 구성과 일치, RAM 차이는 test_config에 명시). 같은 페이지에 Air 13/15 M2·MacBook Pro 13 M2 행은 6.7.1 표에 없음
+- Apple M3 프로세서 페이지에서 MacBook Pro 14 2023 M3(10코어 GPU·16GB) Geekbench 6.7.1 싱글 3,099·멀티 11,966과 Cinebench 2024 싱글 140을 기록. GPU 정보가 없는 별도 행(3,076/11,863)은 구성 특정이 어려워 제외. iMac M3 행은 찾지 못함
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |

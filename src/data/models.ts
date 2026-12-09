@@ -4989,7 +4989,13 @@ const sourceModels: Device[] = [
       source('Apple Mac mini 모델 식별', URL.identifyMini),
       source('Apple Newsroom M2/M2 Pro Mac mini', URL.newsMiniM2),
     ],
-    benchmarks: bench(),
+    benchmarks: {
+      geekbench6_single: { status: 'measured', value: 2650, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-M2-Processor-Benchmarks-and-Specs.632312.0.html', tool_version: 'Geekbench 6.7.1', test_config: 'Notebookcheck Apple M2 processor page device entry (Mac mini M2, M2 10-core GPU, 16GB RAM)' },
+      geekbench6_multi: { status: 'measured', value: 10034, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-M2-Processor-Benchmarks-and-Specs.632312.0.html', tool_version: 'Geekbench 6.7.1', test_config: 'Notebookcheck Apple M2 processor page device entry (Mac mini M2, M2 10-core GPU, 16GB RAM)' },
+      geekbench6_metal: pending('points', REASON_GB),
+      cinebench_2024_single: pending('points', REASON_CINEBENCH),
+      cinebench_2024_multi_10min: pending('points', REASON_CINEBENCH),
+    },
     soc: {
       process_node_nm: 5, process_node_label: 'TSMC 5nm (N5P)', transistor_count_billion: 20,
       ...cpu('8-core', 8, null, 4, 4, 3.49),
@@ -5158,7 +5164,13 @@ const sourceModels: Device[] = [
       source('Apple Newsroom M3 MacBook Pro', URL.newsMbpM3),
       source('EveryMac MacBook Pro M3 14-inch', 'https://everymac.com/systems/apple/macbook_pro/specs/macbook-pro-m3-8-core-cpu-10-core-gpu-14-late-2023-specs.html'),
     ],
-    benchmarks: bench(),
+    benchmarks: {
+      geekbench6_single: { status: 'measured', value: 3099, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-M3-Processor-Benchmarks-and-Specs.764609.0.html', tool_version: 'Geekbench 6.7.1', test_config: 'Notebookcheck Apple M3 processor page device entry (MacBook Pro 14 2023 M3, M3 10-core GPU, 16GB RAM)' },
+      geekbench6_multi: { status: 'measured', value: 11966, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-M3-Processor-Benchmarks-and-Specs.764609.0.html', tool_version: 'Geekbench 6.7.1', test_config: 'Notebookcheck Apple M3 processor page device entry (MacBook Pro 14 2023 M3, M3 10-core GPU, 16GB RAM)' },
+      geekbench6_metal: pending('points', REASON_GB),
+      cinebench_2024_single: { status: 'measured', value: 140, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-M3-Processor-Benchmarks-and-Specs.764609.0.html', tool_version: 'Cinebench 2024', test_config: 'Notebookcheck Apple M3 processor page device entry (MacBook Pro 14 2023 M3, M3 10-core GPU, 16GB RAM)' },
+      cinebench_2024_multi_10min: pending('points', REASON_CINEBENCH),
+    },
     soc: {
       process_node_nm: 3,
       process_node_label: 'TSMC 3nm (N3B)',
