@@ -270,6 +270,11 @@ Apple iPhone Compare 드롭다운 42종, Mac Compare 66종(구성 변형·Intel 
 - Notebookcheck MacBook Neo 전용 리뷰(1247679, 유닛 A18 Pro 5코어 GPU·8GB, 2026-03-14)에서 Geekbench 6.7 싱글 3,589·멀티 9,140·Metal 31,469와 Cinebench 2024 싱글 147을 기록 (데이터 항목과 정확히 일치)
 - iPhone 16 Pro·17 Pro 리뷰 차트에는 구형 iPhone 행이 없고, iPad Air M4 전용 리뷰는 찾지 못해 보류
 
+### 후속 조치 34 — iPad Air 13 M4 실측 (같은 날)
+
+- Notebookcheck iPad Air 13 M4 2026 전용 리뷰(1279201, 유닛 M4 8코어 CPU·9코어 GPU·12GB, 2026-04-22)에서 Geekbench 6.7 싱글 3,700·멀티 13,987을 기록 (데이터 항목과 일치)
+- MacBook Air 13 M4 리뷰(1002534)의 차트에는 M2 행이 없음
+
 ## 7. 잔여 백로그
 
 | ID | 항목 |
