@@ -59,7 +59,11 @@ const {
   <body>
     <a class="skip-link" href="#main">본문 바로가기</a>
     <header class="topbar wrap">
-      <a class="brand" href="/" aria-label="HonestFruit 홈"><img class="brand-logo" src="/favicon.svg" alt="" /> <span>HonestFruit</span></a>
+      <div class="brand-area">
+        <a class="hub-link" href="https://yunyun.page" aria-label="윤윤 서비스 허브로 이동"><picture><source media="(prefers-color-scheme: light)" srcset="https://yunyun.page/favicon.svg" /><img class="hub-logo" src="https://yunyun.page/logo-mark.svg" alt="" width="22" height="22" /></picture></a>
+        <span class="brand-separator" aria-hidden="true">/</span>
+        <a class="brand" href="/" aria-label="HonestFruit 홈"><img class="brand-logo" src="/favicon.svg" alt="" /> <span>HonestFruit</span></a>
+      </div>
     </header>
     <slot />
   </body>
