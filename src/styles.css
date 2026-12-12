@@ -125,14 +125,23 @@ a { color: inherit; }
 ::selection { background: var(--color-accent); color: var(--color-on-accent); }
 .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
 .topbar { height: 76px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--color-line); }
-.brand-area { display: inline-flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: nowrap; }
+.brand-area { display: inline-flex; align-items: center; gap: 12px; min-width: 0; flex-wrap: nowrap; }
+.brand-area, .brand-area a, .brand-area img { user-select: none; -webkit-user-drag: none; }
 .hub-link { display: inline-flex; align-items: center; flex: none; text-decoration: none; opacity: .78; transition: opacity .15s ease; }
 .hub-link:hover, .hub-link:focus-visible { opacity: 1; }
 .hub-link picture { display: inline-flex; }
-.hub-logo { display: block; width: 22px; height: 22px; border-radius: 6px; }
-.brand-separator { flex: none; color: var(--color-ink); opacity: .28; font-weight: 400; user-select: none; }
-.brand { display: inline-flex; align-items: center; gap: 10px; flex: none; white-space: nowrap; text-decoration: none; font-weight: 750; letter-spacing: -.03em; }
-.brand-logo { display: block; width: 38px; height: 38px; border-radius: var(--radius-lg); }
+.hub-logo { display: block; width: 32px; height: 32px; border-radius: 6px; }
+.brand-separator { flex: none; width: 1px; height: 18px; background: currentColor; opacity: .2; }
+.brand { display: inline-flex; align-items: center; gap: 8px; flex: none; white-space: nowrap; text-decoration: none; font-size: 18px; font-weight: 750; letter-spacing: -.03em; }
+.brand-logo { display: block; width: 32px; height: 32px; border-radius: var(--radius-lg); }
+/* Compact 프리셋: 640px 미만에서는 로고·구분자·서비스명·간격을 축소한다. */
+@media (max-width: 639px) {
+  .brand-area { gap: 8px; }
+  .hub-logo { width: 28px; height: 28px; }
+  .brand-logo { width: 28px; height: 28px; }
+  .brand-separator { height: 16px; }
+  .brand { font-size: 16px; }
+}
 .subtle { color: var(--color-ink-subtle); font-size: var(--text-xs); }
 .page { padding-top: 44px; }
 .intro { margin: 0 0 32px; }
