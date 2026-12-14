@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import {
-  COMPARISON_GROUPS, GROUP_LABEL, subLineupLabel, modelsInGroup, defaultPairForModel,
+  COMPARISON_GROUPS, GROUP_LABEL, modelsById, subLineupLabel, modelsInGroup, defaultPairForModel,
 } from '../data/models';
 import { SITE_FALLBACK_URL } from '../data/constants';
+import { measuredCoverage } from '../lib/measured';
 import { pickPrice } from '../lib/compare';
 import { isMacDevice } from '../schemas/device';
 
@@ -26,6 +27,9 @@ const groups = COMPARISON_GROUPS.map((group) => {
         price: sortPrice(model),
         priceText: (() => { const p = sortPrice(model); return p == null ? '가격 미확인' : `US$${p.toLocaleString('ko-KR')}`; })(),
         release: model.release_date === 'unknown' ? '미확인' : model.release_date,
+        generation: model.chip_generation,
+        group: model.comparison_group,
+        measured: measuredCoverage(model),
         sub: model.sub_lineup,
         // 식별자 검색용: Mac 모델 식별자(Mac17,2 등)와 대표 식별자를 영숫자만 남겨 정규화한다.
         identifiers: [model.model_identifier, ...(isMacDevice(model) ? model.model_identifiers.map((e) => e.identifier) : [])]
@@ -53,6 +57,24 @@ const groups = COMPARISON_GROUPS.map((group) => {
   };
 });
 const modelCount = groups.reduce((sum, group) => sum + group.models.length, 0);
+
+/* 자주 비교 바로가기: 실제 기본쌍이 존재하는 모델만 노출한다. */
+const shortcutDefs = [
+  { label: 'MBP 14 · M5 vs M4', modelId: 'mbp-14-m5' },
+  { label: 'MBP 14 · M5 Pro vs M4 Pro', modelId: 'mbp-14-m5-pro' },
+  { label: 'Air 13 · M4 vs M3', modelId: 'mba-13-m4' },
+];
+const shortcuts = shortcutDefs.flatMap((def) => {
+  const model = modelsById.get(def.modelId);
+  const pair = model ? defaultPairForModel(model) : undefined;
+  return pair ? [{ label: def.label, href: `/compare/${pair[0].id}-vs-${pair[1].id}` }] : [];
+});
+/* 하단 비교 독의 초기 선택(없으면 빈 선택). */
+const initialSelection = (() => {
+  const model = modelsById.get('mbp-14-m5');
+  const pair = model ? defaultPairForModel(model) : undefined;
+  return pair ? pair.map((m) => m.id) : [];
+})();
 ---
 
 <BaseLayout
@@ -72,12 +94,33 @@ const modelCount = groups.reduce((sum, group) => sum + group.models.length, 0);
             <input id="model-search" type="search" placeholder="모델명·칩·식별자 검색 (예: M5 Pro, Mac17,2)" autocomplete="off" />
             <button id="search-clear" class="search-clear" type="button" aria-label="검색어 지우기" hidden>×</button>
           </div>
-          <span id="search-count" class="subtle" aria-live="polite"></span>
+          <span id="search-count" class="subtle" aria-live="polite">{modelCount}종 표시</span>
+        </div>
+        {shortcuts.length > 0 && (
+          <div class="shortcut-row">
+            <span class="shortcut-label">자주 비교:</span>
+            {shortcuts.map((shortcut) => <a class="shortcut-chip" href={shortcut.href}>{shortcut.label}</a>)}
+          </div>
+        )}
+        <div class="filter-bar">
+          <div class="filter-chips" role="group" aria-label="모델 필터">
+            <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">전체</button>
+            <button type="button" class="filter-chip" data-filter="measured" aria-pressed="false">실측 있음</button>
+            <button type="button" class="filter-chip" data-filter="m5" aria-pressed="false">M5 세대</button>
+            <button type="button" class="filter-chip" data-filter="m4" aria-pressed="false">M4 세대</button>
+          </div>
+          <label class="sort-field"><span>정렬</span>
+            <select id="model-sort" aria-label="모델 정렬">
+              <option value="default" selected>기본순</option>
+              <option value="price-asc">낮은 가격순</option>
+              <option value="date-desc">최신 출시순</option>
+            </select>
+          </label>
         </div>
       </section>
 
-      {groups.map((group) => (
-        <details class="home-section">
+      {groups.map((group, groupIndex) => (
+        <details class="home-section" open={groupIndex === 0}>
           <summary class="section-heading">
             <div class="home-title"><img class="group-icon group-icon-lg" src={`/icons/groups/${group.group}.svg`} alt="" aria-hidden="true" /><h2 id={`home-${group.group}`}>{group.label}</h2></div>
           </summary>
@@ -87,8 +130,8 @@ const modelCount = groups.reduce((sum, group) => sum + group.models.length, 0);
               <div class="home-grid">
                 {subGroup.models.map((model) => (
                   model.href
-                    ? <a class="home-link" href={model.href} data-identifiers={model.identifiers}><span class="home-link-name">{model.name}<small class="home-link-chip">{model.chip}</small></span><span class="home-link-meta"><small>{model.release}</small><small class="home-link-price">{model.priceText}</small></span></a>
-                    : <span class="home-link disabled" aria-disabled="true" data-identifiers={model.identifiers}><span class="home-link-name">{model.name}<small class="home-link-chip">{model.chip}</small></span></span>
+                    ? <a class="home-link" href={model.href} data-identifiers={model.identifiers} data-id={model.id} data-group={model.group} data-generation={model.generation} data-measured-count={model.measured.measured} data-price={model.price ?? ''} data-release={model.release} aria-pressed="false"><span class="home-link-name">{model.name}<span class="home-link-chip-row"><small class="home-link-chip">{model.chip}</small>{model.measured.total > 0 && <span class="measured-count">실측 {model.measured.measured}/{model.measured.total}</span>}<span class="device-badge" data-badge></span></span></span><span class="home-link-meta"><small>{model.release}</small><small class="home-link-price">{model.priceText}</small></span></a>
+                    : <span class="home-link disabled" aria-disabled="true" data-identifiers={model.identifiers} data-id={model.id} data-group={model.group} data-generation={model.generation} data-measured-count={model.measured.measured} data-price={model.price ?? ''} data-release={model.release}><span class="home-link-name">{model.name}<span class="home-link-chip-row"><small class="home-link-chip">{model.chip}</small>{model.measured.total > 0 && <span class="measured-count">실측 {model.measured.measured}/{model.measured.total}</span>}</span></span></span>
                 ))}
               </div>
             </div>
@@ -98,8 +141,20 @@ const modelCount = groups.reduce((sum, group) => sum + group.models.length, 0);
 
       <p id="search-empty" class="empty-note home-empty" role="status" hidden>검색 결과가 없습니다. 모델명이나 칩 이름으로 다시 검색해 보세요.</p>
 
+      <aside id="compare-dock" class="compare-dock" aria-label="선택된 비교 기기" data-initial-selection={initialSelection.join(',')} hidden>
+        <div class="dock-info">
+          <span id="dock-count" class="dock-count">비교 선택 0/2</span>
+          <span id="dock-pair" class="dock-pair"></span>
+          <span id="dock-hint" class="dock-hint">카드를 클릭해 비교할 모델을 최대 2개까지 선택하세요.</span>
+        </div>
+        <div class="dock-actions">
+          <button id="dock-reset" class="dock-reset" type="button">초기화</button>
+          <a id="dock-compare" class="dock-compare disabled" href="/" aria-disabled="true">바로 비교하기</a>
+        </div>
+      </aside>
+
       <footer class="footer">
-        <p>모든 실측 항목은 동일한 도구·구성·반복 조건이 확인된 1차 출처만 measured로 표시합니다. 확인되지 않은 값은 미측정으로 남깁니다.</p>
+        <p>모든 실측 항목은 동일한 도구·구성·반복 조건이 확인된 1차 출처만 measured로 표시합니다. 확인되지 않은 값은 미측정으로 남깁니다. <a href="/methodology">측정 기준 및 출처 검증 로그 ↗</a></p>
         <p>HonestFruit는 Apple Inc.와 무관한 독립 하드웨어 스펙 비교 프로젝트입니다.</p>
       </footer>
     </main>

@@ -18,9 +18,15 @@ const parseJson = <T,>(raw: string | undefined, fallback: T): T => {
   }
 };
 
-// 차이점만 보기: data-diff 속성으로만 판정한다(계산 스타일 조회 없이 섹션 숨김 결정).
+// 차이점만/실측만 보기: data-diff·data-measured 속성으로만 판정한다(행 숨김은 CSS, 섹션 숨김은 여기서).
 const diffToggle = document.querySelector<HTMLButtonElement>('#diff-toggle');
-const applyDiffVisibility = () => {
+const measuredToggle = document.querySelector<HTMLButtonElement>('#measured-toggle');
+const rowVisible = (el: HTMLElement): boolean => {
+  if (document.body.classList.contains('diff-only') && el.getAttribute('data-diff') === 'false') return false;
+  if (document.body.classList.contains('measured-only') && el.getAttribute('data-measured') === 'false') return false;
+  return true;
+};
+const refreshSectionVisibility = () => {
   const hideWithHeading = (el: HTMLElement) => {
     el.style.display = 'none';
     const heading = el.previousElementSibling as HTMLElement | null;
@@ -28,29 +34,37 @@ const applyDiffVisibility = () => {
       heading.style.display = 'none';
     }
   };
+  // 먼저 전부 복원한 뒤 현재 토글 상태로 다시 계산한다(두 토글 조합 대응).
+  document.querySelectorAll<HTMLElement>('.compare-shell .spec-table, .compare-shell .spec-accordion, .compare-shell .section-heading, .metric-section, .summary').forEach((el) => {
+    if (el.style.display === 'none') el.style.display = '';
+  });
   document.querySelectorAll<HTMLElement>('.compare-shell .spec-table').forEach((table) => {
-    if (!table.querySelector('tbody tr[data-diff="true"]')) {
+    const rows = [...table.querySelectorAll<HTMLElement>('tbody tr')];
+    if (rows.length > 0 && !rows.some(rowVisible)) {
       hideWithHeading(table.closest<HTMLElement>('.spec-accordion') ?? table);
     }
   });
   document.querySelectorAll<HTMLElement>('.metric-section').forEach((section) => {
-    if (!section.querySelector('.metric-card[data-diff="true"]')) hideWithHeading(section);
+    const cards = [...section.querySelectorAll<HTMLElement>('.metric-card')];
+    if (cards.length > 0 && !cards.some(rowVisible)) hideWithHeading(section);
   });
   document.querySelectorAll<HTMLElement>('.summary').forEach((summary) => {
-    if (!summary.querySelector('.summary-row.diff')) hideWithHeading(summary);
+    const rows = [...summary.querySelectorAll<HTMLElement>('.summary-row')];
+    const anyVisible = document.body.classList.contains('diff-only')
+      ? rows.some((row) => row.classList.contains('diff'))
+      : rows.length > 0;
+    if (!anyVisible) hideWithHeading(summary);
   });
 };
-diffToggle?.addEventListener('click', () => {
-  const active = document.body.classList.toggle('diff-only');
-  diffToggle.setAttribute('aria-pressed', String(active));
-  if (!active) {
-    document.querySelectorAll<HTMLElement>('.compare-shell [style]').forEach((el) => {
-      if (el.style.display === 'none') el.style.display = '';
-    });
-  } else {
-    applyDiffVisibility();
-  }
-});
+const bindFilterToggle = (btn: HTMLButtonElement | null, bodyClass: string) => {
+  btn?.addEventListener('click', () => {
+    const active = document.body.classList.toggle(bodyClass);
+    btn.setAttribute('aria-pressed', String(active));
+    refreshSectionVisibility();
+  });
+};
+bindFilterToggle(diffToggle, 'diff-only');
+bindFilterToggle(measuredToggle, 'measured-only');
 
 const selectA = document.querySelector<HTMLSelectElement>('#device-a');
 const selectB = document.querySelector<HTMLSelectElement>('#device-b');
@@ -72,12 +86,47 @@ const goToPair = () => {
   lastB = selectB.value;
   window.location.assign(`/compare/${selectA.value}-vs-${selectB.value}`);
 };
+/* 기준 A 고정: 켜져 있으면 기기 A를 바꿔도 기기 B를 유지한다. 꺼져 있으면 직전 세대로 맞춘다. */
+const baselineToggle = document.querySelector<HTMLButtonElement>('#baseline-toggle');
+let baselineFixed = baselineToggle?.getAttribute('aria-pressed') === 'true';
+try {
+  const stored = window.sessionStorage.getItem('honestfruit-baseline-fixed');
+  if (stored === 'true' || stored === 'false') baselineFixed = stored === 'true';
+} catch { /* 저장소 사용 불가 시 기본값 유지 */ }
+const syncBaselineToggle = () => {
+  baselineToggle?.setAttribute('aria-pressed', String(baselineFixed));
+  const state = baselineToggle?.querySelector<HTMLElement>('[data-baseline-state]');
+  if (state) state.textContent = baselineFixed ? '켜짐' : '꺼짐';
+};
+syncBaselineToggle();
+baselineToggle?.addEventListener('click', () => {
+  baselineFixed = !baselineFixed;
+  try {
+    window.sessionStorage.setItem('honestfruit-baseline-fixed', String(baselineFixed));
+  } catch { /* 저장 실패해도 현재 화면 상태는 유지 */ }
+  syncBaselineToggle();
+});
 selectA?.addEventListener('change', () => {
-  const next = predecessors[selectA.value];
-  if (next && selectB && [...selectB.options].some((o) => o.value === next)) selectB.value = next;
+  if (!baselineFixed) {
+    const next = predecessors[selectA.value];
+    if (next && selectB && [...selectB.options].some((o) => o.value === next)) selectB.value = next;
+  }
   goToPair();
 });
 selectB?.addEventListener('change', goToPair);
+
+/* 구성(메모리) 선택은 표시용 상태만 갱신한다. 조합별 가격은 출처가 없어 지어내지 않는다. */
+const configStatus = document.querySelector<HTMLElement>('#config-status');
+const bindConfigStatus = (configId: string, deviceSelect: HTMLSelectElement | null, deviceLabel: string) => {
+  const configSelect = document.querySelector<HTMLSelectElement>(`#${configId}`);
+  configSelect?.addEventListener('change', () => {
+    if (!configStatus) return;
+    const deviceName = deviceSelect?.selectedOptions[0]?.textContent?.trim() ?? deviceLabel;
+    configStatus.textContent = `${deviceName} ${configSelect.value}GB 구성 선택 · 가격은 기본 구성 기준이며 조합별 가격은 미확인입니다.`;
+  });
+};
+bindConfigStatus('config-a', selectA, '기기 A');
+bindConfigStatus('config-b', selectB, '기기 B');
 document.querySelector<HTMLButtonElement>('#share')?.addEventListener('click', async (event) => {
   const button = event.currentTarget as HTMLButtonElement;
   const status = document.querySelector<HTMLElement>('#share-status');

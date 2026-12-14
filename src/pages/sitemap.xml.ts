@@ -7,7 +7,7 @@ export const prerender = true;
 /** 홈 + 모델별 기본 비교쌍(중복 제거)을 사이트맵에 노출한다. */
 export const GET: APIRoute = ({ site }) => {
   const siteBase = site ?? new URL(SITE_FALLBACK_URL);
-  const paths = new Set<string>(['/']);
+  const paths = new Set<string>(['/', '/methodology']);
   for (const model of models) {
     const pair = defaultPairForModel(model);
     if (pair) paths.add(`/compare/${pair[0].id}-vs-${pair[1].id}`);

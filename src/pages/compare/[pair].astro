@@ -103,6 +103,11 @@ const sourceRefs = (() => {
 const summaryLabelSet = new Set(summaryRows.map((row) => row.label));
 const mergedRows: Row[] = [...summaryRows, ...keyRows.filter((row) => !summaryLabelSet.has(row.label))];
 
+const ramOptionsA = isMacDevice(deviceA) ? deviceA.memory.available_ram_options_gb : null;
+const baseRamA = isMacDevice(deviceA) ? deviceA.memory.base_ram_gb : null;
+const ramOptionsB = isMacDevice(deviceB) ? deviceB.memory.available_ram_options_gb : null;
+const baseRamB = isMacDevice(deviceB) ? deviceB.memory.base_ram_gb : null;
+
 const groupTabs = COMPARISON_GROUPS.map((group) => {
   const pair = defaultPairForGroup(group);
   return { group, label: GROUP_LABEL[group], count: modelsInGroup(group).length, href: pair ? `/compare/${pair[0].id}-vs-${pair[1].id}` : null };
@@ -150,9 +155,9 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
 
       <div class="compare-bar">
         <div class="cb-devices">
-          <span class="cb-device" title={deviceA.name}><span class="cb-chip" aria-hidden="true">A</span>{shortName(deviceA.name, deviceA.comparison_group)}</span>
+          <span class="cb-device" title={deviceA.name}><span class="cb-chip" aria-hidden="true">{deviceA.chip_generation === 'UNKNOWN' ? 'A' : deviceA.chip_generation}</span>{shortName(deviceA.name, deviceA.comparison_group)}</span>
           <a class="cb-swap" href={`/compare/${deviceB.id}-vs-${deviceA.id}`} aria-label="기기 A와 B 순서 바꾸기" title="A↔B 순서 바꾸기">⇄</a>
-          <span class="cb-device" title={deviceB.name}><span class="cb-chip" aria-hidden="true">B</span>{shortName(deviceB.name, deviceB.comparison_group)}</span>
+          <span class="cb-device" title={deviceB.name}><span class="cb-chip" aria-hidden="true">{deviceB.chip_generation === 'UNKNOWN' ? 'B' : deviceB.chip_generation}</span>{shortName(deviceB.name, deviceB.comparison_group)}</span>
         </div>
         <nav class="cb-jump" aria-label="섹션 이동">
           <a href="#sec-verdict">요약</a>
@@ -164,29 +169,50 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
           <a href="#sec-marketing">마케팅</a>
           <a href="#sec-sources">출처</a>
         </nav>
+        <button class="cb-toggle" id="measured-toggle" type="button" aria-pressed="false">실측만</button>
         <button class="cb-toggle" id="diff-toggle" type="button" aria-pressed="false">차이점만</button>
       </div>
 
       <section class="compare-shell" aria-label="기기 비교" data-share={shareData} data-predecessors={JSON.stringify(predecessorMap)}>
         <div class="pickers">
-          <label>기기 A <select id="device-a" aria-label="기기 A 선택">
-            {subOrder.map((sub) => (
-              <optgroup label={subLabel(sub)}>
-                {groupModels.filter((m) => m.sub === sub).map((m) => <option value={m.id} data-predecessor={m.predecessor} selected={m.id === deviceA.id}>{shortName(m.name, deviceA.comparison_group)}</option>)}
-              </optgroup>
-            ))}
-          </select></label>
+          <div class="picker-stack">
+            <label>기기 A <select id="device-a" aria-label="기기 A 선택">
+              {subOrder.map((sub) => (
+                <optgroup label={subLabel(sub)}>
+                  {groupModels.filter((m) => m.sub === sub).map((m) => <option value={m.id} data-predecessor={m.predecessor} selected={m.id === deviceA.id}>{shortName(m.name, deviceA.comparison_group)}</option>)}
+                </optgroup>
+              ))}
+            </select></label>
+            {ramOptionsA && (
+              <label class="picker-config"><span>구성</span><select id="config-a" aria-label="기기 A 메모리 구성">
+                {ramOptionsA.map((gb) => <option value={gb} selected={gb === baseRamA}>{gb}GB{gb === baseRamA ? ' (기본형)' : ''}</option>)}
+              </select></label>
+            )}
+          </div>
           <span class="versus">VS</span>
-          <label>기기 B <select id="device-b" aria-label="기기 B 선택">
-            {subOrder.map((sub) => (
-              <optgroup label={subLabel(sub)}>
-                {groupModels.filter((m) => m.sub === sub).map((m) => <option value={m.id} selected={m.id === deviceB.id}>{shortName(m.name, deviceA.comparison_group)}</option>)}
-              </optgroup>
-            ))}
-          </select></label>
-          <button class="share-button" id="share" type="button">링크 복사</button>
-          <button class="image-button" id="download-card" type="button">PNG 저장</button>
-          <span id="share-status" class="visually-hidden" role="status"></span>
+          <div class="picker-stack">
+            <label>기기 B <select id="device-b" aria-label="기기 B 선택">
+              {subOrder.map((sub) => (
+                <optgroup label={subLabel(sub)}>
+                  {groupModels.filter((m) => m.sub === sub).map((m) => <option value={m.id} selected={m.id === deviceB.id}>{shortName(m.name, deviceA.comparison_group)}</option>)}
+                </optgroup>
+              ))}
+            </select></label>
+            {ramOptionsB && (
+              <label class="picker-config"><span>구성</span><select id="config-b" aria-label="기기 B 메모리 구성">
+                {ramOptionsB.map((gb) => <option value={gb} selected={gb === baseRamB}>{gb}GB{gb === baseRamB ? ' (기본형)' : ''}</option>)}
+              </select></label>
+            )}
+          </div>
+          <div class="picker-actions">
+            <div class="picker-buttons">
+              <button class="share-button" id="share" type="button">링크 복사</button>
+              <button class="image-button" id="download-card" type="button">PNG 저장</button>
+            </div>
+            <button class="baseline-toggle" id="baseline-toggle" type="button" aria-pressed="true">기준 A 고정 <span aria-hidden="true">·</span> <span data-baseline-state>켜짐</span></button>
+            <span id="config-status" class="config-status" role="status"></span>
+            <span id="share-status" class="visually-hidden" role="status"></span>
+          </div>
         </div>
         <noscript><p class="empty-note">기기 선택은 JavaScript가 켜져 있어야 동작합니다. 홈에서 모델을 선택해 비교를 시작할 수 있습니다.</p></noscript>
 
@@ -216,7 +242,7 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
             </div>
             <div class="metric-grid">
               {topMetrics.map((metric) => (
-                <article class="metric-card" data-diff={metric.winner !== 'tie' && metric.winner !== null ? 'true' : 'false'}>
+                <article class="metric-card" data-diff={metric.winner !== 'tie' && metric.winner !== null ? 'true' : 'false'} data-measured="false">
                   <div class="metric-card-head">
                     <span>{metric.label}</span>
                     <strong>{metric.winner === 'tie' ? '동일' : metric.winner ? `${shortName(metric.winner === 'a' ? deviceA.name : deviceB.name, deviceA.comparison_group)} 우위` : '비교 불가'}</strong>
@@ -309,7 +335,7 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
                     const aText = formatMetric(row.a);
                     const bText = formatMetric(row.b);
                     return (
-                      <tr role="row" data-diff={aText !== bText ? 'true' : 'false'}>
+                      <tr role="row" data-diff={aText !== bText ? 'true' : 'false'} data-measured={row.a.status === 'measured' || row.b.status === 'measured' ? 'true' : 'false'}>
                         <th scope="row" role="rowheader">{row.label}</th>
                         {[row.a, row.b].map((metric, i) => (
                           <td role="cell" data-device={i === 0 ? deviceA.name : deviceB.name}>
@@ -331,7 +357,7 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
 
         <div class="section-heading table-heading" id="sec-pricing">
           <div><p class="eyebrow">{eyebrowFor('PRICING', pricingNumber)}</p><h2>가격 & CTO</h2></div>
-          <span class="badge">공식 출고가</span>
+          <span class="badge">공식 출고가 · 기본 구성 기준</span>
         </div>
         <SpecTable title="가격 & CTO" aName={deviceA.name} bName={deviceB.name}>
               <tr role="row" data-diff={priceLabel(deviceA) !== priceLabel(deviceB) ? 'true' : 'false'}>
@@ -402,7 +428,7 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
       </section>
 
       <footer class="footer">
-        <p>모든 실측 항목은 동일한 도구·구성·반복 조건이 확인된 1차 출처만 measured로 표시합니다. 확인되지 않은 값은 unmeasured로 남깁니다.</p>
+        <p>모든 실측 항목은 동일한 도구·구성·반복 조건이 확인된 1차 출처만 measured로 표시합니다. 확인되지 않은 값은 unmeasured로 남깁니다. <a href="/methodology">측정 기준 및 출처 검증 로그 ↗</a></p>
         <p>HonestFruit는 Apple Inc.와 무관한 독립 하드웨어 스펙 비교 프로젝트입니다.</p>
       </footer>
     </main>
