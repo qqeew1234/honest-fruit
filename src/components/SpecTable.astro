@@ -3,16 +3,20 @@ interface Props {
   title: string;
   aName: string;
   bName: string;
+  /** 첫 열 헤더(기본값 항목, 가격표는 구분). */
+  firstLabel?: string;
+  /** 추가 클래스(예: price-table). */
+  class?: string;
 }
 
-const { title, aName, bName } = Astro.props;
+const { title, aName, bName, firstLabel = '항목', class: className = '' } = Astro.props;
 ---
 
-<div class="spec-table">
+<div class:list={['spec-table', className]}>
   <table role="table">
     <caption>{title}</caption>
     <thead role="rowgroup">
-      <tr role="row"><th scope="col" role="columnheader">항목</th><th scope="col" role="columnheader">{aName}</th><th scope="col" role="columnheader">{bName}</th></tr>
+      <tr role="row"><th scope="col" role="columnheader">{firstLabel}</th><th scope="col" role="columnheader">{aName}</th><th scope="col" role="columnheader">{bName}</th></tr>
     </thead>
     <tbody role="rowgroup">
       <slot />

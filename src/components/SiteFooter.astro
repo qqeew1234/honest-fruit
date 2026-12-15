@@ -1,0 +1,17 @@
+---
+interface Props {
+  /** 측정 기준 페이지로의 링크를 본문에 붙인다(홈·비교만). */
+  showMethodologyLink?: boolean;
+}
+
+const { showMethodologyLink = false } = Astro.props;
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>
+      모든 실측 항목은 동일한 도구·구성·반복 조건이 확인된 1차 출처만 measured로 표시합니다. 확인되지 않은 값은 미측정으로 남깁니다.{showMethodologyLink && <> <a href="/methodology">측정 기준 및 출처 검증 로그 ↗</a></>}
+    </p>
+    <p>HonestFruit는 Apple Inc.와 무관한 독립 하드웨어 스펙 비교 프로젝트입니다.</p>
+  </div>
+</footer>

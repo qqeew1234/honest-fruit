@@ -27,34 +27,31 @@ const rowVisible = (el: HTMLElement): boolean => {
   return true;
 };
 const refreshSectionVisibility = () => {
-  const hideWithHeading = (el: HTMLElement) => {
-    el.style.display = 'none';
-    const heading = el.previousElementSibling as HTMLElement | null;
-    if (heading?.classList.contains('section-heading')) {
-      heading.style.display = 'none';
-    }
-  };
-  // 먼저 전부 복원한 뒤 현재 토글 상태로 다시 계산한다(두 토글 조합 대응).
-  document.querySelectorAll<HTMLElement>('.compare-shell .spec-table, .compare-shell .spec-accordion, .compare-shell .section-heading, .metric-section, .summary').forEach((el) => {
-    if (el.style.display === 'none') el.style.display = '';
+  // 스펙 하위 섹션(공식 스펙표·실측 아코디언)부터 행 가시성으로 숨긴다. 두 토글 조합에도 맞는다.
+  let specsVisible = false;
+  document.querySelectorAll<HTMLElement>('.spec-subsection').forEach((sub) => {
+    const rows = [...sub.querySelectorAll<HTMLElement>('tbody tr')];
+    const anyVisible = rows.length === 0 || rows.some(rowVisible);
+    sub.style.display = anyVisible ? '' : 'none';
+    if (anyVisible) specsVisible = true;
   });
-  document.querySelectorAll<HTMLElement>('.compare-shell .spec-table').forEach((table) => {
-    const rows = [...table.querySelectorAll<HTMLElement>('tbody tr')];
-    if (rows.length > 0 && !rows.some(rowVisible)) {
-      hideWithHeading(table.closest<HTMLElement>('.spec-accordion') ?? table);
-    }
-  });
-  document.querySelectorAll<HTMLElement>('.metric-section').forEach((section) => {
-    const cards = [...section.querySelectorAll<HTMLElement>('.metric-card')];
-    if (cards.length > 0 && !cards.some(rowVisible)) hideWithHeading(section);
-  });
-  document.querySelectorAll<HTMLElement>('.summary').forEach((summary) => {
-    const rows = [...summary.querySelectorAll<HTMLElement>('.summary-row')];
+  const specsSection = document.querySelector<HTMLElement>('#specs');
+  if (specsSection) specsSection.style.display = specsVisible ? '' : 'none';
+
+  const metricsSection = document.querySelector<HTMLElement>('#metrics');
+  if (metricsSection) {
+    const cards = [...metricsSection.querySelectorAll<HTMLElement>('.metric-card')];
+    metricsSection.style.display = cards.length === 0 || cards.some(rowVisible) ? '' : 'none';
+  }
+
+  const summarySection = document.querySelector<HTMLElement>('#summary');
+  if (summarySection) {
+    const rows = [...summarySection.querySelectorAll<HTMLElement>('.summary-row')];
     const anyVisible = document.body.classList.contains('diff-only')
       ? rows.some((row) => row.classList.contains('diff'))
       : rows.length > 0;
-    if (!anyVisible) hideWithHeading(summary);
-  });
+    summarySection.style.display = anyVisible ? '' : 'none';
+  }
 };
 const bindFilterToggle = (btn: HTMLButtonElement | null, bodyClass: string) => {
   btn?.addEventListener('click', () => {
@@ -95,8 +92,8 @@ try {
 } catch { /* 저장소 사용 불가 시 기본값 유지 */ }
 const syncBaselineToggle = () => {
   baselineToggle?.setAttribute('aria-pressed', String(baselineFixed));
-  const state = baselineToggle?.querySelector<HTMLElement>('[data-baseline-state]');
-  if (state) state.textContent = baselineFixed ? '켜짐' : '꺼짐';
+  const state = baselineToggle?.querySelector<HTMLElement>('[data-baseline-label]');
+  if (state) state.textContent = baselineFixed ? '기준 A 고정' : '기준 A 해제';
 };
 syncBaselineToggle();
 baselineToggle?.addEventListener('click', () => {
@@ -158,14 +155,14 @@ document.querySelector<HTMLButtonElement>('#download-card')?.addEventListener('c
   const rootStyle = getComputedStyle(document.documentElement);
   const token = (name: string, fallback: string) => rootStyle.getPropertyValue(name).trim() || fallback;
   const color = {
-    canvas: token('--color-canvas', '#131d15'),
+    canvas: token('--color-canvas', '#121413'),
     accent: token('--color-accent-strong', '#98b194'),
-    ink: token('--color-ink', '#ebf2e8'),
-    muted: token('--color-ink-subtle', '#aabda3'),
-    line: token('--color-line-strong', '#4a5e49'),
-    track: token('--color-bar-track', '#3c4d3d'),
+    ink: token('--color-ink', '#e6e9e6'),
+    muted: token('--color-ink-subtle', '#a4aba6'),
+    line: token('--color-line-strong', '#424744'),
+    track: token('--color-bar-track', '#353937'),
     win: token('--color-bar-win-to', '#b4c5b0'),
-    lose: token('--color-bar-lose-to', '#809d7e'),
+    lose: token('--color-bar-lose-to', '#6e7470'),
   };
   ctx.fillStyle = color.canvas; ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = color.accent; ctx.font = '700 22px sans-serif'; ctx.fillText('HONESTFRUIT', 72, 68);

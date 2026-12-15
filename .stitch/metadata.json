@@ -1,0 +1,17 @@
+{
+  "projectId": "10650938193729362811",
+  "title": "HonestFruit",
+  "deviceType": "DESKTOP",
+  "Last Sync Time": "2026-12-15T00:00:00+09:00",
+  "screens": {
+    "home": { "sourceUri": "screens/home-index/HonestFruitHome.html", "label": "HonestFruit — Home / Model Index", "width": 1440, "height": 1511 },
+    "home-light": { "sourceUri": "screens/home-index-light/HonestFruitHomeLight.html", "label": "HonestFruit — Home / Model Index (Light)", "width": 1440, "height": 1511 },
+    "home-mobile": { "sourceUri": "screens/home-index/HonestFruitHomeMobile.html", "label": "HonestFruit — Home / Model Index (Mobile)", "width": 390, "height": 1364 },
+    "compare": { "sourceUri": "screens/compare-detail/MacBookProCompare.html", "label": "HonestFruit — Compare Detail", "width": 1440, "height": 3507 },
+    "compare-light": { "sourceUri": "screens/compare-detail-light/MacBookProCompareLight.html", "label": "HonestFruit — Compare Detail (Light)", "width": 1440, "height": 3507 },
+    "compare-mobile": { "sourceUri": "screens/compare-detail/MacBookProCompareMobile.html", "label": "HonestFruit — Compare Detail (Mobile)", "width": 390, "height": 1843 },
+    "methodology": { "sourceUri": "screens/methodology-log/HonestFruitMethodology.html", "label": "HonestFruit — Measurement Standards & Log", "width": 1440, "height": 1024 },
+    "methodology-light": { "sourceUri": "screens/methodology-log/HonestFruitMethodologyLight.html", "label": "HonestFruit — Measurement Standards & Log (Light)", "width": 1440, "height": 1024 },
+    "methodology-mobile": { "sourceUri": "screens/methodology-log/HonestFruitMethodologyMobile.html", "label": "HonestFruit — Measurement Standards & Log (Mobile)", "width": 390, "height": 1191 }
+  }
+}

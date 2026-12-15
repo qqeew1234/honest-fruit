@@ -27,7 +27,7 @@ const searchEntries: SearchEntry[] = [...document.querySelectorAll<HTMLElement>(
     } satisfies SearchEntry;
   })
   .filter((entry): entry is SearchEntry => entry !== null);
-const homeSections = [...document.querySelectorAll<HTMLDetailsElement>('.home-section')];
+const homeSections = [...document.querySelectorAll<HTMLDetailsElement>('.home-group')];
 /** 검색 시작 전 펼침 상태를 저장해 두었다가 검색이 끝나면 복원한다. */
 let openBeforeSearch: Set<HTMLDetailsElement> | null = null;
 
@@ -154,7 +154,9 @@ const renderDock = () => {
   if (dockHint) {
     dockHint.textContent = cards.length === 2 && !sameGroup
       ? '같은 그룹의 모델끼리만 비교할 수 있습니다.'
-      : '카드를 클릭해 비교할 모델을 최대 2개까지 선택하세요.';
+      : cards.length === 1
+        ? '카드를 하나 더 클릭해 비교할 모델을 선택하세요.'
+        : '';
   }
   if (dockCompare) {
     if (sameGroup) {

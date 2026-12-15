@@ -1,13 +1,15 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SpecTable from '../../components/SpecTable.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
 import { models, modelsById, modelsInGroup, defaultPairForGroup, defaultPairForModel, COMPARISON_GROUPS, GROUP_LABEL, subLineupLabel } from '../../data/models';
 import { CHECKED_AT, SITE_FALLBACK_URL } from '../../data/constants';
 import productImageIds from '../../data/image-ids.json';
 import { formatMetric, isMacDevice } from '../../schemas/device';
-import { buildShareMetrics, hasCpuArchitectureChange, makePriceRow, pickPrice, priceCompareIssue, sortByDifference } from '../../lib/compare';
+import { buildShareMetrics, formatMoney, hasCpuArchitectureChange, makePriceRow, pickPrice, priceCompareIssue, priceTypeLabel, sortByDifference } from '../../lib/compare';
 import { buildVerdict, buildWorkloadNotes } from '../../lib/verdict';
-import { buildNewestReleaseByGroup, eyebrowFor, priceLabel, shortName } from '../../lib/format';
+import { deviceMeasurements } from '../../lib/measured';
+import { buildNewestReleaseByGroup, priceLabel, shortName } from '../../lib/format';
 import { buildCompareSpecs, type Row } from '../../lib/spec-builders';
 
 export const prerender = false;
@@ -35,6 +37,12 @@ let shareRows = builtSpecs.shareRows;
 
 const priceA = pickPrice(deviceA);
 const priceB = pickPrice(deviceB);
+/* 가격 행 라벨: 데이터에 있는 지역·가격 종류만 쓴다(한국가 행은 출처가 없어 만들지 않는다). */
+const priceRowLabel = (() => {
+  if (!priceA) return '공식 가격';
+  const region = priceA.region === 'KR' ? '한국' : '미국';
+  return priceA.price_type === 'edu_msrp' ? `${region} 교육가` : `${region} 공식 ${priceTypeLabel(priceA)}`;
+})();
 
 const summaryA = deviceA.summary ?? [];
 const summaryB = deviceB.summary ?? [];
@@ -44,10 +52,6 @@ const summaryRows = summaryLabels.map((label) => ({
   a: summaryA.find((s) => s.label === label)?.value ?? '—',
   b: summaryB.find((s) => s.label === label)?.value ?? '—',
 }));
-
-const pricingNumber = specGroups.length + metricGroups.length + 1;
-const flagsNumber = pricingNumber + 1;
-const marketingNumber = flagsNumber + 1;
 
 const priceRow = makePriceRow(deviceA, deviceB);
 const priceIssue = priceCompareIssue(deviceA, deviceB);
@@ -98,10 +102,37 @@ const sourceRefs = (() => {
   }
   return refs;
 })();
+// 실측 출처 목록: 두 기기의 measured 항목을 출처와 함께 모은다.
+const measuredEntries = [deviceA, deviceB].flatMap((device) =>
+  deviceMeasurements(device).flatMap((entry) => {
+    const measurement = entry.measurement;
+    return measurement.status === 'measured'
+      ? [{
+          model: device.name,
+          label: entry.label,
+          valueText: formatMetric(measurement),
+          sourceName: measurement.source_name,
+          sourceUrl: measurement.source_url,
+          date: measurement.measured_at,
+        }]
+      : [];
+  }),
+);
 
 // 상단 요약과 핵심 스펙 시트의 중복 항목을 하나로 합친다.
 const summaryLabelSet = new Set(summaryRows.map((row) => row.label));
 const mergedRows: Row[] = [...summaryRows, ...keyRows.filter((row) => !summaryLabelSet.has(row.label))];
+
+const jumpItems = [
+  { href: '#verdict', label: '요약' },
+  ...(topMetrics.length > 0 ? [{ href: '#metrics', label: '수치' }] : []),
+  ...(mergedRows.length > 0 ? [{ href: '#summary', label: '핵심' }] : []),
+  { href: '#specs', label: '스펙' },
+  { href: '#price', label: '가격' },
+  { href: '#flags', label: '플래그' },
+  { href: '#marketing', label: '마케팅' },
+  { href: '#sources', label: '출처' },
+];
 
 const ramOptionsA = isMacDevice(deviceA) ? deviceA.memory.available_ram_options_gb : null;
 const baseRamA = isMacDevice(deviceA) ? deviceA.memory.base_ram_gb : null;
@@ -140,12 +171,10 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
   ogImageWidth="1200"
   ogImageHeight="630"
 >
-    <main id="main" class="wrap page">
-      <section class="intro compare-intro">
-        <h1>{deviceA.name} <span class="h1-vs">vs</span> {deviceB.name}</h1>
-      </section>
+    <main id="main" class="wrap page compare-page">
+      <h1>{deviceA.name} <span class="h1-vs">vs</span> {deviceB.name}</h1>
 
-      <nav class="group-tabs" aria-label="비교 그룹">
+      <nav class="group-tabs" aria-label="기기 그룹 탭">
         {groupTabs.map((tab) => (
           tab.href
             ? <a class:list={['group-tab', tab.group === deviceA.comparison_group && 'active']} href={tab.href} aria-current={tab.group === deviceA.comparison_group ? 'page' : undefined}><img class="group-icon" src={`/icons/groups/${tab.group}.svg`} alt="" aria-hidden="true" />{tab.label}<span class="group-count">{tab.count}</span></a>
@@ -155,28 +184,25 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
 
       <div class="compare-bar">
         <div class="cb-devices">
-          <span class="cb-device" title={deviceA.name}><span class="cb-chip" aria-hidden="true">{deviceA.chip_generation === 'UNKNOWN' ? 'A' : deviceA.chip_generation}</span>{shortName(deviceA.name, deviceA.comparison_group)}</span>
+          <span class="cb-device"><span class="cb-chip" aria-hidden="true">{deviceA.chip_generation === 'UNKNOWN' ? 'A' : deviceA.chip_generation}</span><span title={deviceA.name}>{shortName(deviceA.name, deviceA.comparison_group)}</span></span>
           <a class="cb-swap" href={`/compare/${deviceB.id}-vs-${deviceA.id}`} aria-label="기기 A와 B 순서 바꾸기" title="A↔B 순서 바꾸기">⇄</a>
-          <span class="cb-device" title={deviceB.name}><span class="cb-chip" aria-hidden="true">{deviceB.chip_generation === 'UNKNOWN' ? 'B' : deviceB.chip_generation}</span>{shortName(deviceB.name, deviceB.comparison_group)}</span>
+          <span class="cb-device cb-device-b"><span class="cb-chip cb-chip-b" aria-hidden="true">{deviceB.chip_generation === 'UNKNOWN' ? 'B' : deviceB.chip_generation}</span><span title={deviceB.name}>{shortName(deviceB.name, deviceB.comparison_group)}</span></span>
         </div>
-        <nav class="cb-jump" aria-label="섹션 이동">
-          <a href="#sec-verdict">요약</a>
-          {topMetrics.length > 0 && <a href="#sec-metrics">수치</a>}
-          {mergedRows.length > 0 && <a href="#sec-summary">핵심</a>}
-          <a href="#sec-specs">스펙</a>
-          <a href="#sec-pricing">가격</a>
-          <a href="#sec-flags">플래그</a>
-          <a href="#sec-marketing">마케팅</a>
-          <a href="#sec-sources">출처</a>
+        <nav class="cb-jump" aria-label="섹션 바로가기">
+          {jumpItems.map((item, index) => (
+            <>{index > 0 && <span class="cb-sep" aria-hidden="true">·</span>}<a href={item.href}>{item.label}</a></>
+          ))}
         </nav>
-        <button class="cb-toggle" id="measured-toggle" type="button" aria-pressed="false">실측만</button>
-        <button class="cb-toggle" id="diff-toggle" type="button" aria-pressed="false">차이점만</button>
+        <div class="cb-toggles">
+          <button class="cb-toggle" id="measured-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-3 8.4-7 10-4-1.6-7-5.6-7-10V6l7-3Z" /><path d="m9 12 2 2 4-4" /></svg>실측만</button>
+          <button class="cb-toggle" id="diff-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13m0 0-3-3m3 3-3 3M20 16H7m0 0 3-3m-3 3 3 3" /></svg>차이점만</button>
+        </div>
       </div>
 
       <section class="compare-shell" aria-label="기기 비교" data-share={shareData} data-predecessors={JSON.stringify(predecessorMap)}>
-        <div class="pickers">
+        <section class="pickers" aria-label="비교 기기 선택">
           <div class="picker-stack">
-            <label>기기 A <select id="device-a" aria-label="기기 A 선택">
+            <label class="picker-field"><span>기기 A</span><select id="device-a" aria-label="기기 A 선택">
               {subOrder.map((sub) => (
                 <optgroup label={subLabel(sub)}>
                   {groupModels.filter((m) => m.sub === sub).map((m) => <option value={m.id} data-predecessor={m.predecessor} selected={m.id === deviceA.id}>{shortName(m.name, deviceA.comparison_group)}</option>)}
@@ -189,9 +215,9 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
               </select></label>
             )}
           </div>
-          <span class="versus">VS</span>
+          <span class="versus" aria-hidden="true">VS</span>
           <div class="picker-stack">
-            <label>기기 B <select id="device-b" aria-label="기기 B 선택">
+            <label class="picker-field"><span>기기 B</span><select id="device-b" aria-label="기기 B 선택">
               {subOrder.map((sub) => (
                 <optgroup label={subLabel(sub)}>
                   {groupModels.filter((m) => m.sub === sub).map((m) => <option value={m.id} selected={m.id === deviceB.id}>{shortName(m.name, deviceA.comparison_group)}</option>)}
@@ -209,54 +235,54 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
               <button class="share-button" id="share" type="button">링크 복사</button>
               <button class="image-button" id="download-card" type="button">PNG 저장</button>
             </div>
-            <button class="baseline-toggle" id="baseline-toggle" type="button" aria-pressed="true">기준 A 고정 <span aria-hidden="true">·</span> <span data-baseline-state>켜짐</span></button>
-            <span id="config-status" class="config-status" role="status"></span>
-            <span id="share-status" class="visually-hidden" role="status"></span>
+            <button class="baseline-toggle" id="baseline-toggle" type="button" aria-pressed="true"><span data-baseline-label>기준 A 고정</span></button>
           </div>
-        </div>
+          <p id="config-status" class="config-status" role="status"></p>
+          <span id="share-status" class="visually-hidden" role="status"></span>
+        </section>
         <noscript><p class="empty-note">기기 선택은 JavaScript가 켜져 있어야 동작합니다. 홈에서 모델을 선택해 비교를 시작할 수 있습니다.</p></noscript>
 
-        <section class="verdict" id="sec-verdict" aria-label="핵심 판정">
+        <section class="verdict" id="verdict" aria-label="핵심 판정">
           <span class="verdict-label">자동 요약</span>
-          <p>{verdict.headline}</p>
+          <p class="verdict-headline">{verdict.headline}</p>
           {verdict.points.length > 0 && (
             <ul class="verdict-points">
               {verdict.points.map((point) => <li>{point}</li>)}
             </ul>
           )}
+          {cpuArchitectureChanged && <p class="verdict-warning">CPU 코어 명칭 체계가 달라 단순 코어 수 비교에 주의하세요.</p>}
           {verdict.workload.length > 0 && (
             <details class="verdict-workload">
-              <summary>용도별 판단 보조</summary>
+              <summary><span>용도별 판단 보조</span><span class="verdict-chevron" aria-hidden="true"></span></summary>
               <ul>{verdict.workload.map((note) => <li>{note}</li>)}</ul>
             </details>
           )}
-          {cpuArchitectureChanged && <p class="verdict-warning">CPU 코어 명칭 체계가 달라 단순 코어 수 비교에 주의하세요.</p>}
-          <span class="verdict-note">공식 사양·실측 차이만으로 자동 생성됩니다. 주관적 점수는 사용하지 않습니다.</span>
+          <p class="verdict-note">공식 사양·실측 차이만으로 자동 생성됩니다. 주관적 점수는 사용하지 않습니다.</p>
         </section>
 
         {topMetrics.length > 0 && (
-          <section class="metric-section" id="sec-metrics" aria-label="수치 차이">
+          <section class="compare-section" id="metrics" aria-label="수치 차이">
             <div class="section-heading">
-              <div><p class="eyebrow">AUTO / DELTA</p><h2>수치 차이</h2></div>
-              <span class="subtle">막대가 길수록 해당 항목 우위{tieMetricLabels.length > 0 && ` · 동일 ${tieMetricLabels.length}개 (${tieMetricLabels.join('·')})`}</span>
+              <div class="section-title"><p class="eyebrow">AUTO / DELTA</p><h2>수치 차이</h2></div>
+              <span class="section-note">공식 사양 및 검증된 실측값 기준{tieMetricLabels.length > 0 && ` · 동일 ${tieMetricLabels.length}개`}</span>
             </div>
             <div class="metric-grid">
               {topMetrics.map((metric) => (
                 <article class="metric-card" data-diff={metric.winner !== 'tie' && metric.winner !== null ? 'true' : 'false'} data-measured="false">
                   <div class="metric-card-head">
-                    <span>{metric.label}</span>
-                    <strong>{metric.winner === 'tie' ? '동일' : metric.winner ? `${shortName(metric.winner === 'a' ? deviceA.name : deviceB.name, deviceA.comparison_group)} 우위` : '비교 불가'}</strong>
+                    <h3>{metric.label}</h3>
+                    <strong class:list={['metric-winner', metric.winner === 'tie' && 'metric-winner-tie']}>{metric.winner === 'tie' ? '동일' : metric.winner ? `${shortName(metric.winner === 'a' ? deviceA.name : deviceB.name, deviceA.comparison_group)} 우위` : '비교 불가'}</strong>
                   </div>
-                  <div class="metric-line">
-                    <span class="metric-device">{deviceA.name}</span>
-                    <span class="metric-value">{metric.aText}</span>
+                  <div class="metric-devices">
+                    <div class="metric-device-block">
+                      <div class="metric-line"><span class="metric-device">{deviceA.name}</span><span class="metric-value metric-value-a">{metric.aText}</span></div>
+                      <div class="track" aria-hidden="true"><span class:list={['bar', metric.winner === 'b' && 'muted']} style={`--bar-width:${Math.round(metric.aRatio * 100)}%`}></span></div>
+                    </div>
+                    <div class="metric-device-block">
+                      <div class="metric-line"><span class="metric-device">{deviceB.name}</span><span class="metric-value metric-value-b">{metric.bText}</span></div>
+                      <div class="track" aria-hidden="true"><span class:list={['bar', metric.winner === 'a' && 'muted']} style={`--bar-width:${Math.round(metric.bRatio * 100)}%`}></span></div>
+                    </div>
                   </div>
-                  <div class="track" aria-hidden="true"><span class:list={['bar', metric.winner === 'b' && 'muted']} style={`--bar-width:${Math.round(metric.aRatio * 100)}%`}></span></div>
-                  <div class="metric-line">
-                    <span class="metric-device">{deviceB.name}</span>
-                    <span class="metric-value">{metric.bText}</span>
-                  </div>
-                  <div class="track" aria-hidden="true"><span class:list={['bar', metric.winner === 'a' && 'muted']} style={`--bar-width:${Math.round(metric.bRatio * 100)}%`}></span></div>
                   {metric.deltaText && <div class="metric-card-foot"><span>{metric.deltaText}</span></div>}
                 </article>
               ))}
@@ -265,175 +291,211 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
         )}
 
         {mergedRows.length > 0 && (
-          <section class="summary" id="sec-summary" aria-label="핵심 비교">
-            <div class="summary-head">
+          <section class="compare-section" id="summary" aria-label="핵심 비교">
+            <div class="section-heading">
               <h2>핵심 비교</h2>
-              <span>가장 많이 보는 스펙</span>
+              <span class="section-note">가장 많이 보는 스펙</span>
             </div>
-            <div class="key-grid">
-              <div class="key-device">
-                {productImages.has(deviceA.id)
-                  ? <img src={`/images/${deviceA.id}.jpg`} alt={deviceA.name} width="220" height="120" loading="lazy" />
-                  : <span class="key-device-placeholder" aria-hidden="true">이미지 없음</span>}
-                <span>{deviceA.name}</span>
-              </div>
-              <div class="key-vs">VS</div>
-              <div class="key-device">
-                {productImages.has(deviceB.id)
-                  ? <img src={`/images/${deviceB.id}.jpg`} alt={deviceB.name} width="220" height="120" loading="lazy" />
-                  : <span class="key-device-placeholder" aria-hidden="true">이미지 없음</span>}
-                <span>{deviceB.name}</span>
-              </div>
-            </div>
-            <div class="summary-grid">
-              {mergedRows.map((row) => (
-                <div class:list={['summary-row', row.a !== row.b && 'diff']}>
-                  <span class="summary-label">{row.label}</span>
-                  <span class="summary-value" data-device={deviceA.name}><span class="cell-device">{deviceA.name}</span>{row.a}</span>
-                  <span class="summary-value" data-device={deviceB.name}><span class="cell-device">{deviceB.name}</span>{row.b}</span>
+            <div class="summary-card">
+              <div class="key-grid">
+                <div class="key-vs-cell" aria-hidden="true">VS</div>
+                <div class="key-device">
+                  {productImages.has(deviceA.id)
+                    ? <img class="key-device-img" src={`/images/${deviceA.id}.jpg`} alt={deviceA.name} width="112" height="80" loading="lazy" />
+                    : <span class="key-device-placeholder" aria-hidden="true"><img class="key-device-icon" src={`/icons/groups/${deviceA.comparison_group}.svg`} alt="" /></span>}
+                  <span class="key-name">{deviceA.name}</span>
                 </div>
-              ))}
+                <div class="key-device">
+                  {productImages.has(deviceB.id)
+                    ? <img class="key-device-img" src={`/images/${deviceB.id}.jpg`} alt={deviceB.name} width="112" height="80" loading="lazy" />
+                    : <span class="key-device-placeholder" aria-hidden="true"><img class="key-device-icon" src={`/icons/groups/${deviceB.comparison_group}.svg`} alt="" /></span>}
+                  <span class="key-name key-name-b">{deviceB.name}</span>
+                </div>
+              </div>
+              <div class="summary-grid">
+                {mergedRows.map((row) => (
+                  <div class:list={['summary-row', row.a !== row.b && 'diff']}>
+                    <span class="summary-label">{row.label}</span>
+                    <span class="summary-value summary-value-a" data-device={deviceA.name}><span class="cell-device">{deviceA.name}</span>{row.a}</span>
+                    <span class="summary-value summary-value-b" data-device={deviceB.name}><span class="cell-device">{deviceB.name}</span>{row.b}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </section>
         )}
 
-        {specGroups.map((group, index) => (
-          <>
-            <div class="section-heading table-heading" id={index === 0 ? 'sec-specs' : undefined}>
-              <div><p class="eyebrow">{eyebrowFor(group.eyebrow, index + 1)}</p><h2>{group.title}</h2></div>
-              {index === 0 && <span class="subtle">공식 출처 확인 {CHECKED_AT}</span>}
-            </div>
-            <SpecTable title={group.title} aName={deviceA.name} bName={deviceB.name}>
-              {group.rows.map((row) => (
-                <tr role="row" data-diff={row.a !== row.b ? 'true' : 'false'}>
-                  <th scope="row" role="rowheader">{row.label}</th>
-                  <td role="cell" data-device={deviceA.name}><span class="cell-device">{deviceA.name}</span><span class="value">{row.a}</span></td>
-                  <td role="cell" data-device={deviceB.name}><span class="cell-device">{deviceB.name}</span><span class="value">{row.b}</span></td>
-                </tr>
-              ))}
-            </SpecTable>
-          </>
-        ))}
-
-        {metricGroups.map((group, groupIndex) => {
-          const allUnmeasured = group.rows.every((row) => row.a.status !== 'measured' && row.b.status !== 'measured');
-          return (
-            <>
-              <div class="section-heading table-heading">
-                <div><p class="eyebrow">{eyebrowFor(group.eyebrow, specGroups.length + groupIndex + 1)}</p><h2>{group.title}</h2></div>
-                <span class="subtle">실측 · 미측정 구분</span>
-              </div>
-              <details class="spec-accordion" open={!allUnmeasured}>
-                <summary>
-                  {allUnmeasured
-                    ? `실측 1차 출처 수집 대기 중 · ${group.rows.length}개 항목 — 펼치기`
-                    : `실측값 포함 · ${group.rows.length}개 항목 — 접기/펼치기`}
-                </summary>
-                {allUnmeasured && <p class="accordion-note">동일 도구·구성·반복 조건이 확인된 1차 출처만 measured로 표시합니다. 아래 항목은 아직 측정값이 없습니다.</p>}
+        <section class="compare-section" id="specs" aria-label="주요 사양">
+          <div class="section-heading">
+            <div class="section-title"><p class="eyebrow">SPECIFICATIONS</p><h2>주요 사양</h2></div>
+            <span class="section-note">공식 출처 확인 {CHECKED_AT}</span>
+          </div>
+          <div class="spec-subsections">
+            {specGroups.map((group) => (
+              <div class="spec-subsection">
+                <div class="spec-subhead">
+                  <div class="section-title"><p class="eyebrow">{group.eyebrow.replace(/^\d+\s*\/\s*/, '')}</p><h3>{group.title}</h3></div>
+                </div>
                 <SpecTable title={group.title} aName={deviceA.name} bName={deviceB.name}>
-                  {group.rows.map((row) => {
-                    const aText = formatMetric(row.a);
-                    const bText = formatMetric(row.b);
-                    return (
-                      <tr role="row" data-diff={aText !== bText ? 'true' : 'false'} data-measured={row.a.status === 'measured' || row.b.status === 'measured' ? 'true' : 'false'}>
-                        <th scope="row" role="rowheader">{row.label}</th>
-                        {[row.a, row.b].map((metric, i) => (
-                          <td role="cell" data-device={i === 0 ? deviceA.name : deviceB.name}>
-                            <span class="cell-device">{i === 0 ? deviceA.name : deviceB.name}</span>
-                            <span class:list={['value', metric.status !== 'measured' && 'unknown']}>{formatMetric(metric)}</span>
-                            {metric.status === 'measured'
-                              ? <a class="source" href={metric.source_url} target="_blank" rel="noreferrer">{metric.source_name}{metric.tool_version ? ` · ${metric.tool_version}` : ''} ↗</a>
-                              : <small class="reason">{metric.reason}</small>}
-                          </td>
-                        ))}
-                      </tr>
-                    );
-                  })}
+                  {group.rows.map((row) => (
+                    <tr role="row" data-diff={row.a !== row.b ? 'true' : 'false'}>
+                      <th scope="row" role="rowheader">{row.label}</th>
+                      <td role="cell" data-device={deviceA.name}><span class="cell-device">{deviceA.name}</span><span class="value">{row.a}</span></td>
+                      <td role="cell" data-device={deviceB.name}><span class="cell-device">{deviceB.name}</span><span class="value">{row.b}</span></td>
+                    </tr>
+                  ))}
                 </SpecTable>
-              </details>
-            </>
-          );
-        })}
+              </div>
+            ))}
 
-        <div class="section-heading table-heading" id="sec-pricing">
-          <div><p class="eyebrow">{eyebrowFor('PRICING', pricingNumber)}</p><h2>가격 & CTO</h2></div>
-          <span class="badge">공식 출고가 · 기본 구성 기준</span>
-        </div>
-        <SpecTable title="가격 & CTO" aName={deviceA.name} bName={deviceB.name}>
-              <tr role="row" data-diff={priceLabel(deviceA) !== priceLabel(deviceB) ? 'true' : 'false'}>
-                <th scope="row" role="rowheader">출시가</th>
-                <td role="cell" data-device={deviceA.name}><span class="cell-device">{deviceA.name}</span><span class="value">{priceLabel(deviceA)}</span>{priceA?.source_url && <a class="source" href={priceA.source_url} target="_blank" rel="noreferrer">가격 출처 ↗</a>}</td>
-                <td role="cell" data-device={deviceB.name}><span class="cell-device">{deviceB.name}</span><span class="value">{priceLabel(deviceB)}</span>{priceB?.source_url && <a class="source" href={priceB.source_url} target="_blank" rel="noreferrer">가격 출처 ↗</a>}</td>
-              </tr>
-              <tr role="row" data-diff={(priceA?.cto_note ?? '미확인') !== (priceB?.cto_note ?? '미확인') ? 'true' : 'false'}>
-                <th scope="row" role="rowheader">CTO 옵션</th>
-                <td role="cell" data-device={deviceA.name}><span class="cell-device">{deviceA.name}</span><small class="reason">{priceA?.cto_note ?? '미확인'}</small></td>
-                <td role="cell" data-device={deviceB.name}><span class="cell-device">{deviceB.name}</span><small class="reason">{priceB?.cto_note ?? '미확인'}</small></td>
-              </tr>
-              <tr role="row" data-diff={(priceA?.price_note ?? '—') !== (priceB?.price_note ?? '—') ? 'true' : 'false'}>
-                <th scope="row" role="rowheader">가격 메모</th>
-                <td role="cell" data-device={deviceA.name}><span class="cell-device">{deviceA.name}</span><small class="reason">{priceA?.price_note ?? '—'}</small></td>
-                <td role="cell" data-device={deviceB.name}><span class="cell-device">{deviceB.name}</span><small class="reason">{priceB?.price_note ?? '—'}</small></td>
-              </tr>
-        </SpecTable>
-        {priceIssue && <p class="accordion-note price-note">{priceIssue} 수치 차이 카드에는 가격을 포함하지 않습니다.</p>}
+            {metricGroups.map((group) => {
+              const allUnmeasured = group.rows.every((row) => row.a.status !== 'measured' && row.b.status !== 'measured');
+              return (
+                <div class="spec-subsection">
+                  <details class="spec-accordion" data-pending={allUnmeasured ? 'true' : 'false'} open={!allUnmeasured}>
+                    <summary>
+                      <span class="accordion-title">{group.title}</span>
+                      <span class:list={['accordion-status', allUnmeasured && 'pending']}>{allUnmeasured ? '실측 1차 출처 수집 대기 중' : '실측값 포함'}</span>
+                      <span class="accordion-chevron" aria-hidden="true"></span>
+                    </summary>
+                    {allUnmeasured && <p class="accordion-note">동일 도구·구성·반복 조건이 확인된 1차 출처만 measured로 표시합니다. 아래 항목은 아직 측정값이 없습니다.</p>}
+                    <SpecTable title={group.title} aName={deviceA.name} bName={deviceB.name}>
+                      {group.rows.map((row) => {
+                        const aText = formatMetric(row.a);
+                        const bText = formatMetric(row.b);
+                        return (
+                          <tr role="row" data-diff={aText !== bText ? 'true' : 'false'} data-measured={row.a.status === 'measured' || row.b.status === 'measured' ? 'true' : 'false'}>
+                            <th scope="row" role="rowheader">{row.label}</th>
+                            {[row.a, row.b].map((metric, i) => (
+                              <td role="cell" data-device={i === 0 ? deviceA.name : deviceB.name}>
+                                <span class="cell-device">{i === 0 ? deviceA.name : deviceB.name}</span>
+                                <span class:list={['value', metric.status !== 'measured' && 'unknown']}>{formatMetric(metric)}</span>
+                                {metric.status === 'measured'
+                                  ? <a class="source" href={metric.source_url} target="_blank" rel="noreferrer">{metric.source_name}{metric.tool_version ? ` · ${metric.tool_version}` : ''} ↗</a>
+                                  : <small class="reason">{metric.reason}</small>}
+                              </td>
+                            ))}
+                          </tr>
+                        );
+                      })}
+                    </SpecTable>
+                  </details>
+                </div>
+              );
+            })}
+          </div>
+        </section>
 
-        <div class="section-heading table-heading" id="sec-flags">
-          <div><p class="eyebrow">{eyebrowFor('RED FLAGS', flagsNumber)}</p><h2>레드플래그</h2></div>
-          <span class="subtle">공식 사양에서 확인되는 구조적 제약만</span>
-        </div>
-        <div class="flag-grid">
-          {redFlags.length === 0 && <p class="empty-note">등록된 레드플래그가 없습니다.</p>}
-          {redFlags.map((flag) => (
-            <article class="flag-card">
-              <div class="flag-head"><span class:list={['flag-code', flag.severity]}>{flag.code}</span><span class="flag-severity">{flag.severity}</span></div>
-              <h3>{flag.label}</h3>
-              <p>{flag.detail}</p>
-              <div class="flag-foot"><span>{flag.model}</span><a href={flag.source_url} target="_blank" rel="noreferrer">출처 ↗</a></div>
-            </article>
-          ))}
-        </div>
+        <section class="compare-section" id="price" aria-label="가격 비교">
+          <div class="section-heading">
+            <div class="section-title"><p class="eyebrow">PRICING</p><h2>가격 비교</h2></div>
+            <span class="section-note">기본 구성 기준</span>
+          </div>
+          <SpecTable title="가격 비교" firstLabel="구분" class="price-table" aName={deviceA.name} bName={deviceB.name}>
+            <tr role="row" data-diff={priceLabel(deviceA) !== priceLabel(deviceB) ? 'true' : 'false'}>
+              <th scope="row" role="rowheader">{priceRowLabel}</th>
+              <td role="cell" data-device={deviceA.name}><span class="cell-device">{deviceA.name}</span><span class="value">{priceA ? formatMoney(priceA.base_price, priceA.currency) : '미확인'}</span>{priceA?.source_url && <a class="source" href={priceA.source_url} target="_blank" rel="noreferrer">가격 출처 ↗</a>}</td>
+              <td role="cell" data-device={deviceB.name}><span class="cell-device">{deviceB.name}</span><span class="value">{priceB ? formatMoney(priceB.base_price, priceB.currency) : '미확인'}</span>{priceB?.source_url && <a class="source" href={priceB.source_url} target="_blank" rel="noreferrer">가격 출처 ↗</a>}</td>
+            </tr>
+            <tr role="row" data-diff={(priceA?.cto_note ?? '미확인') !== (priceB?.cto_note ?? '미확인') ? 'true' : 'false'}>
+              <th scope="row" role="rowheader">CTO 옵션</th>
+              <td role="cell" data-device={deviceA.name}><span class="cell-device">{deviceA.name}</span><small class="reason">{priceA?.cto_note ?? '미확인'}</small></td>
+              <td role="cell" data-device={deviceB.name}><span class="cell-device">{deviceB.name}</span><small class="reason">{priceB?.cto_note ?? '미확인'}</small></td>
+            </tr>
+            <tr role="row" data-diff={(priceA?.price_note ?? '—') !== (priceB?.price_note ?? '—') ? 'true' : 'false'}>
+              <th scope="row" role="rowheader">가격 메모</th>
+              <td role="cell" data-device={deviceA.name}><span class="cell-device">{deviceA.name}</span><small class="reason">{priceA?.price_note ?? '—'}</small></td>
+              <td role="cell" data-device={deviceB.name}><span class="cell-device">{deviceB.name}</span><small class="reason">{priceB?.price_note ?? '—'}</small></td>
+            </tr>
+          </SpecTable>
+          {priceIssue && <p class="price-note">{priceIssue} 수치 차이 카드에는 가격을 포함하지 않습니다.</p>}
+        </section>
 
-        <div class="section-heading table-heading" id="sec-marketing">
-          <div><p class="eyebrow">{eyebrowFor('MARKETING CHECK', marketingNumber)}</p><h2>마케팅 문구 대조</h2></div>
-          <span class="subtle">주장 · 각주 · N-1 공식 사양 차이</span>
-        </div>
-        <div class="debunk-list">
-          {debunks.length === 0 && <p class="empty-note">등록된 마케팅 대조 항목이 없습니다.</p>}
-          {debunks.map((item) => (
-            <article class="debunk-card">
-              <p class="debunk-model">{item.model}</p>
-              <h3>{item.apple_claim}</h3>
-              <p><strong>각주 현실</strong> {item.footnote_reality}</p>
-              <p><strong>N-1 공식 사양 차이</strong> {item.real_n_minus_1_delta}</p>
-              <a href={item.source_url} target="_blank" rel="noreferrer">Apple 발표 원문 ↗</a>
-            </article>
-          ))}
-        </div>
+        <section class="compare-section" id="flags" aria-label="플래그">
+          <div class="section-heading">
+            <div class="section-title"><p class="eyebrow">RED FLAGS</p><h2>플래그</h2></div>
+            <span class="section-note">구매·비교 시 확인 필요 항목</span>
+          </div>
+          {redFlags.length === 0 ? (
+            <p class="empty-note">등록된 플래그가 없습니다.</p>
+          ) : (
+            <div class="flag-grid">
+              {redFlags.map((flag) => (
+                <article class:list={['flag-card', flag.severity]}>
+                  <div class="flag-head"><span class:list={['flag-code', flag.severity]}>{flag.code}</span><span class:list={['flag-severity', flag.severity]}>{flag.severity === 'high' ? '주의' : '참고'}</span></div>
+                  <h3>{flag.label}</h3>
+                  <p>{flag.detail}</p>
+                  <div class="flag-foot"><span>{flag.model}</span><a class:list={['flag-source', flag.severity]} href={flag.source_url} target="_blank" rel="noreferrer">출처 ↗</a></div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
 
-        <div class="section-heading table-heading" id="sec-sources">
-          <div><p class="eyebrow">{eyebrowFor('SOURCES', marketingNumber + 1)}</p><h2>출처</h2></div>
-          <span class="subtle">공식 사양 출처와 확인일</span>
-        </div>
-        <div class="debunk-list">
-          {sourceRefs.map((source) => (
-            <article class="debunk-card">
-              <p class="debunk-model">{source.model}</p>
-              <h3>{source.label}</h3>
-              <p>확인일 {source.checked_at}</p>
-              <a href={source.url} target="_blank" rel="noreferrer">원문 보기 ↗</a>
-            </article>
-          ))}
-        </div>
+        <section class="compare-section" id="marketing" aria-label="마케팅 팩트체크">
+          <div class="section-heading">
+            <div class="section-title"><p class="eyebrow">MARKETING CHECK</p><h2>마케팅 팩트체크</h2></div>
+            <span class="section-note">제조사 홍보 문구와 각주 대조</span>
+          </div>
+          {debunks.length === 0 ? (
+            <p class="empty-note">등록된 마케팅 대조 항목이 없습니다.</p>
+          ) : (
+            <div class="debunk-list">
+              {debunks.map((item) => (
+                <article class="debunk-card">
+                  <p class="debunk-model">{item.model}</p>
+                  <h3>{item.apple_claim}</h3>
+                  <div class="debunk-grid">
+                    <div class="debunk-item"><span class="debunk-item-label">각주 현실</span><p>{item.footnote_reality}</p></div>
+                    <div class="debunk-item"><span class="debunk-item-label">N-1 공식 사양 차이</span><p>{item.real_n_minus_1_delta}</p></div>
+                  </div>
+                  <a class="debunk-source" href={item.source_url} target="_blank" rel="noreferrer">Apple 발표 원문 ↗</a>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section class="compare-section" id="sources" aria-label="실측 및 출처">
+          <div class="section-heading">
+            <div class="section-title"><p class="eyebrow">MEASUREMENTS &amp; SOURCES</p><h2>실측 및 출처</h2></div>
+            <span class="section-note">동일 조건 1차 출처만 반영</span>
+          </div>
+          <div class="sources-list">
+            <details class="source-group" open>
+              <summary>
+                <span class="source-group-head"><span class="source-group-title">공식 사양 출처</span>{sourceRefs.length > 0 && <span class="source-group-count">{sourceRefs.length}건 확인</span>}</span>
+                <span class="accordion-chevron" aria-hidden="true"></span>
+              </summary>
+              <div class="source-group-body">
+                {sourceRefs.length === 0
+                  ? <p class="source-pending-note">등록된 공식 사양 출처가 없습니다.</p>
+                  : sourceRefs.map((source, i) => <p>{i + 1}. <a class="source-ref-link" href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a> ({source.model}) — {source.checked_at} 확인</p>)}
+              </div>
+            </details>
+            <details class="source-group" data-pending={measuredEntries.length === 0 ? 'true' : 'false'} open={measuredEntries.length > 0}>
+              <summary>
+                <span class="source-group-head">
+                  <span class="source-group-title">실측 측정값 출처</span>
+                  {measuredEntries.length > 0
+                    ? <span class="source-group-count">{measuredEntries.length}건 확인</span>
+                    : <span class="source-group-status">실측 1차 출처 수집 대기 중</span>}
+                </span>
+                <span class="accordion-chevron" aria-hidden="true"></span>
+              </summary>
+              <div class="source-group-body">
+                {measuredEntries.length === 0
+                  ? <p class="source-pending-note">동일한 측정 도구·실내 온도·반복 조건이 명시된 1차 리뷰가 확인되면 수치를 업데이트합니다.</p>
+                  : measuredEntries.map((entry, i) => <p>{i + 1}. <a class="source-ref-link" href={entry.sourceUrl} target="_blank" rel="noreferrer">{entry.sourceName} ↗</a> ({entry.model}) — {entry.label} {entry.valueText}{entry.date ? ` · ${entry.date} 측정` : ''}</p>)}
+              </div>
+            </details>
+          </div>
+        </section>
       </section>
-
-      <footer class="footer">
-        <p>모든 실측 항목은 동일한 도구·구성·반복 조건이 확인된 1차 출처만 measured로 표시합니다. 확인되지 않은 값은 unmeasured로 남깁니다. <a href="/methodology">측정 기준 및 출처 검증 로그 ↗</a></p>
-        <p>HonestFruit는 Apple Inc.와 무관한 독립 하드웨어 스펙 비교 프로젝트입니다.</p>
-      </footer>
     </main>
 
-    <script src="../../scripts/compare.ts"></script>
+    <SiteFooter showMethodologyLink />
 
+    <script src="../../scripts/compare.ts"></script>
     <script src="../../scripts/version-toast.ts"></script>
 </BaseLayout>

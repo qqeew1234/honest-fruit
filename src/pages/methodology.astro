@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import { models } from '../data/models';
 import { CHECKED_AT, SITE_FALLBACK_URL } from '../data/constants';
 import { recentMeasurementLog } from '../lib/measured';
@@ -16,17 +17,17 @@ const logEntries = recentMeasurementLog(models, 12);
   canonical={canonicalUrl}
   ogImage={new URL('/og-default.png', siteBase).href}
 >
-  <main id="main" class="wrap page">
-    <section class="intro">
+  <main id="main" class="wrap page method-main">
+    <section class="method-hero">
       <p class="eyebrow">METHODOLOGY &amp; VERIFICATION LOG</p>
       <h1>측정 기준 및 출처 검증 로그</h1>
       <p class="home-lead">HonestFruit는 동일한 측정 도구·환경·반복 조건이 확인된 1차 출처만 반영합니다. 조건이 다르거나 출처가 없는 항목은 추정하지 않고 미측정으로 남깁니다.</p>
     </section>
 
-    <section aria-label="1차 실측 채택 기준">
-      <div class="section-heading flush">
+    <section class="method-section" aria-label="1차 실측 채택 기준">
+      <div class="section-heading">
         <h2>1차 실측 채택 기준</h2>
-        <span class="subtle">3가지 필수 조건 충족 시 반영</span>
+        <span class="section-note">3가지 필수 조건 충족 시 반영</span>
       </div>
       <div class="std-grid">
         <article class="std-card">
@@ -40,45 +41,52 @@ const logEntries = recentMeasurementLog(models, 12);
           <p>공식 사양 외 실측값은 동일 색도계(10% / 100% 윈도우, SDR 최대 및 HDR 피크) 기준이 명시된 출처만 병기합니다.</p>
         </article>
         <article class="std-card danger">
-          <p class="eyebrow">UNMEASURED RULE</p>
+          <p class="eyebrow eyebrow-danger">UNMEASURED RULE</p>
           <h3>미측정 유지 원칙</h3>
           <p>제조사 미공개 수치, 테스트 조건이 불명확한 수치, 구세대 대비 단순 환산 추정치는 0이나 예상치로 채우지 않고 미측정으로 둡니다.</p>
         </article>
       </div>
     </section>
 
-    <section aria-label="최근 출처 검증 이력">
-      <div class="section-heading flush">
-        <div><p class="eyebrow">CHANGELOG</p><h2>최근 출처 검증 이력</h2></div>
-        <span class="subtle">측정일 기록 항목 · 최종 갱신 {CHECKED_AT}</span>
+    <section class="method-section" aria-label="최근 출처 검증 이력">
+      <div class="section-heading">
+        <div class="section-title"><p class="eyebrow">CHANGELOG</p><h2>최근 출처 검증 이력</h2></div>
+        <span class="section-note">최종 갱신 {CHECKED_AT}</span>
       </div>
       {logEntries.length > 0 ? (
-        <div class="spec-table log-table">
-          <table>
-            <caption>최근 출처 검증 이력</caption>
-            <thead><tr><th scope="col">날짜</th><th scope="col">대상 모델</th><th scope="col">항목</th><th scope="col">검증 결과</th><th scope="col">1차 출처</th></tr></thead>
-            <tbody>
-              {logEntries.map((entry) => (
-                <tr>
-                  <th scope="row">{entry.date}</th>
-                  <td>{entry.modelName}</td>
-                  <td>{entry.label}</td>
-                  <td><span class="value">{entry.valueText}</span></td>
-                  <td><a class="source" href={entry.sourceUrl} target="_blank" rel="noreferrer">{entry.sourceName} ↗</a></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <>
+          <div class="spec-table log-table">
+            <table>
+              <caption>최근 출처 검증 이력</caption>
+              <thead><tr><th scope="col">날짜</th><th scope="col">대상 모델</th><th scope="col">항목</th><th scope="col">검증 결과</th><th scope="col">1차 출처</th></tr></thead>
+              <tbody>
+                {logEntries.map((entry) => (
+                  <tr>
+                    <td class="log-date">{entry.date}</td>
+                    <td class="log-model">{entry.modelName}</td>
+                    <td class="log-label">{entry.label}</td>
+                    <td class="log-value">{entry.valueText}</td>
+                    <td><a class="source-ref-link" href={entry.sourceUrl} target="_blank" rel="noreferrer">{entry.sourceName} ↗</a></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div class="log-cards">
+            {logEntries.map((entry) => (
+              <article class="log-card">
+                <div class="log-card-top"><span class="log-card-date">{entry.date}</span><a class="log-card-source" href={entry.sourceUrl} target="_blank" rel="noreferrer">{entry.sourceName} ↗</a></div>
+                <h3 class="log-card-model">{entry.modelName}</h3>
+                <div class="log-card-bottom"><span class="log-card-label">{entry.label}</span><span class="log-card-value">{entry.valueText}</span></div>
+              </article>
+            ))}
+          </div>
+        </>
       ) : (
-        <p class="notice">측정일이 기록된 실측 항목이 아직 없습니다.</p>
+        <p class="empty-note">측정일이 기록된 실측 항목이 아직 없습니다.</p>
       )}
-      <p class="notice">측정일이 기록되지 않은 실측값은 비교 페이지의 실측 표에서 출처와 함께 확인할 수 있습니다.</p>
     </section>
-
-    <footer class="footer">
-      <p>모든 실측 항목은 동일한 도구·구성·반복 조건이 확인된 1차 출처만 measured로 표시합니다. 확인되지 않은 값은 미측정으로 남깁니다.</p>
-      <p>HonestFruit는 Apple Inc.와 무관한 독립 하드웨어 스펙 비교 프로젝트입니다.</p>
-    </footer>
   </main>
+
+  <SiteFooter />
 </BaseLayout>
