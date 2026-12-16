@@ -463,10 +463,26 @@ select:focus { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--co
 .source-group[data-pending="true"] .source-group-title { color: var(--color-ink-muted); }
 .source-group-count { color: var(--color-accent-text); font-size: var(--text-micro); font-weight: 700; font-variant-numeric: tabular-nums; }
 .source-group-status { color: var(--color-danger); font-size: var(--text-xs); font-weight: 600; }
-.source-group-body { display: flex; flex-direction: column; gap: var(--space-1); padding-bottom: var(--space-4); font-variant-numeric: tabular-nums; }
+.source-group-body { display: flex; flex-direction: column; gap: var(--space-1); padding-top: var(--space-1); padding-bottom: var(--space-4); font-variant-numeric: tabular-nums; }
 .source-group-body p { margin: 0; color: var(--color-ink-muted); font-size: var(--text-base); line-height: 1.55; text-wrap: pretty; }
 .source-group-body .source-pending-note { color: var(--color-ink-faint); }
 .source-ref-link { color: var(--color-accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* 인라인 출처 링크는 시각 크기·줄간격을 유지한 채 히트 영역만 24×24px 이상으로 넓힌다. */
+@media screen {
+  .source-ref-link,
+  .log-card-source { position: relative; }
+  .source-ref-link::after,
+  .log-card-source::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 24px);
+    height: max(100%, 24px);
+    transform: translate(-50%, -50%);
+  }
+}
 
 /* 차이점만 / 실측만 보기 */
 body.diff-only .summary-row:not(.diff),
