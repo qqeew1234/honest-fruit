@@ -9,7 +9,7 @@
 		"binding": "ASSETS"
 	},
 	"routes": [
-		{ "pattern": "honestfruit.yunyun.page", "custom_domain": true }
+		{ "pattern": "honestfruit.yunyun.page", "custom_domain": true, "zone_name": "yunyun.page" }
 	],
 	"workers_dev": false,
 	"observability": {
